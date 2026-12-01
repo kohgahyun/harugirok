@@ -340,12 +340,13 @@ canvas{width:100%!important}
     <div class="form-section">
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
         <label class="form-label">종류 (중복선택)</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="tag" id="ex-btn-기본근력" onclick="toggleExType('기본근력')">💪 기본근력</button>
-          <button type="button" class="tag" id="ex-btn-걷기" onclick="toggleExType('걷기')">🚶 걷기</button>
-          <button type="button" class="tag" id="ex-btn-실내자전거" onclick="toggleExType('실내자전거')">🚴 실내자전거</button>
-          <button type="button" class="tag" id="ex-btn-맨발걷기" onclick="toggleExType('맨발걷기')">🦶 맨발걷기</button>
+        <div class="tags-wrap" id="ex-type-tags" style="padding:0;min-height:0">
+          <button type="button" class="tag" onclick="toggleTag(this)">💪 기본근력</button>
+          <button type="button" class="tag" onclick="toggleTag(this)">🚶 걷기</button>
+          <button type="button" class="tag" onclick="toggleTag(this)">🚴 실내자전거</button>
+          <button type="button" class="tag" onclick="toggleTag(this)">🦶 맨발걷기</button>
         </div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="ex-type-input" placeholder="종류 추가..."><label class="tag-add-btn" onclick="addTagTo('ex-type-tags','ex-type-input')">＋</label></div>
       </div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">시간</label>
@@ -362,10 +363,6 @@ canvas{width:100%!important}
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="ex-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="ex-notes" placeholder="메모..."></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="ex-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="ex-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('ex-tags','ex-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -381,11 +378,12 @@ canvas{width:100%!important}
     <div class="form-section">
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
         <label class="form-label">종류 (중복선택)</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="tag" id="relax-btn-마사지" onclick="toggleRelaxType('마사지')">💆 마사지</button>
-          <button type="button" class="tag" id="relax-btn-스트레칭" onclick="toggleRelaxType('스트레칭')">🤸 스트레칭</button>
-          <button type="button" class="tag" id="relax-btn-지압" onclick="toggleRelaxType('지압')">👆 지압</button>
+        <div class="tags-wrap" id="relax-type-tags" style="padding:0;min-height:0">
+          <button type="button" class="tag" onclick="toggleTag(this)">💆 마사지</button>
+          <button type="button" class="tag" onclick="toggleTag(this)">🤸 스트레칭</button>
+          <button type="button" class="tag" onclick="toggleTag(this)">👆 지압</button>
         </div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="relax-type-input" placeholder="종류 추가..."><label class="tag-add-btn" onclick="addTagTo('relax-type-tags','relax-type-input')">＋</label></div>
       </div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">시간</label>
@@ -402,10 +400,6 @@ canvas{width:100%!important}
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="relax-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="relax-notes" placeholder="메모..."></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="relax-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="relax-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('relax-tags','relax-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -428,14 +422,14 @@ canvas{width:100%!important}
           <button class="tag" onclick="setPreset('med2-duration',this,'30')">30분</button>
         </div>
       </div>
-      <div class="form-row"><label class="form-label">종류</label><input class="form-input" id="med2-type" placeholder="호흡, 바디스캔, 걷기명상..."></div>
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label class="form-label">종류</label>
+        <div class="tags-wrap" id="med2-type-tags" style="padding:0;min-height:0"></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med2-type-input" placeholder="호흡, 바디스캔..."><label class="tag-add-btn" onclick="addTagTo('med2-type-tags','med2-type-input')">＋</label></div>
+      </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med2-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="med2-notes" placeholder="메모 (느낌, 집중도...)"></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="med2-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="med2-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('med2-tags','med2-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -449,7 +443,11 @@ canvas{width:100%!important}
       <button class="modal-save" onclick="saveStudy()">저장</button>
     </div>
     <div class="form-section">
-      <div class="form-row"><label class="form-label">과목/내용</label><input class="form-input" id="study-subject" placeholder="영어, 수학, 독서..."></div>
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label class="form-label">과목/내용</label>
+        <div class="tags-wrap" id="study-subject-tags" style="padding:0;min-height:0"></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="study-subject-input" placeholder="영어, 수학, 독서..."><label class="tag-add-btn" onclick="addTagTo('study-subject-tags','study-subject-input')">＋</label></div>
+      </div>
       <div class="form-row"><label class="form-label">시간(분)</label><input class="form-input" id="study-duration" type="number" value="30" min="1"></div>
       <div class="form-row" style="flex-wrap:wrap;padding-bottom:10px">
         <div class="tags-wrap" style="padding:4px 0 0;flex-wrap:wrap">
@@ -462,10 +460,6 @@ canvas{width:100%!important}
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="study-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="study-notes" placeholder="메모..."></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="study-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="study-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('study-tags','study-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -530,10 +524,6 @@ canvas{width:100%!important}
       </div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="sleep-notes" placeholder="메모 (꿈, 특이사항...)"></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="sleep-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="sleep-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('sleep-tags','sleep-tag-input')">＋</label></div>
-    </div>
     <input type="hidden" id="sleep-wake-count" value="0">
     <input type="hidden" id="sleep-quality" value="보통">
   </div>
@@ -584,10 +574,6 @@ canvas{width:100%!important}
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="med-notes" placeholder="메모..."></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="med-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="med-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('med-tags','med-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -616,10 +602,6 @@ canvas{width:100%!important}
       </div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="bowel-notes" placeholder="메모..."></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="bowel-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="bowel-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('bowel-tags','bowel-tag-input')">＋</label></div>
-    </div>
     <input type="hidden" id="bowel-type" value="4">
   </div>
 </div>
@@ -636,14 +618,14 @@ canvas{width:100%!important}
     <div class="photo-area" id="act-photo-area"></div>
     <input type="hidden" id="act-photo-data">
     <div class="form-section">
-      <div class="form-row"><label class="form-label">활동</label><input class="form-input" id="act-name" placeholder="독서, 쇼핑, 드라이브..."></div>
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label class="form-label">활동</label>
+        <div class="tags-wrap" id="act-name-tags" style="padding:0;min-height:0"></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="act-name-input" placeholder="독서, 쇼핑, 드라이브..."><label class="tag-add-btn" onclick="addTagTo('act-name-tags','act-name-input')">＋</label></div>
+      </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="act-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="act-notes" placeholder="메모..."></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="act-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="act-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('act-tags','act-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -660,10 +642,6 @@ canvas{width:100%!important}
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="note-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="note-content" placeholder="특이사항, 생각..." style="min-height:140px"></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="note-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="note-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('note-tags','note-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -978,37 +956,31 @@ function openEditForm(id){
     document.getElementById('modal-food').classList.add('open');
   }
   else if(e.type==='exercise'){
-    resetExTypes();
-    (e.exName||'').split(', ').forEach(v=>{if(v)toggleExType(v);});
+    restorePresetTagWrap('ex-type-tags',(e.exName||'').split(', ').filter(Boolean));
     const dur=e.exDuration||30;document.getElementById('ex-duration').value=dur;toggleExDur(dur);
     document.getElementById('ex-date').value=toLocalDT(e.date);
     document.getElementById('ex-notes').value=e.notes||'';
-    restoreTagWrap('ex-tags',e.tags);
     document.getElementById('modal-exercise').classList.add('open');
   }
   else if(e.type==='study'){
-    document.getElementById('study-subject').value=e.studySubject||'';
+    restoreTagWrap('study-subject-tags',(e.studySubject||'').split(', ').filter(Boolean));
     document.getElementById('study-duration').value=e.studyDuration||30;
     document.getElementById('study-date').value=toLocalDT(e.date);
     document.getElementById('study-notes').value=e.notes||'';
-    restoreTagWrap('study-tags',e.tags);
     document.getElementById('modal-study').classList.add('open');
   }
   else if(e.type==='relax'){
-    resetRelaxTypes();
-    (e.relaxName||'').split(', ').forEach(v=>{if(v)toggleRelaxType(v);});
+    restorePresetTagWrap('relax-type-tags',(e.relaxName||'').split(', ').filter(Boolean));
     document.getElementById('relax-duration').value=e.relaxDuration||20;
     document.getElementById('relax-date').value=toLocalDT(e.date);
     document.getElementById('relax-notes').value=e.notes||'';
-    restoreTagWrap('relax-tags',e.tags);
     document.getElementById('modal-relax').classList.add('open');
   }
   else if(e.type==='meditation'){
     document.getElementById('med2-duration').value=e.med2Duration||10;
-    document.getElementById('med2-type').value=e.med2Type||'';
+    restoreTagWrap('med2-type-tags',(e.med2Type||'').split(', ').filter(Boolean));
     document.getElementById('med2-date').value=toLocalDT(e.date);
     document.getElementById('med2-notes').value=e.notes||'';
-    restoreTagWrap('med2-tags',e.tags);
     document.getElementById('modal-meditation').classList.add('open');
   }
   else if(e.type==='condition'){
@@ -1026,7 +998,6 @@ function openEditForm(id){
     setSleepQuality(e.sleepQuality||'보통');
     document.getElementById('sleep-notes').value=e.notes||'';
     updateSleepDuration();
-    restoreTagWrap('sleep-tags',e.tags);
     document.getElementById('modal-sleep').classList.add('open');
   }
   else if(e.type==='medication'){
@@ -1034,29 +1005,25 @@ function openEditForm(id){
     (e.medName||'').split(', ').filter(Boolean).forEach(v=>restoreMedType(v));
     document.getElementById('med-date').value=toLocalDT(e.date);
     document.getElementById('med-notes').value=e.notes||'';
-    restoreTagWrap('med-tags',e.tags);
     document.getElementById('modal-medication').classList.add('open');
   }
   else if(e.type==='bowel'){
     selectBristol(e.bowelType||4);
     document.getElementById('bowel-date').value=toLocalDT(e.date);
     document.getElementById('bowel-notes').value=e.notes||'';
-    restoreTagWrap('bowel-tags',e.tags);
     document.getElementById('modal-bowel').classList.add('open');
   }
   else if(e.type==='activity'){
-    document.getElementById('act-name').value=e.actName||'';
+    restoreTagWrap('act-name-tags',(e.actName||'').split(', ').filter(Boolean));
     document.getElementById('act-date').value=toLocalDT(e.date);
     document.getElementById('act-notes').value=e.notes||'';
     document.getElementById('act-photo-data').value=e.photoData||'';
     document.getElementById('act-photo-area').innerHTML=photoAreaHTML('act-photo-area','act-photo-data',e.photoData||null);
-    restoreTagWrap('act-tags',e.tags);
     document.getElementById('modal-activity').classList.add('open');
   }
   else if(e.type==='note'){
     document.getElementById('note-date').value=toLocalDT(e.date);
     document.getElementById('note-content').value=e.notes||'';
-    restoreTagWrap('note-tags',e.tags);
     document.getElementById('modal-note').classList.add('open');
   }
 }
@@ -1127,7 +1094,8 @@ function setDateDefaults(){
   // reset text inputs
   ['food-notes','ex-notes','relax-name','relax-notes','study-subject','study-notes','med2-type','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-name','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
-  ['food-name-tags','ex-tags','relax-tags','study-tags','med2-tags','sleep-tags','cond-name-tags','med-tags','bowel-tags','act-tags','note-tags'].forEach(id=>clearTagWrap(id));
+  ['food-name-tags','study-subject-tags','med2-type-tags','cond-name-tags','act-name-tags'].forEach(id=>clearTagWrap(id));
+  ['ex-type-tags','relax-type-tags'].forEach(id=>restorePresetTagWrap(id,[]));
   resetExTypes();resetRelaxTypes();resetMedTypes();
   setFullness('적당히');
   resetExDur();resetRelaxDur();
@@ -1195,12 +1163,21 @@ function addTagTo(wrapId,inputId){
   else{wrap.appendChild(makeTag(val));}
   inp.value='';
 }
-function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>t.textContent);}
+function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>(t.childNodes[0]?.textContent||t.textContent).replace(/×$/,'').trim()).filter(Boolean);}
 function clearTagWrap(wrapId){const w=document.getElementById(wrapId);if(w)w.innerHTML='';}
 function restoreTagWrap(wrapId,tags){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
   wrap.innerHTML='';
   (tags||[]).forEach(tag=>wrap.appendChild(makeTag(tag)));
+}
+function restorePresetTagWrap(wrapId,vals){
+  const wrap=document.getElementById(wrapId);if(!wrap)return;
+  [...wrap.querySelectorAll('.tag')].filter(t=>t.querySelector('.tag-del')).forEach(t=>t.remove());
+  wrap.querySelectorAll('.tag').forEach(t=>t.classList.remove('selected'));
+  (vals||[]).forEach(v=>{
+    const preset=[...wrap.querySelectorAll('.tag')].find(t=>t.textContent.trim()===v);
+    if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v));
+  });
 }
 document.addEventListener('touchend',function(e){
   const t=e.target;
@@ -1210,7 +1187,7 @@ document.addEventListener('click',function(e){
   const t=e.target;
   if(t.classList.contains('tag')&&t.closest('.tags-wrap')){toggleTag(t);}
 });
-const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food-name-tags','sleep-tag-input':'sleep-tags','ex-tag-input':'ex-tags','med2-tag-input':'med2-tags','med-tag-input':'med-tags','bowel-tag-input':'bowel-tags','act-tag-input':'act-tags','note-tag-input':'note-tags'};
+const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food-name-tags','ex-type-input':'ex-type-tags','relax-type-input':'relax-type-tags','med2-type-input':'med2-type-tags','study-subject-input':'study-subject-tags','act-name-input':'act-name-tags'};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   const id=document.activeElement?.id;
@@ -1287,32 +1264,14 @@ async function saveFood(){
 }
 
 async function saveExercise(){
-  if(!exTypes.size){alert('운동 종류를 선택해주세요');return;}
-  const name=[...exTypes].join(', ');
-  await persistEntry({type:'exercise',date:document.getElementById('ex-date').value,exName:name,exDuration:parseInt(document.getElementById('ex-duration').value)||30,notes:document.getElementById('ex-notes').value||null,tags:getSelectedTags('ex-tags')});
+  const name=getSelectedTags('ex-type-tags').join(', ');
+  if(!name){alert('운동 종류를 선택해주세요');return;}
+  await persistEntry({type:'exercise',date:document.getElementById('ex-date').value,exName:name,exDuration:parseInt(document.getElementById('ex-duration').value)||30,notes:document.getElementById('ex-notes').value||null});
 }
 
-let exTypes=new Set();
-function toggleExType(v){
-  if(exTypes.has(v))exTypes.delete(v);else exTypes.add(v);
-  ['기본근력','걷기','실내자전거','맨발걷기'].forEach(k=>{
-    const el=document.getElementById('ex-btn-'+k);
-    if(el)el.classList.toggle('selected',exTypes.has(k));
-  });
-}
-function resetExTypes(){exTypes=new Set();['기본근력','걷기','실내자전거','맨발걷기'].forEach(k=>{const el=document.getElementById('ex-btn-'+k);if(el)el.classList.remove('selected');});}
 function toggleExDur(v){exDuration=v;document.getElementById('ex-duration').value=v;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('ex-dur-'+k);if(el)el.classList.toggle('selected',k===v);});}
 function resetExDur(){exDuration=30;document.getElementById('ex-duration').value=30;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('ex-dur-'+k);if(el)el.classList.remove('selected');});}
 
-let relaxTypes=new Set();
-function toggleRelaxType(v){
-  if(relaxTypes.has(v))relaxTypes.delete(v);else relaxTypes.add(v);
-  ['마사지','스트레칭','지압'].forEach(k=>{
-    const el=document.getElementById('relax-btn-'+k);
-    if(el) el.classList.toggle('selected',relaxTypes.has(k));
-  });
-}
-function resetRelaxTypes(){relaxTypes=new Set();['마사지','스트레칭','지압'].forEach(k=>{const el=document.getElementById('relax-btn-'+k);if(el)el.classList.remove('selected');});}
 function toggleRelaxDur(v){relaxDuration=v;document.getElementById('relax-duration').value=v;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.toggle('selected',k===v);});}
 function resetRelaxDur(){relaxDuration=20;document.getElementById('relax-duration').value=20;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.remove('selected');});}
 let medTypes=new Set();
@@ -1344,18 +1303,18 @@ function restoreMedType(v){
 function resetMedTypes(){medTypes=new Set();document.querySelectorAll('#modal-medication .multi-btn-wrap .tag').forEach(el=>el.classList.remove('selected'));document.getElementById('med-name').value='';}
 
 async function saveStudy(){
-  const subject=document.getElementById('study-subject').value.trim();if(!subject){alert('과목/내용을 입력해주세요');return;}
-  await persistEntry({type:'study',date:document.getElementById('study-date').value,studySubject:subject,studyDuration:parseInt(document.getElementById('study-duration').value)||30,notes:document.getElementById('study-notes').value||null,tags:getSelectedTags('study-tags')});
+  const subject=getSelectedTags('study-subject-tags').join(', ');if(!subject){alert('과목/내용을 입력해주세요');return;}
+  await persistEntry({type:'study',date:document.getElementById('study-date').value,studySubject:subject,studyDuration:parseInt(document.getElementById('study-duration').value)||30,notes:document.getElementById('study-notes').value||null});
 }
 
 async function saveRelax(){
-  if(!relaxTypes.size){alert('종류를 선택해주세요');return;}
-  const name=[...relaxTypes].join(', ');
-  await persistEntry({type:'relax',date:document.getElementById('relax-date').value,relaxName:name,relaxDuration:parseInt(document.getElementById('relax-duration').value)||20,notes:document.getElementById('relax-notes').value||null,tags:getSelectedTags('relax-tags')});
+  const name=getSelectedTags('relax-type-tags').join(', ');
+  if(!name){alert('종류를 선택해주세요');return;}
+  await persistEntry({type:'relax',date:document.getElementById('relax-date').value,relaxName:name,relaxDuration:parseInt(document.getElementById('relax-duration').value)||20,notes:document.getElementById('relax-notes').value||null});
 }
 
 async function saveMeditation(){
-  await persistEntry({type:'meditation',date:document.getElementById('med2-date').value,med2Duration:parseInt(document.getElementById('med2-duration').value)||10,med2Type:document.getElementById('med2-type').value||null,notes:document.getElementById('med2-notes').value||null,tags:getSelectedTags('med2-tags')});
+  await persistEntry({type:'meditation',date:document.getElementById('med2-date').value,med2Duration:parseInt(document.getElementById('med2-duration').value)||10,med2Type:getSelectedTags('med2-type-tags').join(', ')||null,notes:document.getElementById('med2-notes').value||null});
 }
 
 async function saveCondition(){
@@ -1367,28 +1326,28 @@ async function saveSleep(){
   if(!start||!end){alert('취침/기상 시간을 입력해주세요');return;}
   const diff=(new Date(end)-new Date(start))/60000;if(diff<=0){alert('기상 시간이 취침 시간보다 늦어야 합니다');return;}
   const h=Math.floor(diff/60),m=diff%60;
-  await persistEntry({type:'sleep',date:end,sleepStart:start,sleepEnd:end,sleepDuration:m?`${h}시간 ${m}분`:`${h}시간`,sleepWakeCount:parseInt(document.getElementById('sleep-wake-count').value||0),sleepQuality:document.getElementById('sleep-quality').value,notes:document.getElementById('sleep-notes').value||null,tags:getSelectedTags('sleep-tags')});
+  await persistEntry({type:'sleep',date:end,sleepStart:start,sleepEnd:end,sleepDuration:m?`${h}시간 ${m}분`:`${h}시간`,sleepWakeCount:parseInt(document.getElementById('sleep-wake-count').value||0),sleepQuality:document.getElementById('sleep-quality').value,notes:document.getElementById('sleep-notes').value||null});
 }
 
 async function saveMedication(){
   if(!medTypes.size){alert('종류를 선택해주세요');return;}
   const name=[...medTypes].join(', ');
-  await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:name,notes:document.getElementById('med-notes').value||null,tags:getSelectedTags('med-tags')});
+  await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:name,notes:document.getElementById('med-notes').value||null});
 }
 
 async function saveBowel(){
-  await persistEntry({type:'bowel',date:document.getElementById('bowel-date').value,bowelType:bristolSelected,notes:document.getElementById('bowel-notes').value||null,tags:getSelectedTags('bowel-tags')});
+  await persistEntry({type:'bowel',date:document.getElementById('bowel-date').value,bowelType:bristolSelected,notes:document.getElementById('bowel-notes').value||null});
 }
 
 async function saveActivity(){
-  const name=document.getElementById('act-name').value.trim();if(!name){alert('활동 내용을 입력해주세요');return;}
+  const name=getSelectedTags('act-name-tags').join(', ');if(!name){alert('활동 내용을 입력해주세요');return;}
   const photo=document.getElementById('act-photo-data').value;
-  await persistEntry({type:'activity',date:document.getElementById('act-date').value,actName:name,photoData:photo||null,notes:document.getElementById('act-notes').value||null,tags:getSelectedTags('act-tags')});
+  await persistEntry({type:'activity',date:document.getElementById('act-date').value,actName:name,photoData:photo||null,notes:document.getElementById('act-notes').value||null});
 }
 
 async function saveNote(){
   const content=document.getElementById('note-content').value.trim();if(!content){alert('내용을 입력해주세요');return;}
-  await persistEntry({type:'note',date:document.getElementById('note-date').value,notes:content,tags:getSelectedTags('note-tags')});
+  await persistEntry({type:'note',date:document.getElementById('note-date').value,notes:content});
 }
 </script>
 </body>
