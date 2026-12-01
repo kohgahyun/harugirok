@@ -107,7 +107,7 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 
 /* TAGS */
 .tags-wrap{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px}
-.tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s}
+.tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;touch-action:manipulation}
 .tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
 .tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
 .tag-add-input{flex:1;font-size:14px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
@@ -1172,7 +1172,10 @@ function addCustomTag(){addTagTo('cond-tags','custom-tag-input');}
 function makeTag(val){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.textContent=val;
-  btn.onclick=function(){toggleTag(this);};
+  btn.addEventListener('touchstart',function(){this._moved=false;},{passive:true});
+  btn.addEventListener('touchmove',function(){this._moved=true;},{passive:true});
+  btn.addEventListener('touchend',function(e){if(!this._moved){e.preventDefault();toggleTag(this);}});
+  btn.addEventListener('click',function(){toggleTag(this);});
   return btn;
 }
 function addTagTo(wrapId,inputId){
