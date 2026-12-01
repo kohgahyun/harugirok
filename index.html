@@ -1172,10 +1172,6 @@ function addCustomTag(){addTagTo('cond-tags','custom-tag-input');}
 function makeTag(val){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.textContent=val;
-  btn.addEventListener('touchstart',function(){this._moved=false;},{passive:true});
-  btn.addEventListener('touchmove',function(){this._moved=true;},{passive:true});
-  btn.addEventListener('touchend',function(e){if(!this._moved){e.preventDefault();toggleTag(this);}});
-  btn.addEventListener('click',function(){toggleTag(this);});
   return btn;
 }
 function addTagTo(wrapId,inputId){
@@ -1197,6 +1193,10 @@ function restoreTagWrap(wrapId,tags){
   wrap.innerHTML='';
   (tags||[]).forEach(tag=>wrap.appendChild(makeTag(tag)));
 }
+document.addEventListener('click',function(e){
+  const t=e.target;
+  if(t.classList.contains('tag')&&t.closest('.tags-wrap')){toggleTag(t);}
+});
 const TAG_INPUT_MAP={'custom-tag-input':'cond-tags','food-tag-input':'food-tags','sleep-tag-input':'sleep-tags','ex-tag-input':'ex-tags','med2-tag-input':'med2-tags','med-tag-input':'med-tags','bowel-tag-input':'bowel-tags','act-tag-input':'act-tags','note-tag-input':'note-tags'};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
