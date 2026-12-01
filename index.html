@@ -1172,6 +1172,7 @@ function addCustomTag(){addTagTo('cond-tags','custom-tag-input');}
 function makeTag(val){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.textContent=val;
+  btn.setAttribute('onclick','toggleTag(this)');
   return btn;
 }
 function addTagTo(wrapId,inputId){
@@ -1317,7 +1318,7 @@ function addCustomMedType(){
   if(!document.getElementById('med-btn-'+val)){
     const btn=document.createElement('button');
     btn.type='button';btn.className='tag';btn.id='med-btn-'+val;
-    btn.textContent=val;btn.onclick=()=>toggleMedType(val);
+    btn.textContent=val;btn.setAttribute('onclick',`toggleMedType('${val.replace(/'/g,"\\'")}')`);
     wrap.insertBefore(btn,wrap.querySelector('.tag-add-row')||null);
   }
   toggleMedType(val);
