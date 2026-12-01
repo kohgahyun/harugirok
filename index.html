@@ -309,7 +309,11 @@ canvas{width:100%!important}
         <label class="form-label">식사</label>
         <select class="form-input" id="food-meal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select>
       </div>
-      <div class="form-row"><label class="form-label">이름</label><input class="form-input" id="food-name" placeholder="된장찌개, 비빔밥..."></div>
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label class="form-label">이름</label>
+        <div class="tags-wrap" id="food-name-tags" style="padding:0;min-height:0"></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="food-name-input" placeholder="된장찌개, 비빔밥..."><label class="tag-add-btn" onclick="addTagTo('food-name-tags','food-name-input')">＋</label></div>
+      </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="food-date"></div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
         <label class="form-label">포만감</label>
@@ -321,10 +325,6 @@ canvas{width:100%!important}
       </div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="food-notes" placeholder="메모"></textarea></div>
-    <div class="form-section">
-      <div class="tags-wrap" id="food-tags"></div>
-      <div class="tag-add-row"><input class="tag-add-input" id="food-tag-input" placeholder="태그 추가..."><label class="tag-add-btn" onclick="addTagTo('food-tags','food-tag-input')">＋</label></div>
-    </div>
   </div>
 </div>
 
@@ -484,16 +484,12 @@ canvas{width:100%!important}
         <div class="score-labels"><span>😞 최악</span><span>😐 보통</span><span>🤩 최고</span></div>
         <input type="range" id="cond-score-input" min="1" max="10" value="7" oninput="updateScore(this.value)">
       </div>
-      <div class="form-row"><label class="form-label">제목</label><input class="form-input" id="cond-title" placeholder="예: 속쓰림, 피곤함..."></div>
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="cond-date"></div>
-    </div>
-    <div class="form-section">
-      <div class="form-section-title">태그 (직접 입력)</div>
-      <div class="tags-wrap" id="cond-tags"></div>
-      <div class="tag-add-row">
-        <input class="tag-add-input" id="custom-tag-input" placeholder="태그 입력 후 추가...">
-        <label class="tag-add-btn" onclick="addTagTo('cond-tags','custom-tag-input')">＋ 추가</label>
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label class="form-label">이름</label>
+        <div class="tags-wrap" id="cond-name-tags" style="padding:0;min-height:0"></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 피곤함..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋</label></div>
       </div>
+      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="cond-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="cond-notes" placeholder="메모..."></textarea></div>
   </div>
@@ -897,7 +893,7 @@ function entryTitle(e){
   if(e.type==='relax') return e.relaxName||'이완';
   if(e.type==='study') return e.studySubject||'공부';
   if(e.type==='meditation') return e.med2Duration?`명상 ${e.med2Duration}분`:'명상';
-  if(e.type==='condition') return e.condScore?(e.condTitle?`(${e.condScore}) ${e.condTitle}`:`(${e.condScore})`):'컨디션';
+  if(e.type==='condition'){const nm=(e.condTags||[]).join(', ')||e.condTitle||'';return e.condScore?(nm?`(${e.condScore}) ${nm}`:`(${e.condScore})`):'컨디션';}
   if(e.type==='medication') return e.medName||'약';
   if(e.type==='bowel'){const ls=['','딱딱','울퉁불퉁','균열소시지','정상','부드러운덩어리','묽음','설사'];return `배변 — ${ls[e.bowelType]||''}`;}
   if(e.type==='activity') return e.actName||'활동';
@@ -937,7 +933,7 @@ function showDetail(id){
   if(e.type==='relax'){if(e.relaxName)rows.push(['종류',e.relaxName]);if(e.relaxDuration)rows.push(['시간',e.relaxDuration+'분']);}
   if(e.type==='study'){if(e.studySubject)rows.push(['과목',e.studySubject]);if(e.studyDuration)rows.push(['시간',e.studyDuration+'분']);}
   if(e.type==='meditation'){if(e.med2Duration)rows.push(['시간',e.med2Duration+'분']);if(e.med2Type)rows.push(['종류',e.med2Type]);}
-  if(e.type==='condition'){if(e.condScore)rows.push(['점수',e.condScore+' / 10']);if(e.condTitle)rows.push(['제목',e.condTitle]);if(e.condTags?.length)rows.push(['태그',e.condTags.join(', ')]);}
+  if(e.type==='condition'){if(e.condScore)rows.push(['점수',e.condScore+' / 10']);if(e.condTags?.length)rows.push(['이름',e.condTags.join(', ')]);else if(e.condTitle)rows.push(['이름',e.condTitle]);}
   if(e.type==='sleep'){const fmt=d=>new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(d));if(e.sleepStart)rows.push(['취침',fmt(e.sleepStart)]);if(e.sleepEnd)rows.push(['기상',fmt(e.sleepEnd)]);if(e.sleepDuration)rows.push(['총 수면',e.sleepDuration]);if(e.sleepWakeCount!=null)rows.push(['중간에 깬 횟수',e.sleepWakeCount+'번']);if(e.sleepQuality)rows.push(['수면의 질',e.sleepQuality]);}
   if(e.type==='medication'){if(e.medName)rows.push(['약',e.medName]);if(e.medDose)rows.push(['용량',e.medDose]);}
   if(e.type==='bowel'){const ls=['','1형—딱딱','2형—울퉁불퉁','3형—균열소시지','4형—정상','5형—부드러운덩어리','6형—묽음','7형—설사'];rows.push(['유형',ls[e.bowelType]||'']);}
@@ -972,14 +968,13 @@ function openEditForm(id){
   closeAllModals();
 
   if(e.type==='food'){
-    document.getElementById('food-name').value=e.foodName||'';
+    restoreTagWrap('food-name-tags',(e.foodName||'').split(', ').filter(Boolean));
     document.getElementById('food-meal').value=e.foodMealType||'아침';
     document.getElementById('food-date').value=toLocalDT(e.date);
     document.getElementById('food-notes').value=e.notes||'';
     document.getElementById('food-photo-data').value=e.photoData||'';
     document.getElementById('food-photo-area').innerHTML=photoAreaHTML('food-photo-area','food-photo-data',e.photoData||null);
     setFullness(e.foodFullness||'적당히');
-    restoreTagWrap('food-tags',e.tags);
     document.getElementById('modal-food').classList.add('open');
   }
   else if(e.type==='exercise'){
@@ -1018,10 +1013,9 @@ function openEditForm(id){
   }
   else if(e.type==='condition'){
     updateScore(e.condScore||7);
-    document.getElementById('cond-title').value=e.condTitle||'';
+    restoreTagWrap('cond-name-tags',e.condTags||(e.condTitle?[e.condTitle]:[]));
     document.getElementById('cond-date').value=toLocalDT(e.date);
     document.getElementById('cond-notes').value=e.notes||'';
-    restoreTagWrap('cond-tags',e.condTags);
     document.getElementById('modal-condition').classList.add('open');
   }
   else if(e.type==='sleep'){
@@ -1131,9 +1125,9 @@ function setDateDefaults(){
   const apa=document.getElementById('act-photo-area');
   if(apa) apa.innerHTML=photoAreaHTML('act-photo-area','act-photo-data',null);
   // reset text inputs
-  ['food-name','food-notes','ex-notes','relax-name','relax-notes','study-subject','study-notes','med2-type','med2-notes','cond-title','cond-notes','med-name','med-notes','bowel-notes','act-name','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['food-notes','ex-notes','relax-name','relax-notes','study-subject','study-notes','med2-type','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-name','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
-  ['food-tags','ex-tags','relax-tags','study-tags','med2-tags','sleep-tags','cond-tags','med-tags','bowel-tags','act-tags','note-tags'].forEach(id=>clearTagWrap(id));
+  ['food-name-tags','ex-tags','relax-tags','study-tags','med2-tags','sleep-tags','cond-name-tags','med-tags','bowel-tags','act-tags','note-tags'].forEach(id=>clearTagWrap(id));
   resetExTypes();resetRelaxTypes();resetMedTypes();
   setFullness('적당히');
   resetExDur();resetRelaxDur();
@@ -1180,7 +1174,7 @@ function updateScore(v){
 
 function toggleTag(btn){btn.classList.toggle('selected');}
 
-function addCustomTag(){addTagTo('cond-tags','custom-tag-input');}
+function addCustomTag(){addTagTo('cond-name-tags','custom-tag-input');}
 
 function makeTag(val){
   const btn=document.createElement('button');
@@ -1216,7 +1210,7 @@ document.addEventListener('click',function(e){
   const t=e.target;
   if(t.classList.contains('tag')&&t.closest('.tags-wrap')){toggleTag(t);}
 });
-const TAG_INPUT_MAP={'custom-tag-input':'cond-tags','food-tag-input':'food-tags','sleep-tag-input':'sleep-tags','ex-tag-input':'ex-tags','med2-tag-input':'med2-tags','med-tag-input':'med-tags','bowel-tag-input':'bowel-tags','act-tag-input':'act-tags','note-tag-input':'note-tags'};
+const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food-name-tags','sleep-tag-input':'sleep-tags','ex-tag-input':'ex-tags','med2-tag-input':'med2-tags','med-tag-input':'med-tags','bowel-tag-input':'bowel-tags','act-tag-input':'act-tags','note-tag-input':'note-tags'};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   const id=document.activeElement?.id;
@@ -1287,9 +1281,9 @@ async function persistEntry(e){
 }
 
 async function saveFood(){
-  const name=document.getElementById('food-name').value.trim(),photo=document.getElementById('food-photo-data').value;
+  const name=getSelectedTags('food-name-tags').join(', '),photo=document.getElementById('food-photo-data').value;
   if(!name&&!photo){alert('음식 이름이나 사진을 추가해주세요');return;}
-  await persistEntry({type:'food',date:document.getElementById('food-date').value,foodName:name||null,foodMealType:document.getElementById('food-meal').value,foodFullness,photoData:photo||null,notes:document.getElementById('food-notes').value||null,tags:getSelectedTags('food-tags')});
+  await persistEntry({type:'food',date:document.getElementById('food-date').value,foodName:name||null,foodMealType:document.getElementById('food-meal').value,foodFullness,photoData:photo||null,notes:document.getElementById('food-notes').value||null});
 }
 
 async function saveExercise(){
@@ -1365,7 +1359,7 @@ async function saveMeditation(){
 }
 
 async function saveCondition(){
-  await persistEntry({type:'condition',date:document.getElementById('cond-date').value,condScore:parseInt(document.getElementById('cond-score-input').value),condTitle:document.getElementById('cond-title').value.trim()||null,condTags:getSelectedTags('cond-tags'),notes:document.getElementById('cond-notes').value||null});
+  await persistEntry({type:'condition',date:document.getElementById('cond-date').value,condScore:parseInt(document.getElementById('cond-score-input').value),condTags:getSelectedTags('cond-name-tags'),notes:document.getElementById('cond-notes').value||null});
 }
 
 async function saveSleep(){
