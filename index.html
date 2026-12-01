@@ -1146,7 +1146,7 @@ function addCustomTag(){addTagTo('cond-name-tags','custom-tag-input');}
 
 function makeTag(val){
   const btn=document.createElement('button');
-  btn.type='button';btn.className='tag selected';
+  btn.type='button';btn.className='tag selected';btn.dataset.val=val;
   btn.innerHTML=val+'<span class="tag-del" onclick="event.stopPropagation();this.parentNode.remove()">×</span>';
   btn.setAttribute('onclick','toggleTag(this)');
   return btn;
@@ -1158,12 +1158,12 @@ function addTagTo(wrapId,inputId){
   if(!val)return;
   const wrap=document.getElementById(wrapId);
   if(!wrap)return;
-  const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.textContent===val);
+  const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
   if(existing){existing.classList.add('selected');}
   else{wrap.appendChild(makeTag(val));}
   inp.value='';
 }
-function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>(t.childNodes[0]?.textContent||t.textContent).replace(/×$/,'').trim()).filter(Boolean);}
+function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>t.dataset.val||t.textContent.trim()).filter(Boolean);}
 function clearTagWrap(wrapId){const w=document.getElementById(wrapId);if(w)w.innerHTML='';}
 function restoreTagWrap(wrapId,tags){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
