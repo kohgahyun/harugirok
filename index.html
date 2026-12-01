@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="하루기록">
 <link rel="manifest" href="manifest.json">
-<title>하루기록</title>
+<title>하루기록 v3</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -1306,7 +1306,7 @@ function resetRelaxTypes(){relaxTypes=new Set();['마사지','스트레칭','지
 function toggleRelaxDur(v){relaxDuration=v;document.getElementById('relax-duration').value=v;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.toggle('selected',k===v);});}
 function resetRelaxDur(){relaxDuration=20;document.getElementById('relax-duration').value=20;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.remove('selected');});}
 let medTypes=new Set();
-function toggleMedType(v){if(medTypes.has(v))medTypes.delete(v);else medTypes.add(v);['비타민C','비타민D','종합비타민','코큐텐','우루사','마그네슘','오메가3','유산균'].forEach(k=>{const el=document.getElementById('med-btn-'+k);if(el)el.classList.toggle('selected',medTypes.has(k));});document.getElementById('med-name').value=[...medTypes].join(', ');}
+function toggleMedType(v){if(medTypes.has(v))medTypes.delete(v);else medTypes.add(v);document.querySelectorAll('[id^="med-btn-"]').forEach(el=>{const k=el.id.replace('med-btn-','');el.classList.toggle('selected',medTypes.has(k));});document.getElementById('med-name').value=[...medTypes].join(', ');}
 function addCustomMedType(){
   const inp=document.getElementById('med-custom-input');
   const val=inp.value.trim();
