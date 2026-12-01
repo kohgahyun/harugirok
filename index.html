@@ -554,24 +554,37 @@ canvas{width:100%!important}
     </div>
     <div class="form-section">
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">종류 (중복선택)</label>
-        <div class="multi-btn-wrap">
-          <button type="button" class="tag" id="med-btn-비타민C" onclick="toggleMedType('비타민C')">비타민C</button>
-          <button type="button" class="tag" id="med-btn-비타민D" onclick="toggleMedType('비타민D')">비타민D</button>
-          <button type="button" class="tag" id="med-btn-종합비타민" onclick="toggleMedType('종합비타민')">종합비타민</button>
-          <button type="button" class="tag" id="med-btn-코큐텐" onclick="toggleMedType('코큐텐')">코큐텐</button>
-          <button type="button" class="tag" id="med-btn-우루사" onclick="toggleMedType('우루사')">우루사</button>
-          <button type="button" class="tag" id="med-btn-마그네슘" onclick="toggleMedType('마그네슘')">마그네슘</button>
-          <button type="button" class="tag" id="med-btn-오메가3" onclick="toggleMedType('오메가3')">오메가3</button>
-          <button type="button" class="tag" id="med-btn-유산균" onclick="toggleMedType('유산균')">유산균</button>
+        <label class="form-label">영양제</label>
+        <div class="multi-btn-wrap" id="med-supp-wrap">
+          <button type="button" class="tag" data-val="비타민C" onclick="toggleMedType('비타민C')">비타민C</button>
+          <button type="button" class="tag" data-val="비타민D" onclick="toggleMedType('비타민D')">비타민D</button>
+          <button type="button" class="tag" data-val="종합비타민" onclick="toggleMedType('종합비타민')">종합비타민</button>
+          <button type="button" class="tag" data-val="코큐텐" onclick="toggleMedType('코큐텐')">코큐텐</button>
+          <button type="button" class="tag" data-val="우루사" onclick="toggleMedType('우루사')">우루사</button>
+          <button type="button" class="tag" data-val="마그네슘" onclick="toggleMedType('마그네슘')">마그네슘</button>
+          <button type="button" class="tag" data-val="오메가3" onclick="toggleMedType('오메가3')">오메가3</button>
+          <button type="button" class="tag" data-val="유산균" onclick="toggleMedType('유산균')">유산균</button>
         </div>
       </div>
       <div class="tag-add-row">
-        <input class="tag-add-input" id="med-custom-input" placeholder="직접 입력 후 추가...">
-        <label class="tag-add-btn" onclick="addCustomMedType()">＋ 추가</label>
+        <input class="tag-add-input" id="med-supp-input" placeholder="직접 입력 후 추가...">
+        <label class="tag-add-btn" onclick="addCustomMedType('med-supp-wrap','med-supp-input')">＋ 추가</label>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label class="form-label">처방약</label>
+        <div class="multi-btn-wrap" id="med-presc-wrap">
+          <button type="button" class="tag" data-val="플래리스 75mg" onclick="toggleMedType('플래리스 75mg')">플래리스 75mg</button>
+          <button type="button" class="tag" data-val="로수바스타틴 5mg" onclick="toggleMedType('로수바스타틴 5mg')">로수바스타틴 5mg</button>
+          <button type="button" class="tag" data-val="타바로젯 4/10mg" onclick="toggleMedType('타바로젯 4/10mg')">타바로젯 4/10mg</button>
+        </div>
+      </div>
+      <div class="tag-add-row">
+        <input class="tag-add-input" id="med-presc-input" placeholder="직접 입력 후 추가...">
+        <label class="tag-add-btn" onclick="addCustomMedType('med-presc-wrap','med-presc-input')">＋ 추가</label>
       </div>
       <input type="hidden" id="med-name" value="">
-      <div class="form-row"><label class="form-label">용량</label><input class="form-input" id="med-dose" placeholder="1정, 1000mg..."></div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="med-notes" placeholder="메모..."></textarea></div>
@@ -1024,8 +1037,7 @@ function openEditForm(id){
   }
   else if(e.type==='medication'){
     resetMedTypes();
-    (e.medName||'').split(', ').filter(Boolean).forEach(v=>toggleMedType(v));
-    document.getElementById('med-dose').value=e.medDose||'';
+    (e.medName||'').split(', ').filter(Boolean).forEach(v=>restoreMedType(v));
     document.getElementById('med-date').value=toLocalDT(e.date);
     document.getElementById('med-notes').value=e.notes||'';
     restoreTagWrap('med-tags',e.tags);
@@ -1119,7 +1131,7 @@ function setDateDefaults(){
   const apa=document.getElementById('act-photo-area');
   if(apa) apa.innerHTML=photoAreaHTML('act-photo-area','act-photo-data',null);
   // reset text inputs
-  ['food-name','food-notes','ex-notes','relax-name','relax-notes','study-subject','study-notes','med2-type','med2-notes','cond-title','cond-notes','med-name','med-dose','med-notes','bowel-notes','act-name','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['food-name','food-notes','ex-notes','relax-name','relax-notes','study-subject','study-notes','med2-type','med2-notes','cond-title','cond-notes','med-name','med-notes','bowel-notes','act-name','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
   ['food-tags','ex-tags','relax-tags','study-tags','med2-tags','sleep-tags','cond-tags','med-tags','bowel-tags','act-tags','note-tags'].forEach(id=>clearTagWrap(id));
   resetExTypes();resetRelaxTypes();resetMedTypes();
@@ -1208,14 +1220,16 @@ const TAG_INPUT_MAP={'custom-tag-input':'cond-tags','food-tag-input':'food-tags'
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   const id=document.activeElement?.id;
-  if(id==='med-custom-input'){e.preventDefault();addCustomMedType();return;}
+  if(id==='med-supp-input'){e.preventDefault();addCustomMedType('med-supp-wrap','med-supp-input');return;}
+  if(id==='med-presc-input'){e.preventDefault();addCustomMedType('med-presc-wrap','med-presc-input');return;}
   const wrapId=TAG_INPUT_MAP[id];
   if(wrapId){e.preventDefault();addTagTo(wrapId,id);}
 });
 document.addEventListener('keyup',e=>{
   if(e.key!=='Enter')return;
   const id=document.activeElement?.id;
-  if(id==='med-custom-input'){e.preventDefault();addCustomMedType();return;}
+  if(id==='med-supp-input'){e.preventDefault();addCustomMedType('med-supp-wrap','med-supp-input');return;}
+  if(id==='med-presc-input'){e.preventDefault();addCustomMedType('med-presc-wrap','med-presc-input');return;}
   const wrapId=TAG_INPUT_MAP[id];
   if(wrapId){e.preventDefault();addTagTo(wrapId,id);}
 });
@@ -1308,24 +1322,32 @@ function resetRelaxTypes(){relaxTypes=new Set();['마사지','스트레칭','지
 function toggleRelaxDur(v){relaxDuration=v;document.getElementById('relax-duration').value=v;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.toggle('selected',k===v);});}
 function resetRelaxDur(){relaxDuration=20;document.getElementById('relax-duration').value=20;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.remove('selected');});}
 let medTypes=new Set();
-function toggleMedType(v){if(medTypes.has(v))medTypes.delete(v);else medTypes.add(v);document.querySelectorAll('[id^="med-btn-"]').forEach(el=>{const k=el.id.replace('med-btn-','');el.classList.toggle('selected',medTypes.has(k));});document.getElementById('med-name').value=[...medTypes].join(', ');}
-function addCustomMedType(){
-  const inp=document.getElementById('med-custom-input');
+function toggleMedType(v){if(medTypes.has(v))medTypes.delete(v);else medTypes.add(v);document.querySelectorAll('#modal-medication .multi-btn-wrap .tag').forEach(el=>{const k=el.dataset.val||el.textContent.trim();el.classList.toggle('selected',medTypes.has(k));});document.getElementById('med-name').value=[...medTypes].join(', ');}
+function addCustomMedType(wrapId,inputId){
+  const inp=document.getElementById(inputId);
   const val=inp.value.trim();
   if(!val)return;
   inp.value='';
-  if(medTypes.has(val))return;
-  // Add a dynamic button to the wrap
-  const wrap=document.getElementById('med-btn-비타민C')?.closest('.multi-btn-wrap');
-  if(!document.getElementById('med-btn-'+val)){
-    const btn=document.createElement('button');
-    btn.type='button';btn.className='tag';btn.id='med-btn-'+val;
-    btn.textContent=val;btn.setAttribute('onclick',`toggleMedType('${val.replace(/'/g,"\\'")}')`);
-    wrap.insertBefore(btn,wrap.querySelector('.tag-add-row')||null);
-  }
+  const wrap=document.getElementById(wrapId);
+  const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
+  if(existing){if(!medTypes.has(val))toggleMedType(val);return;}
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='tag';btn.dataset.val=val;
+  btn.textContent=val;btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`);
+  wrap.appendChild(btn);
   toggleMedType(val);
 }
-function resetMedTypes(){medTypes=new Set();['비타민C','비타민D','종합비타민','코큐텐','우루사','마그네슘','오메가3','유산균'].forEach(k=>{const el=document.getElementById('med-btn-'+k);if(el)el.classList.remove('selected');});document.getElementById('med-name').value='';}
+function restoreMedType(v){
+  const existing=[...document.querySelectorAll('#modal-medication .multi-btn-wrap .tag')].find(b=>(b.dataset.val||b.textContent.trim())===v);
+  if(existing){if(!medTypes.has(v))toggleMedType(v);return;}
+  const wrap=document.getElementById('med-supp-wrap');
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='tag';btn.dataset.val=v;
+  btn.textContent=v;btn.setAttribute('onclick',`toggleMedType('${v.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`);
+  wrap.appendChild(btn);
+  toggleMedType(v);
+}
+function resetMedTypes(){medTypes=new Set();document.querySelectorAll('#modal-medication .multi-btn-wrap .tag').forEach(el=>el.classList.remove('selected'));document.getElementById('med-name').value='';}
 
 async function saveStudy(){
   const subject=document.getElementById('study-subject').value.trim();if(!subject){alert('과목/내용을 입력해주세요');return;}
@@ -1357,7 +1379,7 @@ async function saveSleep(){
 async function saveMedication(){
   if(!medTypes.size){alert('종류를 선택해주세요');return;}
   const name=[...medTypes].join(', ');
-  await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:name,medDose:document.getElementById('med-dose').value||null,notes:document.getElementById('med-notes').value||null,tags:getSelectedTags('med-tags')});
+  await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:name,notes:document.getElementById('med-notes').value||null,tags:getSelectedTags('med-tags')});
 }
 
 async function saveBowel(){
