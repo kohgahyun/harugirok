@@ -1193,6 +1193,10 @@ function restoreTagWrap(wrapId,tags){
   wrap.innerHTML='';
   (tags||[]).forEach(tag=>wrap.appendChild(makeTag(tag)));
 }
+document.addEventListener('touchend',function(e){
+  const t=e.target;
+  if(t.classList.contains('tag')&&t.closest('.tags-wrap')){e.preventDefault();toggleTag(t);}
+},false);
 document.addEventListener('click',function(e){
   const t=e.target;
   if(t.classList.contains('tag')&&t.closest('.tags-wrap')){toggleTag(t);}
