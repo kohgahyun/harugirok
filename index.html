@@ -1092,11 +1092,11 @@ function setDateDefaults(){
   const apa=document.getElementById('act-photo-area');
   if(apa) apa.innerHTML=photoAreaHTML('act-photo-area','act-photo-data',null);
   // reset text inputs
-  ['food-notes','ex-notes','relax-name','relax-notes','study-subject','study-notes','med2-type','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-name','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['food-notes','ex-notes','relax-notes','study-notes','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
   ['food-name-tags','study-subject-tags','med2-type-tags','cond-name-tags','act-name-tags'].forEach(id=>clearTagWrap(id));
   ['ex-type-tags','relax-type-tags'].forEach(id=>restorePresetTagWrap(id,[]));
-  resetExTypes();resetRelaxTypes();resetMedTypes();
+  resetMedTypes();
   setFullness('적당히');
   resetExDur();resetRelaxDur();
   updateScore(7);selectBristol(4);setSleepQuality('보통');
