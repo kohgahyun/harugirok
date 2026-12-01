@@ -2,7 +2,7 @@
   "name": "하루기록",
   "short_name": "하루기록",
   "description": "음식, 활동, 컨디션 하루 기록 앱",
-  "start_url": "/",
+  "start_url": "/harugirok/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#007AFF",
