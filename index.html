@@ -220,12 +220,12 @@ canvas{width:100%!important}
     </div>
     <div id="insights-chart">
       <div style="font-size:14px;font-weight:600;margin-bottom:12px">컨디션 추이</div>
-      <canvas id="condChart" height="160"></canvas>
+      <div style="position:relative;height:160px"><canvas id="condChart"></canvas></div>
     </div>
     <div id="patterns-list"></div>
     <div id="tag-chart-wrap" style="margin:0 16px 12px;background:var(--card);border-radius:12px;padding:16px;display:none">
       <div style="font-size:14px;font-weight:600;margin-bottom:12px">자주 나타나는 증상·태그</div>
-      <canvas id="tagChart" height="160"></canvas>
+      <div id="tag-chart-container" style="position:relative;height:160px"><canvas id="tagChart"></canvas></div>
     </div>
   </div>
 </div>
@@ -1092,11 +1092,11 @@ function renderInsights(){
   if(condChart) condChart.destroy();
   const ctx=document.getElementById('condChart').getContext('2d');
   if(condEs.length<2){ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text3');ctx.font='14px -apple-system';ctx.textAlign='center';ctx.fillText('컨디션 기록이 2개 이상 쌓이면 차트가 표시됩니다',ctx.canvas.width/2,80);}
-  else{condChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#007AFF',backgroundColor:'rgba(0,122,255,.1)',tension:.4,fill:true,pointBackgroundColor:'#007AFF',pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{min:1,max:10,ticks:{stepSize:2}},x:{ticks:{maxTicksLimit:7}}},responsive:true,maintainAspectRatio:false}});document.getElementById('condChart').style.height='160px';}
+  else{condChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#007AFF',backgroundColor:'rgba(0,122,255,.1)',tension:.4,fill:true,pointBackgroundColor:'#007AFF',pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{min:1,max:10,ticks:{stepSize:2}},x:{ticks:{maxTicksLimit:7}}},responsive:true,maintainAspectRatio:false}});}
   document.getElementById('patterns-list').innerHTML='<div class="card-section-title" style="padding:0 16px 8px;font-size:13px;color:var(--text3)">발견된 패턴</div>'+analyzePatterns(cutoff).map(p=>`<div class="pattern-card ${p.cls}"><span class="pattern-icon">${p.icon}</span><div><div class="pattern-title">${p.title}</div><div class="pattern-desc">${p.desc}</div></div></div>`).join('')||'<div style="margin:0 16px 12px;padding:16px;background:var(--card);border-radius:12px;color:var(--text3);font-size:14px;text-align:center">데이터가 더 쌓이면 패턴을 분석해드릴게요</div>';
   const tagFreq={};entries.filter(e=>e.type==='condition'&&e.condTags?.length&&new Date(e.date)>=cutoff).forEach(e=>e.condTags.forEach(t=>{tagFreq[t]=(tagFreq[t]||0)+1;}));
   const tagArr=Object.entries(tagFreq).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  if(tagArr.length>=2){document.getElementById('tag-chart-wrap').style.display='block';if(tagChartInst)tagChartInst.destroy();const tc=document.getElementById('tagChart').getContext('2d');tagChartInst=new Chart(tc,{type:'bar',data:{labels:tagArr.map(x=>x[0]),datasets:[{data:tagArr.map(x=>x[1]),backgroundColor:'rgba(0,122,255,.7)',borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{stepSize:1}}},responsive:true,maintainAspectRatio:false}});document.getElementById('tagChart').style.height=Math.min(tagArr.length,8)*36+'px';}
+  if(tagArr.length>=2){document.getElementById('tag-chart-wrap').style.display='block';if(tagChartInst)tagChartInst.destroy();const tc=document.getElementById('tagChart').getContext('2d');const th=Math.min(tagArr.length,8)*36;document.getElementById('tag-chart-container').style.height=th+'px';tagChartInst=new Chart(tc,{type:'bar',data:{labels:tagArr.map(x=>x[0]),datasets:[{data:tagArr.map(x=>x[1]),backgroundColor:'rgba(0,122,255,.7)',borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{stepSize:1}}},responsive:true,maintainAspectRatio:false}});}
   else document.getElementById('tag-chart-wrap').style.display='none';
 }
 
