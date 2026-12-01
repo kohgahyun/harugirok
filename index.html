@@ -1172,8 +1172,7 @@ function addCustomTag(){addTagTo('cond-tags','custom-tag-input');}
 function makeTag(val){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.textContent=val;
-  btn.addEventListener('touchend',function(e){e.preventDefault();toggleTag(this);});
-  btn.addEventListener('click',function(){toggleTag(this);});
+  btn.onclick=function(){toggleTag(this);};
   return btn;
 }
 function addTagTo(wrapId,inputId){
