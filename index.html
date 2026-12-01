@@ -109,6 +109,7 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .tags-wrap{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px}
 .tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;touch-action:manipulation}
 .tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
+.tag-del{margin-left:5px;opacity:0.75;font-size:12px;line-height:1}
 .tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
 .tag-add-input{flex:1;font-size:14px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
 .tag-add-btn{font-size:13px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
@@ -1171,7 +1172,8 @@ function addCustomTag(){addTagTo('cond-tags','custom-tag-input');}
 
 function makeTag(val){
   const btn=document.createElement('button');
-  btn.type='button';btn.className='tag selected';btn.textContent=val;
+  btn.type='button';btn.className='tag selected';
+  btn.innerHTML=val+'<span class="tag-del" onclick="event.stopPropagation();this.parentNode.remove()">×</span>';
   btn.setAttribute('onclick','toggleTag(this)');
   return btn;
 }
