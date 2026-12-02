@@ -881,7 +881,7 @@ function entryTitle(e){
 
 function entrySub(e){
   const p=[];
-  if(e.type==='food'&&e.foodMealType) p.push(e.foodMealType);
+  if(e.type==='food'&&e.notes) p.push(e.notes.slice(0,25));
   if(e.type==='sleep'&&e.sleepWakeCount!=null) p.push(`${e.sleepWakeCount}번 깸`);
   if(e.type==='sleep'&&e.sleepQuality) p.push(e.sleepQuality);
   if(e.type==='exercise'&&e.exDuration) p.push(`${e.exDuration}분`);
@@ -891,7 +891,7 @@ function entrySub(e){
   if(e.type==='condition'&&e.condTags?.length) p.push(e.condTags.slice(0,3).join(', '));
   if(e.type==='condition'&&e.notes) p.push(e.notes.slice(0,25));
   if(e.type==='medication'&&e.medDose) p.push(e.medDose);
-  if(e.notes&&!['note','condition'].includes(e.type)) p.push(e.notes.slice(0,25));
+  if(e.notes&&!['note','condition','food'].includes(e.type)) p.push(e.notes.slice(0,25));
   return p.join(' · ');
 }
 
