@@ -109,7 +109,7 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .tags-wrap{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px}
 .tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;touch-action:manipulation}
 .tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
-.tag-del{margin-left:5px;opacity:0.75;font-size:12px;line-height:1}
+.tag-del{margin-left:4px;opacity:0.7;font-size:14px;line-height:1;padding:2px 4px;margin-right:-6px}
 .tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
 .tag-add-input{flex:1;font-size:14px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
 .tag-add-btn{font-size:13px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
@@ -1299,6 +1299,23 @@ function toggleRelaxDur(v){relaxDuration=v;document.getElementById('relax-durati
 function resetRelaxDur(){relaxDuration=20;document.getElementById('relax-duration').value=20;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.remove('selected');});}
 let medTypes=new Set();
 function toggleMedType(v){if(medTypes.has(v))medTypes.delete(v);else medTypes.add(v);document.querySelectorAll('#modal-medication .multi-btn-wrap .tag').forEach(el=>{const k=el.dataset.val||el.textContent.trim();el.classList.toggle('selected',medTypes.has(k));});document.getElementById('med-name').value=[...medTypes].join(', ');}
+function makeMedTag(val,wrapId){
+  const key=PT_KEYS[wrapId];
+  const btn=document.createElement('button');btn.type='button';btn.className='tag';btn.dataset.val=val;
+  if(key)btn.dataset.storageKey=key;
+  btn.appendChild(document.createTextNode(val));
+  const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
+  sp.setAttribute('onclick',`event.stopPropagation();delMedTag(this.parentNode,'${wrapId}')`);
+  btn.appendChild(sp);
+  btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`)
+  return btn;
+}
+function delMedTag(btn,wrapId){
+  const key=PT_KEYS[wrapId]||btn.dataset.storageKey;
+  if(key)removePT(key,btn.dataset.val);
+  if(medTypes.has(btn.dataset.val))toggleMedType(btn.dataset.val);
+  btn.remove();
+}
 function addCustomMedType(wrapId,inputId){
   const inp=document.getElementById(inputId);
   const val=inp.value.trim();
@@ -1308,10 +1325,7 @@ function addCustomMedType(wrapId,inputId){
   const wrap=document.getElementById(wrapId);
   const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
   if(existing){if(!medTypes.has(val))toggleMedType(val);return;}
-  const btn=document.createElement('button');
-  btn.type='button';btn.className='tag';btn.dataset.val=val;
-  btn.textContent=val;btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`);
-  wrap.appendChild(btn);
+  wrap.appendChild(makeMedTag(val,wrapId));
   toggleMedType(val);
 }
 function loadPTIntoMedWraps(){
@@ -1320,11 +1334,7 @@ function loadPTIntoMedWraps(){
     const key=PT_KEYS[wrapId];
     getPT(key).forEach(val=>{
       const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
-      if(!existing){
-        const btn=document.createElement('button');btn.type='button';btn.className='tag';btn.dataset.val=val;
-        btn.textContent=val;btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`)
-        wrap.appendChild(btn);
-      }
+      if(!existing)wrap.appendChild(makeMedTag(val,wrapId));
     });
   });
 }
