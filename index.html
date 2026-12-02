@@ -1094,9 +1094,9 @@ function setDateDefaults(){
   // reset text inputs
   ['food-notes','ex-notes','relax-notes','study-notes','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
-  ['food-name-tags','study-subject-tags','med2-type-tags','cond-name-tags','act-name-tags'].forEach(id=>clearTagWrap(id));
-  ['ex-type-tags','relax-type-tags'].forEach(id=>restorePresetTagWrap(id,[]));
-  resetMedTypes();
+  ['food-name-tags','study-subject-tags','med2-type-tags','cond-name-tags','act-name-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
+  ['ex-type-tags','relax-type-tags'].forEach(id=>{restorePresetTagWrap(id,[]);loadPTIntoWrap(id);});
+  resetMedTypes();loadPTIntoMedWraps();
   setFullness('적당히');
   resetExDur();resetRelaxDur();
   updateScore(7);selectBristol(4);setSleepQuality('보통');
@@ -1144,10 +1144,23 @@ function toggleTag(btn){btn.classList.toggle('selected');}
 
 function addCustomTag(){addTagTo('cond-name-tags','custom-tag-input');}
 
-function makeTag(val){
+// --- 커스텀 태그 영구 저장 ---
+const PT_KEYS={'food-name-tags':'pt_food','cond-name-tags':'pt_cond','ex-type-tags':'pt_ex',
+  'relax-type-tags':'pt_relax','med2-type-tags':'pt_med2','study-subject-tags':'pt_study',
+  'act-name-tags':'pt_act','med-supp-wrap':'pt_med_supp','med-presc-wrap':'pt_med_presc'};
+function getPT(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
+function addPT(k,v){const a=getPT(k);if(!a.includes(v)){a.push(v);localStorage.setItem(k,JSON.stringify(a));}}
+function removePT(k,v){localStorage.setItem(k,JSON.stringify(getPT(k).filter(t=>t!==v)));}
+function delTag(btn){const k=btn.dataset.storageKey;if(k)removePT(k,btn.dataset.val);btn.remove();}
+
+function makeTag(val,storageKey){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.dataset.val=val;
-  btn.innerHTML=val+'<span class="tag-del" onclick="event.stopPropagation();this.parentNode.remove()">×</span>';
+  if(storageKey)btn.dataset.storageKey=storageKey;
+  btn.appendChild(document.createTextNode(val));
+  const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
+  sp.setAttribute('onclick','event.stopPropagation();delTag(this.parentNode)');
+  btn.appendChild(sp);
   btn.setAttribute('onclick','toggleTag(this)');
   return btn;
 }
@@ -1158,17 +1171,27 @@ function addTagTo(wrapId,inputId){
   if(!val)return;
   const wrap=document.getElementById(wrapId);
   if(!wrap)return;
+  const storageKey=PT_KEYS[wrapId];
+  if(storageKey)addPT(storageKey,val);
   const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
   if(existing){existing.classList.add('selected');}
-  else{wrap.appendChild(makeTag(val));}
+  else{wrap.appendChild(makeTag(val,storageKey));}
   inp.value='';
 }
 function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>t.dataset.val||t.textContent.trim()).filter(Boolean);}
 function clearTagWrap(wrapId){const w=document.getElementById(wrapId);if(w)w.innerHTML='';}
+function loadPTIntoWrap(wrapId){
+  const wrap=document.getElementById(wrapId);if(!wrap)return;
+  const key=PT_KEYS[wrapId];if(!key)return;
+  getPT(key).forEach(val=>{
+    const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
+    if(!existing){const btn=makeTag(val,key);btn.classList.remove('selected');wrap.appendChild(btn);}
+  });
+}
 function restoreTagWrap(wrapId,tags){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
   wrap.innerHTML='';
-  (tags||[]).forEach(tag=>wrap.appendChild(makeTag(tag)));
+  (tags||[]).forEach(tag=>wrap.appendChild(makeTag(tag,PT_KEYS[wrapId])));
 }
 function restorePresetTagWrap(wrapId,vals){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
@@ -1176,7 +1199,7 @@ function restorePresetTagWrap(wrapId,vals){
   wrap.querySelectorAll('.tag').forEach(t=>t.classList.remove('selected'));
   (vals||[]).forEach(v=>{
     const preset=[...wrap.querySelectorAll('.tag')].find(t=>t.textContent.trim()===v);
-    if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v));
+    if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
 document.addEventListener('touchend',function(e){
@@ -1281,6 +1304,7 @@ function addCustomMedType(wrapId,inputId){
   const val=inp.value.trim();
   if(!val)return;
   inp.value='';
+  const key=PT_KEYS[wrapId];if(key)addPT(key,val);
   const wrap=document.getElementById(wrapId);
   const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
   if(existing){if(!medTypes.has(val))toggleMedType(val);return;}
@@ -1289,6 +1313,20 @@ function addCustomMedType(wrapId,inputId){
   btn.textContent=val;btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`);
   wrap.appendChild(btn);
   toggleMedType(val);
+}
+function loadPTIntoMedWraps(){
+  ['med-supp-wrap','med-presc-wrap'].forEach(wrapId=>{
+    const wrap=document.getElementById(wrapId);if(!wrap)return;
+    const key=PT_KEYS[wrapId];
+    getPT(key).forEach(val=>{
+      const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
+      if(!existing){
+        const btn=document.createElement('button');btn.type='button';btn.className='tag';btn.dataset.val=val;
+        btn.textContent=val;btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`)
+        wrap.appendChild(btn);
+      }
+    });
+  });
 }
 function restoreMedType(v){
   const existing=[...document.querySelectorAll('#modal-medication .multi-btn-wrap .tag')].find(b=>(b.dataset.val||b.textContent.trim())===v);
