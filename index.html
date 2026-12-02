@@ -592,13 +592,13 @@ canvas{width:100%!important}
     <div class="form-section">
       <div class="form-section-title">Bristol 대변 척도</div>
       <div id="bristol-list">
-        <div class="bristol-row" data-v="1" onclick="selectBristol(1)"><div class="bristol-num">1</div><div class="bristol-text">딱딱한 덩어리 (변비)</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="2" onclick="selectBristol(2)"><div class="bristol-num">2</div><div class="bristol-text">울퉁불퉁한 소시지형</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="3" onclick="selectBristol(3)"><div class="bristol-num">3</div><div class="bristol-text">균열 있는 소시지형</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row selected" data-v="4" onclick="selectBristol(4)"><div class="bristol-num" style="background:var(--green)">4</div><div class="bristol-text">부드러운 소시지형 ✨정상</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="5" onclick="selectBristol(5)"><div class="bristol-num">5</div><div class="bristol-text">부드러운 덩어리</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="6" onclick="selectBristol(6)"><div class="bristol-num" style="background:var(--orange)">6</div><div class="bristol-text">흐물흐물 (묽은 변)</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="7" onclick="selectBristol(7)"><div class="bristol-num" style="background:var(--red)">7</div><div class="bristol-text">액체 (설사)</div><span class="bristol-check">✓</span></div>
+        <div class="bristol-row" data-v="1" onclick="selectBristol(1)"><div class="bristol-num">1</div><div class="bristol-text">단단한 토끼똥</div><span class="bristol-check">✓</span></div>
+        <div class="bristol-row" data-v="2" onclick="selectBristol(2)"><div class="bristol-num">2</div><div class="bristol-text">작은 덩어리가 모인 모양</div><span class="bristol-check">✓</span></div>
+        <div class="bristol-row" data-v="3" onclick="selectBristol(3)"><div class="bristol-num">3</div><div class="bristol-text">균열있는 소시지형</div><span class="bristol-check">✓</span></div>
+        <div class="bristol-row selected" data-v="4" onclick="selectBristol(4)"><div class="bristol-num" style="background:var(--green)">4</div><div class="bristol-text">바나나 모양 ✨정상</div><span class="bristol-check">✓</span></div>
+        <div class="bristol-row" data-v="5" onclick="selectBristol(5)"><div class="bristol-num">5</div><div class="bristol-text">부드러운 반고체형</div><span class="bristol-check">✓</span></div>
+        <div class="bristol-row" data-v="6" onclick="selectBristol(6)"><div class="bristol-num" style="background:var(--orange)">6</div><div class="bristol-text">흐물한 묽은변</div><span class="bristol-check">✓</span></div>
+        <div class="bristol-row" data-v="7" onclick="selectBristol(7)"><div class="bristol-num" style="background:var(--red)">7</div><div class="bristol-text">물설사</div><span class="bristol-check">✓</span></div>
       </div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="bowel-notes" placeholder="메모..."></textarea></div>
@@ -873,7 +873,7 @@ function entryTitle(e){
   if(e.type==='meditation') return e.med2Duration?`명상 ${e.med2Duration}분`:'명상';
   if(e.type==='condition'){const nm=(e.condTags||[]).join(', ')||e.condTitle||'';return e.condScore?(nm?`(${e.condScore}) ${nm}`:`(${e.condScore})`):'컨디션';}
   if(e.type==='medication') return e.medName||'약';
-  if(e.type==='bowel'){const ls=['','딱딱','울퉁불퉁','균열소시지','정상','부드러운덩어리','묽음','설사'];return `배변 — ${ls[e.bowelType]||''}`;}
+  if(e.type==='bowel'){const ls=['','토끼똥','덩어리모임','균열소시지','바나나(정상)','반고체형','묽은변','물설사'];return `배변 — ${ls[e.bowelType]||''}`;}
   if(e.type==='activity') return e.actName||'활동';
   if(e.type==='note') return (e.notes||'').slice(0,30)||'메모';
   return '';
@@ -914,7 +914,7 @@ function showDetail(id){
   if(e.type==='condition'){if(e.condScore)rows.push(['점수',e.condScore+' / 10']);if(e.condTags?.length)rows.push(['이름',e.condTags.join(', ')]);else if(e.condTitle)rows.push(['이름',e.condTitle]);}
   if(e.type==='sleep'){const fmt=d=>new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(d));if(e.sleepStart)rows.push(['취침',fmt(e.sleepStart)]);if(e.sleepEnd)rows.push(['기상',fmt(e.sleepEnd)]);if(e.sleepDuration)rows.push(['총 수면',e.sleepDuration]);if(e.sleepWakeCount!=null)rows.push(['중간에 깬 횟수',e.sleepWakeCount+'번']);if(e.sleepQuality)rows.push(['수면의 질',e.sleepQuality]);}
   if(e.type==='medication'){if(e.medName)rows.push(['약',e.medName]);if(e.medDose)rows.push(['용량',e.medDose]);}
-  if(e.type==='bowel'){const ls=['','1형—딱딱','2형—울퉁불퉁','3형—균열소시지','4형—정상','5형—부드러운덩어리','6형—묽음','7형—설사'];rows.push(['유형',ls[e.bowelType]||'']);}
+  if(e.type==='bowel'){const ls=['','1형—토끼똥','2형—덩어리모임','3형—균열소시지','4형—바나나(정상)','5형—반고체형','6형—묽은변','7형—물설사'];rows.push(['유형',ls[e.bowelType]||'']);}
   if(e.notes) rows.push(['메모',e.notes]);
   if(e.type!=='condition'&&e.tags?.length) rows.push(['태그',e.tags.join(', ')]);
   const starBtn=`<button onclick="detailToggleStar('${id}')" style="background:none;border:none;font-size:14px;color:var(--blue);cursor:pointer;font-family:inherit;padding:0">${e.highlighted?'⭐ 하이라이트 해제':'☆ 하이라이트 설정'}</button>`;
