@@ -865,7 +865,7 @@ function dateLabel(d){
 
 // ── ENTRY TEXT ────────────────────────────────────────────────────
 function entryTitle(e){
-  if(e.type==='food') return e.foodName||'음식 기록';
+  if(e.type==='food'){const meal=e.foodMealType?e.foodMealType+' · ':'';return meal+(e.foodName||'음식 기록');}
   if(e.type==='sleep') return e.sleepDuration?`수면 ${e.sleepDuration}`:'수면';
   if(e.type==='exercise') return e.exName||'운동';
   if(e.type==='relax') return e.relaxName||'이완';
