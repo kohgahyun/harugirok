@@ -110,6 +110,7 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;touch-action:manipulation}
 .tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
 .tag-del{margin-left:4px;opacity:0.7;font-size:14px;line-height:1;padding:2px 4px;margin-right:-6px}
+.med-tag-wrap{display:inline-flex;align-items:center;vertical-align:middle;margin:2px}.med-tag-wrap .tag{margin:0}.med-tag-wrap>.tag-del{margin-left:2px;cursor:pointer;border-radius:50%;background:rgba(0,0,0,0.1);padding:1px 5px}
 .tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
 .tag-add-input{flex:1;font-size:14px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
 .tag-add-btn{font-size:13px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
@@ -1301,20 +1302,24 @@ let medTypes=new Set();
 function toggleMedType(v){if(medTypes.has(v))medTypes.delete(v);else medTypes.add(v);document.querySelectorAll('#modal-medication .multi-btn-wrap .tag').forEach(el=>{const k=el.dataset.val||el.textContent.trim();el.classList.toggle('selected',medTypes.has(k));});document.getElementById('med-name').value=[...medTypes].join(', ');}
 function makeMedTag(val,wrapId){
   const key=PT_KEYS[wrapId];
+  const wrapper=document.createElement('span');
+  wrapper.className='med-tag-wrap';
   const btn=document.createElement('button');btn.type='button';btn.className='tag';btn.dataset.val=val;
   if(key)btn.dataset.storageKey=key;
-  btn.appendChild(document.createTextNode(val));
-  const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
-  sp.setAttribute('onclick',`event.stopPropagation();delMedTag(this.parentNode,'${wrapId}')`);
-  btn.appendChild(sp);
+  btn.textContent=val;
   btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`)
-  return btn;
+  const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
+  sp.setAttribute('onclick',`delMedTag(this.parentNode,'${wrapId}')`);
+  wrapper.appendChild(btn);wrapper.appendChild(sp);
+  return wrapper;
 }
-function delMedTag(btn,wrapId){
-  const key=PT_KEYS[wrapId]||btn.dataset.storageKey;
-  if(key)removePT(key,btn.dataset.val);
-  if(medTypes.has(btn.dataset.val))toggleMedType(btn.dataset.val);
-  btn.remove();
+function delMedTag(wrapper,wrapId){
+  const btn=wrapper.querySelector('.tag');
+  const val=btn&&btn.dataset.val;
+  const key=PT_KEYS[wrapId]||(btn&&btn.dataset.storageKey);
+  if(key&&val)removePT(key,val);
+  if(val&&medTypes.has(val))toggleMedType(val);
+  wrapper.remove();
 }
 function addCustomMedType(wrapId,inputId){
   const inp=document.getElementById(inputId);
@@ -1323,7 +1328,7 @@ function addCustomMedType(wrapId,inputId){
   inp.value='';
   const key=PT_KEYS[wrapId];if(key)addPT(key,val);
   const wrap=document.getElementById(wrapId);
-  const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
+  const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===val);
   if(existing){if(!medTypes.has(val))toggleMedType(val);return;}
   wrap.appendChild(makeMedTag(val,wrapId));
   toggleMedType(val);
@@ -1331,11 +1336,9 @@ function addCustomMedType(wrapId,inputId){
 function loadPTIntoMedWraps(){
   ['med-supp-wrap','med-presc-wrap'].forEach(wrapId=>{
     const wrap=document.getElementById(wrapId);if(!wrap)return;
+    wrap.querySelectorAll('.med-tag-wrap').forEach(w=>w.remove());
     const key=PT_KEYS[wrapId];
-    getPT(key).forEach(val=>{
-      const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
-      if(!existing)wrap.appendChild(makeMedTag(val,wrapId));
-    });
+    getPT(key).forEach(val=>{wrap.appendChild(makeMedTag(val,wrapId));});
   });
 }
 function restoreMedType(v){
