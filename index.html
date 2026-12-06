@@ -1166,17 +1166,17 @@ function removePT(k,v){localStorage.setItem(k,JSON.stringify(getPT(k).filter(t=>
 function delTag(btn){const k=btn.dataset.storageKey;if(k)removePT(k,btn.dataset.val);btn.remove();}
 
 function _attachTagListener(btn){
-  let busy=false;
-  btn.addEventListener('touchend',function(e){
+  let _touched=false;
+  btn.addEventListener('touchstart',function(e){
     if(e.target.classList.contains('tag-del'))return;
-    if(busy)return;
-    busy=true;setTimeout(()=>{busy=false;},400);
-    e.preventDefault();e.stopPropagation();
+    e.preventDefault();
+    _touched=true;
     toggleTag(this);
+    setTimeout(()=>{_touched=false;},500);
   },{passive:false});
   btn.addEventListener('click',function(e){
     if(e.target.classList.contains('tag-del'))return;
-    if(busy)return;
+    if(_touched)return;
     toggleTag(this);
   });
 }
