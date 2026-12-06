@@ -107,6 +107,7 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 
 /* TAGS */
 .tags-wrap{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px}
+.tags-wrap:empty{display:none}
 .tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;touch-action:manipulation}
 .tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
 .tag-del{margin-left:4px;opacity:0.7;font-size:14px;line-height:1;padding:2px 4px;margin-right:-6px}
@@ -1164,6 +1165,21 @@ function addPT(k,v){const a=getPT(k);if(!a.includes(v)){a.push(v);localStorage.s
 function removePT(k,v){localStorage.setItem(k,JSON.stringify(getPT(k).filter(t=>t!==v)));}
 function delTag(btn){const k=btn.dataset.storageKey;if(k)removePT(k,btn.dataset.val);btn.remove();}
 
+function _attachTagListener(btn){
+  let busy=false;
+  btn.addEventListener('touchend',function(e){
+    if(e.target.classList.contains('tag-del'))return;
+    if(busy)return;
+    busy=true;setTimeout(()=>{busy=false;},400);
+    e.preventDefault();e.stopPropagation();
+    toggleTag(this);
+  },{passive:false});
+  btn.addEventListener('click',function(e){
+    if(e.target.classList.contains('tag-del'))return;
+    if(busy)return;
+    toggleTag(this);
+  });
+}
 function makeTag(val,storageKey){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.dataset.val=val;
@@ -1172,6 +1188,7 @@ function makeTag(val,storageKey){
   const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
   sp.setAttribute('onclick','event.stopPropagation();delTag(this.parentNode)');
   btn.appendChild(sp);
+  _attachTagListener(btn);
   return btn;
 }
 function addTagTo(wrapId,inputId){
@@ -1212,17 +1229,8 @@ function restorePresetTagWrap(wrapId,vals){
     if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
-let _lastTagTouch=0;
-document.addEventListener('touchend',function(e){
-  const t=e.target;
-  if(t.classList.contains('tag')&&t.closest('.tags-wrap')){
-    e.preventDefault();_lastTagTouch=Date.now();toggleTag(t);
-  }
-},false);
-document.addEventListener('click',function(e){
-  if(Date.now()-_lastTagTouch<500)return;
-  const t=e.target;
-  if(t.classList.contains('tag')&&t.closest('.tags-wrap')){toggleTag(t);}
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.tags-wrap .tag').forEach(_attachTagListener);
 });
 const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food-name-tags','ex-type-input':'ex-type-tags','relax-type-input':'relax-type-tags','med2-type-input':'med2-type-tags','study-subject-input':'study-subject-tags','act-name-input':'act-name-tags'};
 document.addEventListener('keydown',e=>{
