@@ -574,6 +574,8 @@ canvas{width:100%!important}
       <input type="hidden" id="med-name" value="">
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med-date"></div>
     </div>
+    <div class="photo-area" id="med-photo-area"></div>
+    <input type="hidden" id="med-photo-data">
     <div class="form-section"><textarea class="form-textarea" id="med-notes" placeholder="메모..."></textarea></div>
   </div>
 </div>
@@ -1006,6 +1008,8 @@ function openEditForm(id){
     (e.medName||'').split(', ').filter(Boolean).forEach(v=>restoreMedType(v));
     document.getElementById('med-date').value=toLocalDT(e.date);
     document.getElementById('med-notes').value=e.notes||'';
+    document.getElementById('med-photo-data').value=e.photoData||'';
+    document.getElementById('med-photo-area').innerHTML=photoAreaHTML('med-photo-area','med-photo-data',e.photoData||null);
     document.getElementById('modal-medication').classList.add('open');
   }
   else if(e.type==='bowel'){
@@ -1092,6 +1096,9 @@ function setDateDefaults(){
   document.getElementById('act-photo-data').value='';
   const apa=document.getElementById('act-photo-area');
   if(apa) apa.innerHTML=photoAreaHTML('act-photo-area','act-photo-data',null);
+  document.getElementById('med-photo-data').value='';
+  const mpa=document.getElementById('med-photo-area');
+  if(mpa) mpa.innerHTML=photoAreaHTML('med-photo-area','med-photo-data',null);
   // reset text inputs
   ['food-notes','ex-notes','relax-notes','study-notes','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
@@ -1383,7 +1390,8 @@ async function saveSleep(){
 async function saveMedication(){
   if(!medTypes.size){alert('종류를 선택해주세요');return;}
   const name=[...medTypes].join(', ');
-  await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:name,notes:document.getElementById('med-notes').value||null});
+  const photo=document.getElementById('med-photo-data').value;
+  await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:name,photoData:photo||null,notes:document.getElementById('med-notes').value||null});
 }
 
 async function saveBowel(){
