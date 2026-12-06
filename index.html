@@ -1213,11 +1213,15 @@ function restorePresetTagWrap(wrapId,vals){
     if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
+let _lastTagTouch=0;
 document.addEventListener('touchend',function(e){
   const t=e.target;
-  if(t.classList.contains('tag')&&t.closest('.tags-wrap')){e.preventDefault();toggleTag(t);}
+  if(t.classList.contains('tag')&&t.closest('.tags-wrap')){
+    e.preventDefault();_lastTagTouch=Date.now();toggleTag(t);
+  }
 },false);
 document.addEventListener('click',function(e){
+  if(Date.now()-_lastTagTouch<500)return;
   const t=e.target;
   if(t.classList.contains('tag')&&t.closest('.tags-wrap')){toggleTag(t);}
 });
