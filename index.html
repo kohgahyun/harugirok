@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="하루기록">
 <link rel="manifest" href="manifest.json">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>하루기록 v3</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -1152,7 +1154,12 @@ function updateScore(v){
   document.getElementById('score-display').style.color=c;
 }
 
-function toggleTag(btn){btn.classList.toggle('selected');}
+function toggleTag(btn){
+  const sel=btn.classList.toggle('selected');
+  btn.style.background=sel?'#60a5fa':'';
+  btn.style.borderColor=sel?'#60a5fa':'';
+  btn.style.color=sel?'#fff':'';
+}
 
 function addCustomTag(){addTagTo('cond-name-tags','custom-tag-input');}
 
@@ -1165,30 +1172,15 @@ function addPT(k,v){const a=getPT(k);if(!a.includes(v)){a.push(v);localStorage.s
 function removePT(k,v){localStorage.setItem(k,JSON.stringify(getPT(k).filter(t=>t!==v)));}
 function delTag(btn){const k=btn.dataset.storageKey;if(k)removePT(k,btn.dataset.val);btn.remove();}
 
-function _attachTagListener(btn){
-  let _touched=false;
-  btn.addEventListener('touchstart',function(e){
-    if(e.target.classList.contains('tag-del'))return;
-    e.preventDefault();
-    _touched=true;
-    toggleTag(this);
-    setTimeout(()=>{_touched=false;},500);
-  },{passive:false});
-  btn.addEventListener('click',function(e){
-    if(e.target.classList.contains('tag-del'))return;
-    if(_touched)return;
-    toggleTag(this);
-  });
-}
 function makeTag(val,storageKey){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.dataset.val=val;
   if(storageKey)btn.dataset.storageKey=storageKey;
+  btn.setAttribute('onclick','toggleTag(this)');
   btn.appendChild(document.createTextNode(val));
   const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
   sp.setAttribute('onclick','event.stopPropagation();delTag(this.parentNode)');
   btn.appendChild(sp);
-  _attachTagListener(btn);
   return btn;
 }
 function addTagTo(wrapId,inputId){
@@ -1230,7 +1222,9 @@ function restorePresetTagWrap(wrapId,vals){
   });
 }
 document.addEventListener('DOMContentLoaded',function(){
-  document.querySelectorAll('.tags-wrap .tag').forEach(_attachTagListener);
+  document.querySelectorAll('.tags-wrap .tag').forEach(function(btn){
+    if(!btn.getAttribute('onclick'))btn.setAttribute('onclick','toggleTag(this)');
+  });
 });
 const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food-name-tags','ex-type-input':'ex-type-tags','relax-type-input':'relax-type-tags','med2-type-input':'med2-type-tags','study-subject-input':'study-subject-tags','act-name-input':'act-name-tags'};
 document.addEventListener('keydown',e=>{
