@@ -112,8 +112,10 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .tags-wrap:empty{display:none}
 .tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;touch-action:manipulation}
 .tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
-.tag-del{margin-left:4px;opacity:0.7;font-size:14px;line-height:1;padding:2px 4px;margin-right:-6px}
-.med-tag-wrap{display:inline-flex;align-items:center;vertical-align:middle;margin:2px}.med-tag-wrap .tag{margin:0}.med-tag-wrap>.tag-del{margin-left:2px;cursor:pointer;border-radius:50%;background:rgba(0,0,0,0.1);padding:1px 5px}
+.tag-wrap{display:inline-flex;align-items:stretch;margin:2px 0}
+.tag-wrap .tag{border-radius:20px 0 0 20px;padding-right:6px;margin:0}
+.tag-del{font-size:13px;padding:0 9px 0 5px;border:1.5px solid var(--border);border-left:none;border-radius:0 20px 20px 0;background:none;cursor:pointer;color:var(--text3);font-family:inherit;touch-action:manipulation;transition:all .15s}
+.tag-wrap .tag.selected~.tag-del{border-color:var(--blue);background:var(--blue);color:#fff}
 .tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
 .tag-add-input{flex:1;font-size:14px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
 .tag-add-btn{font-size:13px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
@@ -350,7 +352,6 @@ canvas{width:100%!important}
           <button type="button" class="tag">🚴 실내자전거</button>
           <button type="button" class="tag">🦶 맨발걷기</button>
         </div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="ex-type-input" placeholder="종류 추가..."><label class="tag-add-btn" onclick="addTagTo('ex-type-tags','ex-type-input')">＋</label></div>
       </div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">시간</label>
@@ -387,7 +388,6 @@ canvas{width:100%!important}
           <button type="button" class="tag">스트레칭</button>
           <button type="button" class="tag">지압</button>
         </div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="relax-type-input" placeholder="종류 추가..."><label class="tag-add-btn" onclick="addTagTo('relax-type-tags','relax-type-input')">＋</label></div>
       </div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">시간</label>
@@ -545,38 +545,19 @@ canvas{width:100%!important}
     <div class="photo-area" id="med-photo-area"></div>
     <input type="hidden" id="med-photo-data">
     <div class="form-section">
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">영양제</label>
-        <div class="multi-btn-wrap" id="med-supp-wrap">
-          <button type="button" class="tag" data-val="비타민C" onclick="toggleMedType('비타민C')">비타민C</button>
-          <button type="button" class="tag" data-val="비타민D" onclick="toggleMedType('비타민D')">비타민D</button>
-          <button type="button" class="tag" data-val="종합비타민" onclick="toggleMedType('종합비타민')">종합비타민</button>
-          <button type="button" class="tag" data-val="코큐텐" onclick="toggleMedType('코큐텐')">코큐텐</button>
-          <button type="button" class="tag" data-val="우루사" onclick="toggleMedType('우루사')">우루사</button>
-          <button type="button" class="tag" data-val="마그네슘" onclick="toggleMedType('마그네슘')">마그네슘</button>
-          <button type="button" class="tag" data-val="오메가3" onclick="toggleMedType('오메가3')">오메가3</button>
-          <button type="button" class="tag" data-val="유산균" onclick="toggleMedType('유산균')">유산균</button>
-        </div>
-      </div>
-      <div class="tags-wrap" id="med-supp-tags" style="padding:0;min-height:0"></div>
+      <label class="form-label" style="padding:12px 16px 6px;display:block">영양제</label>
+      <div class="tags-wrap" id="med-supp-tags" style="padding:4px 16px 4px;min-height:0"></div>
       <div class="tag-add-row">
-        <input class="tag-add-input" id="med-supp-input" placeholder="직접 입력 후 추가...">
-        <label class="tag-add-btn" onclick="addCustomMedType('med-supp-wrap','med-supp-input')">＋ 추가</label>
+        <input class="tag-add-input" id="med-supp-input" placeholder="비타민C, 오메가3...">
+        <label class="tag-add-btn" onclick="addTagTo('med-supp-tags','med-supp-input')">＋ 추가</label>
       </div>
     </div>
     <div class="form-section">
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">처방약</label>
-        <div class="multi-btn-wrap" id="med-presc-wrap">
-          <button type="button" class="tag" data-val="플래리스 75mg" onclick="toggleMedType('플래리스 75mg')">플래리스 75mg</button>
-          <button type="button" class="tag" data-val="로수바스타틴 5mg" onclick="toggleMedType('로수바스타틴 5mg')">로수바스타틴 5mg</button>
-          <button type="button" class="tag" data-val="타바로젯 4/10mg" onclick="toggleMedType('타바로젯 4/10mg')">타바로젯 4/10mg</button>
-        </div>
-      </div>
-      <div class="tags-wrap" id="med-presc-tags" style="padding:0;min-height:0"></div>
+      <label class="form-label" style="padding:12px 16px 6px;display:block">처방약</label>
+      <div class="tags-wrap" id="med-presc-tags" style="padding:4px 16px 4px;min-height:0"></div>
       <div class="tag-add-row">
-        <input class="tag-add-input" id="med-presc-input" placeholder="직접 입력 후 추가...">
-        <label class="tag-add-btn" onclick="addCustomMedType('med-presc-wrap','med-presc-input')">＋ 추가</label>
+        <input class="tag-add-input" id="med-presc-input" placeholder="약 이름 추가...">
+        <label class="tag-add-btn" onclick="addTagTo('med-presc-tags','med-presc-input')">＋ 추가</label>
       </div>
       <input type="hidden" id="med-name" value="">
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med-date"></div>
@@ -1154,12 +1135,7 @@ function updateScore(v){
   document.getElementById('score-display').style.color=c;
 }
 
-function toggleTag(btn){
-  const sel=btn.classList.toggle('selected');
-  btn.style.background=sel?'#60a5fa':'';
-  btn.style.borderColor=sel?'#60a5fa':'';
-  btn.style.color=sel?'#fff':'';
-}
+function toggleTag(btn){btn.classList.toggle('selected');}
 
 function addCustomTag(){addTagTo('cond-name-tags','custom-tag-input');}
 
@@ -1170,17 +1146,27 @@ const PT_KEYS={'food-name-tags':'pt_food','cond-name-tags':'pt_cond','ex-type-ta
 function getPT(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
 function addPT(k,v){const a=getPT(k);if(!a.includes(v)){a.push(v);localStorage.setItem(k,JSON.stringify(a));}}
 function removePT(k,v){localStorage.setItem(k,JSON.stringify(getPT(k).filter(t=>t!==v)));}
-function delTag(btn){const k=btn.dataset.storageKey;if(k)removePT(k,btn.dataset.val);btn.remove();}
+function delCustomTag(wrap){
+  const btn=wrap.querySelector('.tag');if(!btn)return;
+  const k=btn.dataset.storageKey;if(k)removePT(k,btn.dataset.val);
+  wrap.remove();
+}
 
 function makeTag(val,storageKey){
+  const wrap=document.createElement('span');wrap.className='tag-wrap';
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.dataset.val=val;
   if(storageKey)btn.dataset.storageKey=storageKey;
-  btn.setAttribute('onclick','if(event.target.classList.contains("tag-del")){delTag(this);}else{toggleTag(this);}');
-  btn.appendChild(document.createTextNode(val));
-  const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
-  btn.appendChild(sp);
-  return btn;
+  btn.textContent=val;
+  btn.setAttribute('onclick','toggleTag(this)');
+  wrap.appendChild(btn);
+  if(storageKey){
+    const del=document.createElement('button');
+    del.type='button';del.className='tag-del';del.textContent='×';
+    del.setAttribute('onclick','delCustomTag(this.parentElement)');
+    wrap.appendChild(del);
+  }
+  return wrap;
 }
 function addTagTo(wrapId,inputId){
   const inp=document.getElementById(inputId);
@@ -1202,8 +1188,12 @@ function loadPTIntoWrap(wrapId){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
   const key=PT_KEYS[wrapId];if(!key)return;
   getPT(key).forEach(val=>{
-    const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
-    if(!existing){const btn=makeTag(val,key);btn.classList.remove('selected');wrap.appendChild(btn);}
+    const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===val);
+    if(!existing){
+      const tw=makeTag(val,key);
+      tw.querySelector('.tag').classList.remove('selected');
+      wrap.appendChild(tw);
+    }
   });
 }
 function restoreTagWrap(wrapId,tags){
@@ -1213,10 +1203,10 @@ function restoreTagWrap(wrapId,tags){
 }
 function restorePresetTagWrap(wrapId,vals){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
-  [...wrap.querySelectorAll('.tag')].filter(t=>t.querySelector('.tag-del')).forEach(t=>t.remove());
+  wrap.querySelectorAll('.tag-wrap').forEach(t=>t.remove());
   wrap.querySelectorAll('.tag').forEach(t=>t.classList.remove('selected'));
   (vals||[]).forEach(v=>{
-    const preset=[...wrap.querySelectorAll('.tag')].find(t=>t.textContent.trim()===v);
+    const preset=[...wrap.querySelectorAll('.tag')].find(t=>t.dataset.val===v||t.textContent.trim()===v);
     if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
@@ -1229,16 +1219,16 @@ const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   const id=document.activeElement?.id;
-  if(id==='med-supp-input'){e.preventDefault();addCustomMedType('med-supp-wrap','med-supp-input');return;}
-  if(id==='med-presc-input'){e.preventDefault();addCustomMedType('med-presc-wrap','med-presc-input');return;}
+  if(id==='med-supp-input'){e.preventDefault();addTagTo('med-supp-tags','med-supp-input');return;}
+  if(id==='med-presc-input'){e.preventDefault();addTagTo('med-presc-tags','med-presc-input');return;}
   const wrapId=TAG_INPUT_MAP[id];
   if(wrapId){e.preventDefault();addTagTo(wrapId,id);}
 });
 document.addEventListener('keyup',e=>{
   if(e.key!=='Enter')return;
   const id=document.activeElement?.id;
-  if(id==='med-supp-input'){e.preventDefault();addCustomMedType('med-supp-wrap','med-supp-input');return;}
-  if(id==='med-presc-input'){e.preventDefault();addCustomMedType('med-presc-wrap','med-presc-input');return;}
+  if(id==='med-supp-input'){e.preventDefault();addTagTo('med-supp-tags','med-supp-input');return;}
+  if(id==='med-presc-input'){e.preventDefault();addTagTo('med-presc-tags','med-presc-input');return;}
   const wrapId=TAG_INPUT_MAP[id];
   if(wrapId){e.preventDefault();addTagTo(wrapId,id);}
 });
@@ -1312,21 +1302,16 @@ function resetExDur(){exDuration=30;document.getElementById('ex-duration').value
 
 function toggleRelaxDur(v){relaxDuration=v;document.getElementById('relax-duration').value=v;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.toggle('selected',k===v);});}
 function resetRelaxDur(){relaxDuration=20;document.getElementById('relax-duration').value=20;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.remove('selected');});}
-let medTypes=new Set();
-function toggleMedType(v){if(medTypes.has(v))medTypes.delete(v);else medTypes.add(v);document.querySelectorAll('#modal-medication .multi-btn-wrap .tag').forEach(el=>{const k=el.dataset.val||el.textContent.trim();el.classList.toggle('selected',medTypes.has(k));});document.getElementById('med-name').value=[...medTypes].join(', ');}
-function addCustomMedType(wrapId,inputId){
-  const tagsId=wrapId==='med-supp-wrap'?'med-supp-tags':'med-presc-tags';
-  addTagTo(tagsId,inputId);
-}
 function restoreMedType(v){
-  const preset=[...document.querySelectorAll('#modal-medication .multi-btn-wrap .tag')].find(b=>b.dataset.val===v);
-  if(preset){if(!medTypes.has(v))toggleMedType(v);return;}
+  for(const wrapId of['med-supp-tags','med-presc-tags']){
+    const wrap=document.getElementById(wrapId);if(!wrap)continue;
+    const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===v);
+    if(existing){existing.classList.add('selected');return;}
+  }
   const wrap=document.getElementById('med-supp-tags');if(!wrap)return;
-  const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===v);
-  if(existing){existing.classList.add('selected');return;}
-  const btn=makeTag(v,'pt_med_supp');wrap.appendChild(btn);
+  wrap.appendChild(makeTag(v,'pt_med_supp'));
 }
-function resetMedTypes(){medTypes=new Set();document.querySelectorAll('#modal-medication .multi-btn-wrap .tag').forEach(el=>el.classList.remove('selected'));document.getElementById('med-name').value='';}
+function resetMedTypes(){}
 
 async function saveStudy(){
   const subject=getSelectedTags('study-subject-tags').join(', ');if(!subject){alert('과목/내용을 입력해주세요');return;}
@@ -1358,7 +1343,7 @@ async function saveSleep(){
 async function saveMedication(){
   const customSupp=getSelectedTags('med-supp-tags');
   const customPresc=getSelectedTags('med-presc-tags');
-  const allNames=[...[...medTypes],...customSupp,...customPresc];
+  const allNames=[...customSupp,...customPresc];
   if(!allNames.length){alert('종류를 선택해주세요');return;}
   const photo=document.getElementById('med-photo-data').value;
   await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:allNames.join(', '),photoData:photo||null,notes:document.getElementById('med-notes').value||null});
