@@ -1176,10 +1176,9 @@ function makeTag(val,storageKey){
   const btn=document.createElement('button');
   btn.type='button';btn.className='tag selected';btn.dataset.val=val;
   if(storageKey)btn.dataset.storageKey=storageKey;
-  btn.setAttribute('onclick','toggleTag(this)');
+  btn.setAttribute('onclick','if(event.target.classList.contains("tag-del")){delTag(this);}else{toggleTag(this);}');
   btn.appendChild(document.createTextNode(val));
   const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
-  sp.setAttribute('onclick','event.stopPropagation();delTag(this.parentNode)');
   btn.appendChild(sp);
   return btn;
 }
