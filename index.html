@@ -1314,9 +1314,13 @@ function makeMedTag(val,wrapId){
   const btn=document.createElement('button');btn.type='button';btn.className='tag';btn.dataset.val=val;
   if(key)btn.dataset.storageKey=key;
   btn.textContent=val;
-  btn.setAttribute('onclick',`toggleMedType('${val.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`)
+  function doToggle(e){e.preventDefault();e.stopPropagation();toggleMedType(val);}
+  btn.addEventListener('touchend',doToggle,false);
+  btn.addEventListener('click',doToggle,false);
   const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
-  sp.setAttribute('onclick',`delMedTag(this.parentNode,'${wrapId}')`);
+  function doDel(e){e.preventDefault();e.stopPropagation();delMedTag(wrapper,wrapId);}
+  sp.addEventListener('touchend',doDel,false);
+  sp.addEventListener('click',doDel,false);
   wrapper.appendChild(btn);wrapper.appendChild(sp);
   return wrapper;
 }
