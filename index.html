@@ -1172,7 +1172,6 @@ function makeTag(val,storageKey){
   const sp=document.createElement('span');sp.className='tag-del';sp.textContent='×';
   sp.setAttribute('onclick','event.stopPropagation();delTag(this.parentNode)');
   btn.appendChild(sp);
-  btn.setAttribute('onclick','toggleTag(this)');
   return btn;
 }
 function addTagTo(wrapId,inputId){
@@ -1184,12 +1183,12 @@ function addTagTo(wrapId,inputId){
   if(!wrap)return;
   const storageKey=PT_KEYS[wrapId];
   if(storageKey)addPT(storageKey,val);
-  const existing=[...wrap.querySelectorAll('.tag')].find(b=>(b.dataset.val||b.textContent.trim())===val);
+  const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===val);
   if(existing){existing.classList.add('selected');}
   else{wrap.appendChild(makeTag(val,storageKey));}
   inp.value='';
 }
-function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>t.dataset.val||t.textContent.trim()).filter(Boolean);}
+function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>t.dataset.val||(t.childNodes[0]&&t.childNodes[0].textContent)||t.textContent.trim()).filter(Boolean);}
 function clearTagWrap(wrapId){const w=document.getElementById(wrapId);if(w)w.innerHTML='';}
 function loadPTIntoWrap(wrapId){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
