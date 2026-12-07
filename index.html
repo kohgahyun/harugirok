@@ -1211,8 +1211,16 @@ function restorePresetTagWrap(wrapId,vals){
   });
 }
 document.addEventListener('DOMContentLoaded',function(){
-  document.querySelectorAll('.tags-wrap .tag').forEach(function(btn){
-    if(!btn.getAttribute('onclick'))btn.setAttribute('onclick','toggleTag(this)');
+  document.querySelectorAll('.tags-wrap').forEach(function(wrap){
+    wrap.addEventListener('touchstart',function(e){
+      const btn=e.target.closest('button.tag');
+      if(!btn||btn.classList.contains('tag-del'))return;
+      e.preventDefault();
+      toggleTag(btn);
+    },{passive:false});
+  });
+  document.querySelectorAll('.tags-wrap .tag:not([onclick])').forEach(function(btn){
+    btn.setAttribute('onclick','toggleTag(this)');
   });
 });
 const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food-name-tags','ex-type-input':'ex-type-tags','relax-type-input':'relax-type-tags','med2-type-input':'med2-type-tags','study-subject-input':'study-subject-tags','act-name-input':'act-name-tags'};
