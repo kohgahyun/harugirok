@@ -75,7 +75,7 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 /* MODAL */
 .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
 .modal-overlay.open{display:flex}
-.modal{background:red;border-radius:20px 20px 0 0;width:100%;max-width:430px;height:93vh;height:93dvh;overflow:hidden;display:flex;flex-direction:column}
+.modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;height:93vh;height:93dvh;overflow:hidden;display:flex;flex-direction:column}
 .modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;flex-shrink:0}
 .modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--border)}
 .modal-scroll{overflow-y:scroll;-webkit-overflow-scrolling:touch;flex:1;min-height:0;overscroll-behavior-y:none;padding-bottom:var(--safe-bottom)}
@@ -202,7 +202,6 @@ canvas{width:100%!important}
     <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
       <button onclick="shiftViewDay(-1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1">‹</button>
       <h1 id="today-title" style="flex:1;text-align:center">오늘</h1>
-      <span id="ver-badge" style="position:absolute;top:4px;right:60px;font-size:11px;color:var(--blue);background:var(--card);padding:2px 6px;border-radius:8px">v8</span>
       <button id="today-next-btn" onclick="shiftViewDay(1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1;visibility:hidden">›</button>
     </div>
     <div id="photo-strip-wrap"></div>
@@ -937,7 +936,7 @@ function showDetail(id){
   const photo=e.photoData?`<img src="${e.photoData}" class="detail-photo">`:'';
   const table=rows.map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span>${v}</span></div>`).join('');
   document.getElementById('detail-content').innerHTML=photo+table+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
-  const _md=document.getElementById('modal-detail');if(!_md){if(typeof dbgSet!=='undefined')dbgSet('no-modal-el');return;}dbgSet('opening');_md.dataset.openedAt=Date.now();_md.classList.add('open');dbgSet('opened:'+_md.className);
+  const _md=document.getElementById('modal-detail');if(!_md)return;_md.dataset.openedAt=Date.now();_md.classList.add('open');
 }
 
 async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-detail');setTimeout(()=>showDetail(id),50);}
@@ -1241,23 +1240,18 @@ function restorePresetTagWrap(wrapId,vals){
 }
 document.addEventListener('DOMContentLoaded',function(){
   // event delegation for list items
-  var dbg=document.getElementById('ver-badge');
-  function dbgSet(t){if(dbg)dbg.textContent=t;}
-  // document-level tap handler: catches all taps regardless of target
+  // document-level tap handler
   document.addEventListener('touchend',function(e){
-    dbgSet('t:'+e.target.tagName);
     var item=e.target.closest('.tl-content[data-id],.hist-item[data-id]');
     if(!item)return;
     e.preventDefault();
     var eid=item.dataset.id;
     var found=entries.find(function(x){return x.id===eid;});
-    if(!found){dbgSet('nf:'+entries.length);return;}
-    dbgSet('ok:'+found.type);
-    try{showDetail(eid);}catch(err){dbgSet('E:'+err.message.slice(0,15));}
+    if(found)showDetail(eid);
   },{passive:false});
   document.addEventListener('click',function(e){
     var item=e.target.closest('.tl-content[data-id],.hist-item[data-id]');
-    if(item&&item.dataset.id){var f=entries.find(function(x){return x.id===item.dataset.id;});if(f)try{showDetail(item.dataset.id);}catch(err){}}
+    if(item&&item.dataset.id){var f=entries.find(function(x){return x.id===item.dataset.id;});if(f)showDetail(item.dataset.id);}
   });
 
   document.querySelectorAll('.tags-wrap').forEach(function(wrap){
