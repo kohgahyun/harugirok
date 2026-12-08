@@ -116,7 +116,7 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
 .tag-wrap{display:inline-flex;align-items:stretch;margin:2px 0}
 .tag-wrap .tag{border-radius:20px 0 0 20px;padding-right:6px;margin:0}
-.tag-del{font-size:13px;padding:0 9px 0 5px;border:1.5px solid var(--border);border-left:none;border-radius:0 20px 20px 0;background:none;cursor:pointer;color:var(--text3);font-family:inherit;touch-action:manipulation;transition:all .15s}
+.tag-del{font-size:15px;padding:0 12px 0 8px;min-width:36px;border:1.5px solid var(--border);border-left:none;border-radius:0 20px 20px 0;background:none;cursor:pointer;color:var(--text3);font-family:inherit;touch-action:manipulation;transition:all .15s;-webkit-tap-highlight-color:transparent}
 .tag-wrap .tag.selected~.tag-del{border-color:var(--blue);background:var(--blue);color:#fff}
 .tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
 .tag-add-input{flex:1;font-size:16px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
@@ -1235,8 +1235,10 @@ function restorePresetTagWrap(wrapId,vals){
 document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('.tags-wrap').forEach(function(wrap){
     wrap.addEventListener('touchstart',function(e){
+      const del=e.target.closest('.tag-del');
+      if(del){e.preventDefault();e.stopPropagation();delCustomTag(del.parentElement);return;}
       const btn=e.target.closest('button.tag');
-      if(!btn||btn.classList.contains('tag-del'))return;
+      if(!btn)return;
       e.preventDefault();
       toggleTag(btn);
     },{passive:false});
