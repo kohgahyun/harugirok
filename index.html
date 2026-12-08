@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<title>하루기록 v8</title>
+<title>하루기록 v9</title>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(s=>s.unregister()));</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -892,7 +892,8 @@ function entrySub(e){
 let currentDetailId=null;
 function editCurrentEntry(){if(currentDetailId)openEditForm(currentDetailId);}
 
-function _dbg(msg){var d=document.getElementById('_dbgbar');if(!d){d=document.createElement('div');d.id='_dbgbar';d.style='position:fixed;top:0;left:0;right:0;z-index:9999;background:#f00;color:#fff;font-size:13px;padding:4px 8px;font-family:monospace';document.body.appendChild(d);}d.textContent=msg;}
+function _dbg(msg){var d=document.getElementById('_dbgbar');if(!d){d=document.createElement('div');d.id='_dbgbar';d.style='position:fixed;top:0;left:0;right:0;z-index:9999;background:#f00;color:#fff;font-size:13px;padding:4px 8px;font-family:monospace';document.body.appendChild(d);}d.textContent='v9: '+msg;}
+_dbg('로딩됨');
 function showDetail(id){
   _dbg('showDetail('+id+') start');
   currentDetailId=id;
