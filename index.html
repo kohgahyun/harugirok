@@ -937,7 +937,7 @@ function showDetail(id){
   const photo=e.photoData?`<img src="${e.photoData}" class="detail-photo">`:'';
   const table=rows.map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span>${v}</span></div>`).join('');
   document.getElementById('detail-content').innerHTML=photo+table+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
-  const _md=document.getElementById('modal-detail');setTimeout(()=>{_md.dataset.openedAt=Date.now();_md.classList.add('open');},50);
+  const _md=document.getElementById('modal-detail');if(!_md){if(typeof dbgSet!=='undefined')dbgSet('no-modal-el');return;}dbgSet('opening');_md.dataset.openedAt=Date.now();_md.classList.add('open');dbgSet('opened:'+_md.className);
 }
 
 async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-detail');setTimeout(()=>showDetail(id),50);}
@@ -1090,7 +1090,7 @@ function analyzePatterns(cutoff){
 }
 
 // ── MODALS ────────────────────────────────────────────────────────
-function _openOverlay(id){const m=document.getElementById(id);setTimeout(()=>{m.dataset.openedAt=Date.now();m.classList.add('open');},50);}
+function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');}
 function openAddModal(){editingId=null;setDateDefaults();closeAllModals();_openOverlay('modal-type');}
 function openForm(type){closeAllModals();_openOverlay('modal-'+type);}
 function closeModal(id){document.getElementById(id).classList.remove('open');if(id!=='modal-detail')editingId=null;}
