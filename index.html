@@ -819,7 +819,7 @@ function tlItemHTML(e,isLast){
     </div>
     <div class="tl-right">
       <div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}">
-        <div class="tl-info" style="pointer-events:none">
+        <div class="tl-info">
           <div class="tl-title">${title}</div>
           ${sub?`<div class="tl-sub">${sub}</div>`:''}
         </div>
@@ -852,8 +852,8 @@ function renderHistory(){
       const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
       const star=e.highlighted?' ⭐':'';
       return `<div class="hist-item" data-id="${e.id}">
-        <div class="hist-icon" style="background:${t.color}22;pointer-events:none">${t.emoji}</div>
-        <div class="hist-info" style="pointer-events:none">
+        <div class="hist-icon" style="background:${t.color}22">${t.emoji}</div>
+        <div class="hist-info">
           <div class="hist-title">${entryTitle(e)}${star}</div>
           <div class="hist-sub">${entrySub(e)||t.label}</div>
         </div>
@@ -1242,30 +1242,22 @@ document.addEventListener('DOMContentLoaded',function(){
   // event delegation for list items
   var dbg=document.getElementById('ver-badge');
   function dbgSet(t){if(dbg)dbg.textContent=t;}
-  function delegateTap(containerId,itemSel){
-    var c=document.getElementById(containerId);
-    if(!c){dbgSet('no-'+containerId);return;}
-    c.addEventListener('touchend',function(e){
-      dbgSet('te:'+e.target.tagName);
-      var star=e.target.closest('[data-star]');
-      if(star){e.preventDefault();e.stopPropagation();toggleHighlight(star.dataset.star);return;}
-      var item=e.target.closest(itemSel);
-      if(!item){dbgSet('no-item');return;}
-      var eid=item.dataset.id;
-      if(!eid){dbgSet('no-eid');return;}
-      e.preventDefault();
-      var found=entries.find(function(x){return x.id===eid;});
-      if(!found){dbgSet('nf:'+entries.length+'/'+eid.slice(0,6));return;}
-      dbgSet('ok:'+found.type);
-      try{showDetail(eid);}catch(err){dbgSet('E:'+err.message.slice(0,20));}
-    },{passive:false});
-    c.addEventListener('click',function(e){
-      var item=e.target.closest(itemSel);
-      if(item&&item.dataset.id)try{showDetail(item.dataset.id);}catch(err){}
-    });
-  }
-  delegateTap('today-timeline','.tl-content');
-  delegateTap('history-list','.hist-item');
+  // document-level tap handler: catches all taps regardless of target
+  document.addEventListener('touchend',function(e){
+    dbgSet('t:'+e.target.tagName);
+    var item=e.target.closest('.tl-content[data-id],.hist-item[data-id]');
+    if(!item)return;
+    e.preventDefault();
+    var eid=item.dataset.id;
+    var found=entries.find(function(x){return x.id===eid;});
+    if(!found){dbgSet('nf:'+entries.length);return;}
+    dbgSet('ok:'+found.type);
+    try{showDetail(eid);}catch(err){dbgSet('E:'+err.message.slice(0,15));}
+  },{passive:false});
+  document.addEventListener('click',function(e){
+    var item=e.target.closest('.tl-content[data-id],.hist-item[data-id]');
+    if(item&&item.dataset.id){var f=entries.find(function(x){return x.id===item.dataset.id;});if(f)try{showDetail(item.dataset.id);}catch(err){}}
+  });
 
   document.querySelectorAll('.tags-wrap').forEach(function(wrap){
     wrap.addEventListener('touchstart',function(e){
