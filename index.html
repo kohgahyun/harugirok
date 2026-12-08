@@ -10,6 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>하루기록 v3</title>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(s=>s.unregister()));</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -745,7 +746,6 @@ const TYPES = {
     if(!remote || !remote.find(r=>r.id===e.id)) try{await sbSave(e);}catch(err){}
   }
   renderToday();
-  if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>r.unregister()));
 })();
 
 // ── TABS ─────────────────────────────────────────────────────────
