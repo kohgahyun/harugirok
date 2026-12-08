@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<title>하루기록 v3</title>
+<title>하루기록 v8</title>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(s=>s.unregister()));</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -202,6 +202,7 @@ canvas{width:100%!important}
     <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
       <button onclick="shiftViewDay(-1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1">‹</button>
       <h1 id="today-title" style="flex:1;text-align:center">오늘</h1>
+      <span id="ver-badge" style="position:absolute;top:4px;right:60px;font-size:9px;color:var(--text3);opacity:.5">v8</span>
       <button id="today-next-btn" onclick="shiftViewDay(1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1;visibility:hidden">›</button>
     </div>
     <div id="photo-strip-wrap"></div>
@@ -817,13 +818,13 @@ function tlItemHTML(e,isLast){
       ${isLast?'':'<div class="tl-line"></div>'}
     </div>
     <div class="tl-right">
-      <div class="tl-content${e.highlighted?' highlighted':''}" onclick="showDetail('${e.id}')">
-        <div class="tl-info">
+      <div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}">
+        <div class="tl-info" style="pointer-events:none">
           <div class="tl-title">${title}</div>
           ${sub?`<div class="tl-sub">${sub}</div>`:''}
         </div>
         ${thumb}
-        <span class="tl-star" onclick="event.stopPropagation();toggleHighlight('${e.id}')" title="하이라이트">${starIcon}</span>
+        <span class="tl-star" data-star="${e.id}" title="하이라이트">${starIcon}</span>
       </div>
     </div>
   </div>`;
@@ -850,9 +851,9 @@ function renderHistory(){
       const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
       const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
       const star=e.highlighted?' ⭐':'';
-      return `<div class="hist-item" onclick="showDetail('${e.id}')">
-        <div class="hist-icon" style="background:${t.color}22">${t.emoji}</div>
-        <div class="hist-info">
+      return `<div class="hist-item" data-id="${e.id}">
+        <div class="hist-icon" style="background:${t.color}22;pointer-events:none">${t.emoji}</div>
+        <div class="hist-info" style="pointer-events:none">
           <div class="hist-title">${entryTitle(e)}${star}</div>
           <div class="hist-sub">${entrySub(e)||t.label}</div>
         </div>
@@ -1238,6 +1239,27 @@ function restorePresetTagWrap(wrapId,vals){
   });
 }
 document.addEventListener('DOMContentLoaded',function(){
+  // event delegation for list items
+  function delegateTap(containerId,itemSel,starSel){
+    const c=document.getElementById(containerId);
+    if(!c)return;
+    function handler(e){
+      const star=e.target.closest('[data-star]');
+      if(star){e.stopPropagation();toggleHighlight(star.dataset.star);return;}
+      const item=e.target.closest(itemSel);
+      if(item&&item.dataset.id)showDetail(item.dataset.id);
+    }
+    c.addEventListener('click',handler);
+    c.addEventListener('touchend',function(e){
+      const star=e.target.closest('[data-star]');
+      if(star){e.preventDefault();e.stopPropagation();toggleHighlight(star.dataset.star);return;}
+      const item=e.target.closest(itemSel);
+      if(item&&item.dataset.id){e.preventDefault();showDetail(item.dataset.id);}
+    },{passive:false});
+  }
+  delegateTap('today-timeline','.tl-content');
+  delegateTap('history-list','.hist-item');
+
   document.querySelectorAll('.tags-wrap').forEach(function(wrap){
     wrap.addEventListener('touchstart',function(e){
       const del=e.target.closest('.tag-del');
