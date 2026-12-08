@@ -60,7 +60,7 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .tl-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;position:relative;z-index:1}
 .tl-line{width:2px;background:var(--border);flex:1;margin:2px 0;min-height:8px}
 .tl-right{flex:1;padding:0 0 10px 10px;min-width:0}
-.tl-content{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.tl-content{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer}
 .tl-content.highlighted{border:2px solid var(--yellow);background:var(--card)}
 .tl-info{flex:1;min-width:0}
 .tl-title{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -671,18 +671,24 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const SB = supabase.createClient(
-  'https://kbzjmxnndyqxqigcbsvg.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI'
-);
+let SB = null;
+try {
+  SB = (typeof supabase !== 'undefined') ? supabase.createClient(
+    'https://kbzjmxnndyqxqigcbsvg.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI'
+  ) : null;
+} catch(e) { SB = null; }
 async function sbSave(e){
+  if(!SB) return;
   const {id,type,date,...rest}=e;
-  await SB.from('entries').upsert({id,type,date,data:rest});
+  try { await SB.from('entries').upsert({id,type,date,data:rest}); } catch(err) {}
 }
 async function sbDelete(id){
-  await SB.from('entries').delete().eq('id',id);
+  if(!SB) return;
+  try { await SB.from('entries').delete().eq('id',id); } catch(err) {}
 }
 async function sbGetAll(){
+  if(!SB) return null;
   const {data,error}=await SB.from('entries').select('*').order('created_at',{ascending:true});
   if(error||!data)return null;
   return data.map(r=>({id:r.id,type:r.type,date:r.date,...(r.data||{})}));
