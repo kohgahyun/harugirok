@@ -811,22 +811,7 @@ function tlItemHTML(e,isLast){
   const sub=entrySub(e);
   const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
   const starIcon=e.highlighted?'⭐':'☆';
-  return `<div class="tl-item">
-    <div class="tl-left">
-      <div class="tl-dot" style="background:${t.color}22;border:2px solid ${t.color}">${t.emoji}</div>
-      ${isLast?'':'<div class="tl-line"></div>'}
-    </div>
-    <div class="tl-right">
-      <div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}">
-        <div class="tl-info">
-          <div class="tl-title">${title}</div>
-          ${sub?`<div class="tl-sub">${sub}</div>`:''}
-        </div>
-        ${thumb}
-        <span class="tl-star" data-star="${e.id}" title="하이라이트">${starIcon}</span>
-      </div>
-    </div>
-  </div>`;
+  return '<div class="tl-item"><div class="tl-left"><div class="tl-dot" style="background:'+t.color+'22;border:2px solid '+t.color+'">'+t.emoji+'</div>'+(isLast?'':'<div class="tl-line"></div>')+'</div><div class="tl-right"><div class="tl-content'+(e.highlighted?' highlighted':'')+'" data-id="'+e.id+'" onclick="showDetail(\''+e.id+'\')"><div class="tl-info"><div class="tl-title">'+title+'</div>'+(sub?'<div class="tl-sub">'+sub+'</div>':'')+'</div>'+thumb+'<span class="tl-star" data-star="'+e.id+'" title="하이라이트">'+starIcon+'</span></div></div></div>';
 }
 
 async function toggleHighlight(id){
@@ -850,14 +835,7 @@ function renderHistory(){
       const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
       const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
       const star=e.highlighted?' ⭐':'';
-      return `<div class="hist-item" data-id="${e.id}">
-        <div class="hist-icon" style="background:${t.color}22">${t.emoji}</div>
-        <div class="hist-info">
-          <div class="hist-title">${entryTitle(e)}${star}</div>
-          <div class="hist-sub">${entrySub(e)||t.label}</div>
-        </div>
-        ${thumb}
-      </div>`;
+      return `<div class="hist-item" data-id="${e.id}" onclick="showDetail('${e.id}')"><div class="hist-icon" style="background:${t.color}22">${t.emoji}</div><div class="hist-info"><div class="hist-title">${entryTitle(e)}${star}</div><div class="hist-sub">${entrySub(e)||t.label}</div></div>${thumb}</div>`;
     }).join('');
     const dateKey=g.date.toISOString().slice(0,10);
     return `<div class="date-header" id="hist-date-${dateKey}">${dateLabel(g.date)}</div><div class="hist-card">${rows}</div>`;
