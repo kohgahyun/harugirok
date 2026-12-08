@@ -202,7 +202,7 @@ canvas{width:100%!important}
     <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
       <button onclick="shiftViewDay(-1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1">‹</button>
       <h1 id="today-title" style="flex:1;text-align:center">오늘</h1>
-      <span id="ver-badge" style="position:absolute;top:4px;right:60px;font-size:9px;color:var(--text3);opacity:.5">v8</span>
+      <span id="ver-badge" style="position:absolute;top:4px;right:60px;font-size:11px;color:var(--blue);background:var(--card);padding:2px 6px;border-radius:8px">v8</span>
       <button id="today-next-btn" onclick="shiftViewDay(1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1;visibility:hidden">›</button>
     </div>
     <div id="photo-strip-wrap"></div>
@@ -1250,8 +1250,14 @@ document.addEventListener('DOMContentLoaded',function(){
       var star=e.target.closest('[data-star]');
       if(star){e.preventDefault();e.stopPropagation();toggleHighlight(star.dataset.star);return;}
       var item=e.target.closest(itemSel);
-      dbgSet(item?'id:'+item.dataset.id:'no-item');
-      if(item&&item.dataset.id){e.preventDefault();try{showDetail(item.dataset.id);}catch(err){dbgSet('err:'+err.message);}}
+      if(!item){dbgSet('no-item');return;}
+      var eid=item.dataset.id;
+      if(!eid){dbgSet('no-eid');return;}
+      e.preventDefault();
+      var found=entries.find(function(x){return x.id===eid;});
+      if(!found){dbgSet('nf:'+entries.length+'/'+eid.slice(0,6));return;}
+      dbgSet('ok:'+found.type);
+      try{showDetail(eid);}catch(err){dbgSet('E:'+err.message.slice(0,20));}
     },{passive:false});
     c.addEventListener('click',function(e){
       var item=e.target.closest(itemSel);
