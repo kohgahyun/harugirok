@@ -74,10 +74,10 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 /* MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
 .modal-overlay.open{display:flex}
-.modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:93vh;overflow:hidden;display:flex;flex-direction:column}
+.modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;height:93vh;overflow:hidden;display:flex;flex-direction:column}
 .modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;flex-shrink:0}
 .modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;flex-shrink:0;background:var(--bg)}
-.modal-scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;padding-bottom:var(--safe-bottom)}
+.modal-scroll{overflow-y:scroll;-webkit-overflow-scrolling:touch;flex:1;min-height:0;overscroll-behavior:contain;padding-bottom:var(--safe-bottom)}
 .modal-title{font-size:17px;font-weight:700}
 .modal-close{font-size:17px;color:var(--blue);background:none;border:none;cursor:pointer;font-family:inherit}
 .modal-save{font-size:17px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
