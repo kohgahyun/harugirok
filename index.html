@@ -119,7 +119,7 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .tag-del{font-size:13px;padding:0 9px 0 5px;border:1.5px solid var(--border);border-left:none;border-radius:0 20px 20px 0;background:none;cursor:pointer;color:var(--text3);font-family:inherit;touch-action:manipulation;transition:all .15s}
 .tag-wrap .tag.selected~.tag-del{border-color:var(--blue);background:var(--blue);color:#fff}
 .tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
-.tag-add-input{flex:1;font-size:14px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
+.tag-add-input{flex:1;font-size:16px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
 .tag-add-btn{font-size:13px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
 
 /* TYPE PICKER */
@@ -323,7 +323,7 @@ canvas{width:100%!important}
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">이름</label>
         <div class="tags-wrap" id="food-name-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="food-name-input" placeholder="된장찌개, 비빔밥..."><label class="tag-add-btn" onclick="addTagTo('food-name-tags','food-name-input')">＋</label></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="food-name-input" placeholder="된장찌개, 비빔밥..."><label class="tag-add-btn" onclick="addTagTo('food-name-tags','food-name-input')">＋ 추가</label></div>
       </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="food-date"></div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
@@ -441,7 +441,7 @@ canvas{width:100%!important}
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">종류</label>
         <div class="tags-wrap" id="med2-type-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med2-type-input" placeholder="호흡, 바디스캔..."><label class="tag-add-btn" onclick="addTagTo('med2-type-tags','med2-type-input')">＋</label></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med2-type-input" placeholder="호흡, 바디스캔..."><label class="tag-add-btn" onclick="addTagTo('med2-type-tags','med2-type-input')">＋ 추가</label></div>
       </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med2-date"></div>
     </div>
@@ -463,7 +463,7 @@ canvas{width:100%!important}
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">과목/내용</label>
         <div class="tags-wrap" id="study-subject-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="study-subject-input" placeholder="영어, 수학, 독서..."><label class="tag-add-btn" onclick="addTagTo('study-subject-tags','study-subject-input')">＋</label></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="study-subject-input" placeholder="영어, 수학, 독서..."><label class="tag-add-btn" onclick="addTagTo('study-subject-tags','study-subject-input')">＋ 추가</label></div>
       </div>
       <div class="form-row"><label class="form-label">시간(분)</label><input class="form-input" id="study-duration" type="number" value="30" min="1"></div>
       <div class="form-row" style="flex-wrap:wrap;padding-bottom:10px">
@@ -500,7 +500,7 @@ canvas{width:100%!important}
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">이름</label>
         <div class="tags-wrap" id="cond-name-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 피곤함..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋</label></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 피곤함..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋ 추가</label></div>
       </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="cond-date"></div>
     </div>
@@ -566,19 +566,12 @@ canvas{width:100%!important}
     <div class="form-section">
       <label class="form-label" style="padding:12px 16px 6px;display:block">영양제</label>
       <div class="tags-wrap" id="med-supp-tags" style="padding:4px 16px 4px;min-height:0"></div>
-      <div class="tag-add-row">
-        <input class="tag-add-input" id="med-supp-input" placeholder="비타민C, 오메가3...">
-        <label class="tag-add-btn" onclick="addTagTo('med-supp-tags','med-supp-input')">＋ 추가</label>
-    </div>
-      </div>
+      <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med-supp-input" placeholder="비타민C, 오메가3..."><label class="tag-add-btn" onclick="addTagTo('med-supp-tags','med-supp-input')">＋ 추가</label></div>
     </div>
     <div class="form-section">
       <label class="form-label" style="padding:12px 16px 6px;display:block">처방약</label>
       <div class="tags-wrap" id="med-presc-tags" style="padding:4px 16px 4px;min-height:0"></div>
-      <div class="tag-add-row">
-        <input class="tag-add-input" id="med-presc-input" placeholder="약 이름 추가...">
-        <label class="tag-add-btn" onclick="addTagTo('med-presc-tags','med-presc-input')">＋ 추가</label>
-      </div>
+      <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med-presc-input" placeholder="약 이름 추가..."><label class="tag-add-btn" onclick="addTagTo('med-presc-tags','med-presc-input')">＋ 추가</label></div>
       <input type="hidden" id="med-name" value="">
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med-date"></div>
     </div>
@@ -597,9 +590,6 @@ canvas{width:100%!important}
     </div>
     <div class="modal-scroll">
     <div class="form-section">
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="bowel-date"></div>
-    </div>
-    <div class="form-section">
       <div class="form-section-title">Bristol 대변 척도</div>
       <div id="bristol-list">
         <div class="bristol-row" data-v="1" onclick="selectBristol(1)"><div class="bristol-num">1</div><div class="bristol-text">단단한 토끼똥</div><span class="bristol-check">✓</span></div>
@@ -611,6 +601,9 @@ canvas{width:100%!important}
         <div class="bristol-row" data-v="7" onclick="selectBristol(7)"><div class="bristol-num" style="background:var(--red)">7</div><div class="bristol-text">물설사</div><span class="bristol-check">✓</span></div>
     </div>
       </div>
+    </div>
+    <div class="form-section">
+      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="bowel-date"></div>
     </div>
     <div class="form-section"><textarea class="form-textarea" id="bowel-notes" placeholder="메모..."></textarea></div>
     <input type="hidden" id="bowel-type" value="4">
@@ -633,7 +626,7 @@ canvas{width:100%!important}
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
         <label class="form-label">활동</label>
         <div class="tags-wrap" id="act-name-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="act-name-input" placeholder="독서, 쇼핑, 드라이브..."><label class="tag-add-btn" onclick="addTagTo('act-name-tags','act-name-input')">＋</label></div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="act-name-input" placeholder="독서, 쇼핑, 드라이브..."><label class="tag-add-btn" onclick="addTagTo('act-name-tags','act-name-input')">＋ 추가</label></div>
       </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="act-date"></div>
     </div>
