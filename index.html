@@ -20,7 +20,7 @@
   --border:#2a4060;--safe-bottom:env(safe-area-inset-bottom,0px);
 }
 body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;overscroll-behavior-y:none}
-body.modal-open{overflow:hidden;position:fixed;width:100%}
+body.modal-open{overflow:hidden}
 #app{padding-bottom:calc(83px + var(--safe-bottom))}
 
 /* NAV */
@@ -1088,8 +1088,8 @@ function openAddModal(){editingId=null;setDateDefaults();closeAllModals();docume
 function openForm(type){closeAllModals();document.getElementById('modal-'+type).classList.add('open');document.body.classList.add('modal-open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');if(id!=='modal-detail')editingId=null;if(!document.querySelector('.modal-overlay.open'))document.body.classList.remove('modal-open');}
 
-function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));}
-document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')});});
+function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));document.body.classList.remove('modal-open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('open');if(!document.querySelector('.modal-overlay.open'))document.body.classList.remove('modal-open');}});});
 
 function setDateDefaults(){
   const now=new Date();
