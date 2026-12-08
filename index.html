@@ -1240,22 +1240,23 @@ function restorePresetTagWrap(wrapId,vals){
 }
 document.addEventListener('DOMContentLoaded',function(){
   // event delegation for list items
-  function delegateTap(containerId,itemSel,starSel){
-    const c=document.getElementById(containerId);
-    if(!c)return;
-    function handler(e){
-      const star=e.target.closest('[data-star]');
-      if(star){e.stopPropagation();toggleHighlight(star.dataset.star);return;}
-      const item=e.target.closest(itemSel);
-      if(item&&item.dataset.id)showDetail(item.dataset.id);
-    }
-    c.addEventListener('click',handler);
+  var dbg=document.getElementById('ver-badge');
+  function dbgSet(t){if(dbg)dbg.textContent=t;}
+  function delegateTap(containerId,itemSel){
+    var c=document.getElementById(containerId);
+    if(!c){dbgSet('no-'+containerId);return;}
     c.addEventListener('touchend',function(e){
-      const star=e.target.closest('[data-star]');
+      dbgSet('te:'+e.target.tagName);
+      var star=e.target.closest('[data-star]');
       if(star){e.preventDefault();e.stopPropagation();toggleHighlight(star.dataset.star);return;}
-      const item=e.target.closest(itemSel);
-      if(item&&item.dataset.id){e.preventDefault();showDetail(item.dataset.id);}
+      var item=e.target.closest(itemSel);
+      dbgSet(item?'id:'+item.dataset.id:'no-item');
+      if(item&&item.dataset.id){e.preventDefault();try{showDetail(item.dataset.id);}catch(err){dbgSet('err:'+err.message);}}
     },{passive:false});
+    c.addEventListener('click',function(e){
+      var item=e.target.closest(itemSel);
+      if(item&&item.dataset.id)try{showDetail(item.dataset.id);}catch(err){}
+    });
   }
   delegateTap('today-timeline','.tl-content');
   delegateTap('history-list','.hist-item');
