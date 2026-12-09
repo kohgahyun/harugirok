@@ -56,9 +56,9 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .timeline-section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
 .tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
 .tl-time-col{font-size:13px;color:var(--text2);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
-.tl-content{background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;gap:10px}
+.tl-content{background:var(--card);border-radius:12px;padding:10px 12px 10px 6px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;gap:8px}
 .tl-content.highlighted{border:2px solid var(--yellow)}
-.tl-badge{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;padding:3px 6px;border-radius:20px;width:68px;min-width:68px;flex-shrink:0}
+.tl-badge{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;padding:4px 6px;border-radius:0 20px 20px 0;width:66px;min-width:66px;flex-shrink:0;margin-left:-6px}
 .tl-title{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .tl-thumb{width:52px;height:52px;border-radius:8px;object-fit:cover;flex-shrink:0}
 .cond-score-dot{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0;margin-left:6px}
@@ -887,7 +887,7 @@ function condScoreColor(score){
   }
 }
 function entryTitle(e){
-  if(e.type==='food'){const meal=e.foodMealType?e.foodMealType+'-':'';return meal+(e.foodName||'음식 기록');}
+  if(e.type==='food'){return e.foodName||'음식 기록';}
   if(e.type==='sleep') return e.sleepDuration?`수면 ${e.sleepDuration}`:'수면';
   if(e.type==='exercise') return e.exName||'운동';
   if(e.type==='relax') return e.relaxName||'이완';
