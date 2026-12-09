@@ -1225,13 +1225,16 @@ document.addEventListener('touchstart',function(e){_tx=e.touches[0].clientX;_ty=
 document.addEventListener('DOMContentLoaded',function(){
   // event delegation for list items — tap only (not scroll)
   document.addEventListener('touchend',function(e){
-    var dx=e.changedTouches[0].clientX-_tx,dy=e.changedTouches[0].clientY-_ty;
-    _dbg('te dx='+Math.round(dx)+' dy='+Math.round(dy)+' t='+e.target.className.slice(0,20));
+    var t=e.changedTouches[0];
+    var dx=t.clientX-_tx,dy=t.clientY-_ty;
     if(Math.abs(dx)>10||Math.abs(dy)>10)return;
-    var item=e.target.closest('.tl-content[data-id],.hist-item[data-id]');
-    if(!item){_dbg('te: no item found near '+e.target.tagName);return;}
+    var el=document.elementFromPoint(t.clientX,t.clientY);
+    _dbg('te el='+(el?el.tagName+'.'+el.className.slice(0,15):'null'));
+    if(!el)return;
+    var item=el.closest('.tl-content[data-id],.hist-item[data-id]');
+    if(!item){_dbg('te: no item at ('+Math.round(t.clientX)+','+Math.round(t.clientY)+')');return;}
     e.preventDefault();
-    _dbg('te: calling showDetail '+item.dataset.id.slice(0,8));
+    _dbg('te: showDetail '+item.dataset.id.slice(0,8));
     try{showDetail(item.dataset.id);}catch(err){_dbg('ERR: '+err.message);}
   },{passive:false});
   document.addEventListener('click',function(e){
