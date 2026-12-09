@@ -54,20 +54,17 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 /* TIMELINE */
 .timeline{padding:0 16px}
 .timeline-section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
-.tl-item{display:flex;gap:0;position:relative;margin-bottom:0;cursor:pointer}
-.tl-item:last-child .tl-line{display:none}
-.tl-left{display:flex;flex-direction:column;align-items:center;width:44px;flex-shrink:0}
-.tl-time{font-size:11px;color:var(--text3);margin-bottom:4px;width:44px;text-align:center}
-.tl-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;position:relative;z-index:1}
-.tl-line{width:2px;background:var(--border);flex:1;margin:2px 0;min-height:8px}
-.tl-right{flex:1;padding:0 0 10px 10px;min-width:0}
-.tl-content{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer}
-.tl-content.highlighted{border:2px solid var(--yellow);background:var(--card)}
-.tl-info{flex:1;min-width:0}
-.tl-title{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tl-sub{font-size:14px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tl-thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0}
-.tl-star{font-size:16px;cursor:pointer;flex-shrink:0}
+.tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.tl-time-col{font-size:13px;color:var(--text3);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
+.tl-content{background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;flex:1;min-width:0}
+.tl-content.highlighted{border:2px solid var(--yellow)}
+.tl-badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;margin-bottom:5px}
+.tl-title{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-thumb{width:52px;height:52px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.type-filter-wrap{display:flex;gap:6px;padding:6px 16px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.type-filter-wrap::-webkit-scrollbar{display:none}
+.type-filter-btn{font-size:13px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--text2);white-space:nowrap;cursor:pointer;flex-shrink:0;font-family:inherit}
+.type-filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 
 /* FAB */
 #fab{position:fixed;bottom:calc(90px + var(--safe-bottom));right:20px;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#0f172a;font-size:28px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(96,165,250,.35);z-index:99;line-height:1}
@@ -204,6 +201,7 @@ canvas{width:100%!important}
       <h1 id="today-title" style="flex:1;text-align:center">오늘</h1>
       <button id="today-next-btn" onclick="shiftViewDay(1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1;visibility:hidden">›</button>
     </div>
+    <div id="type-filter-wrap"></div>
     <div id="photo-strip-wrap"></div>
     <div class="timeline" id="today-timeline"></div>
   </div>
@@ -768,6 +766,9 @@ function shiftViewDay(d){
   if(viewDate>todayMidnight) viewDate=todayMidnight;
   renderToday();
 }
+let tlFilter=null;
+function setTlFilter(type){tlFilter=type;renderToday();}
+
 function renderToday(){
   const cal=new Date(viewDate);cal.setHours(0,0,0,0);
   const tom=new Date(cal);tom.setDate(tom.getDate()+1);
@@ -779,8 +780,15 @@ function renderToday(){
   const isToday=cal.getTime()===todayMidnight.getTime();
   const days=['일','월','화','수','목','금','토'];
   const mm=cal.getMonth()+1;const dd=cal.getDate();const dow=days[cal.getDay()];
-  document.getElementById('today-title').textContent=isToday?`${mm}/${dd}(${dow}) 오늘`:`${mm}/${dd}(${dow})`;
+  document.getElementById('today-title').innerHTML=`<span style="font-size:26px;font-weight:800">${mm}/${dd}</span><span style="font-size:15px;color:var(--text3);font-weight:500;margin-left:3px">(${dow})</span>`;
   document.getElementById('today-next-btn').style.visibility=isToday?'hidden':'visible';
+
+  // filter chips
+  const typeCounts={};todays.forEach(e=>{typeCounts[e.type]=(typeCounts[e.type]||0)+1;});
+  const typeOrder=['food','condition','exercise','sleep','medication','activity','relax','study','meditation','bowel','note'];
+  const chips=[{type:null,label:`전체 ${todays.length}`}];
+  typeOrder.forEach(tp=>{if(typeCounts[tp]){const t=TYPES[tp]||{emoji:'',label:tp};chips.push({type:tp,label:`${t.emoji} ${t.label} ${typeCounts[tp]}`});}});
+  document.getElementById('type-filter-wrap').innerHTML=chips.map(c=>`<button class="type-filter-btn${tlFilter===c.type?' active':''}" onclick="setTlFilter(${c.type===null?'null':`'${c.type}'`})">${c.label}</button>`).join('');
 
   // photo strip
   const photos=todays.filter(e=>e.photoData);
@@ -797,22 +805,22 @@ function renderToday(){
   }else{stripWrap.innerHTML='';}
 
   // timeline
+  const filtered=tlFilter?todays.filter(e=>e.type===tlFilter):todays;
   const tl=document.getElementById('today-timeline');
-  if(!todays.length){
-    tl.innerHTML=`<div class="empty"><div class="icon">🌱</div><p style="font-size:16px">${isToday?'오늘':'이날'} 기록이 없어요</p>${isToday?'<p style="font-size:13px;margin-top:4px;color:var(--text3)">＋ 버튼으로 첫 기록을 남겨보세요</p>':''}</div>`;
+  if(!filtered.length){
+    tl.innerHTML=`<div class="empty"><div class="icon">🌱</div><p style="font-size:16px">${isToday?'오늘':'이날'} 기록이 없어요</p>${isToday&&!tlFilter?'<p style="font-size:13px;margin-top:4px;color:var(--text3)">＋ 버튼으로 첫 기록을 남겨보세요</p>':''}</div>`;
     return;
   }
-  tl.innerHTML=todays.map((e,i)=>tlItemHTML(e,i===todays.length-1)).join('');
+  tl.innerHTML=filtered.map(e=>tlItemHTML(e)).join('');
 }
 
-function tlItemHTML(e,isLast){
+function tlItemHTML(e){
   const t=TYPES[e.type]||{emoji:'📌',color:'#8E8E93',label:''};
-  const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
+  const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(e.date));
   const title=entryTitle(e);
-  const sub=entrySub(e);
   const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
-  const starIcon=e.highlighted?'⭐':'☆';
-  return '<div class="tl-item"><div class="tl-left"><div class="tl-dot" style="background:'+t.color+'22;border:2px solid '+t.color+'">'+t.emoji+'</div>'+(isLast?'':'<div class="tl-line"></div>')+'</div><div class="tl-right"><div class="tl-content'+(e.highlighted?' highlighted':'')+'" data-id="'+e.id+'" onclick="showDetail(\''+e.id+'\')"><div class="tl-info"><div class="tl-title">'+title+'</div>'+(sub?'<div class="tl-sub">'+sub+'</div>':'')+'</div>'+thumb+'<span class="tl-star" data-star="'+e.id+'" title="하이라이트">'+starIcon+'</span></div></div></div>';
+  const star=e.highlighted?'<span style="font-size:13px;margin-left:4px">⭐</span>':'';
+  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><span class="tl-badge" style="background:${t.color}22;color:${t.color}">${t.emoji} ${t.label}</span>${star}</div>${thumb}</div><div class="tl-title">${title}</div></div></div>`;
 }
 
 async function toggleHighlight(id){
