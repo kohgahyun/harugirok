@@ -258,11 +258,13 @@ canvas{width:100%!important}
         <code id="sync-code" style="flex:1;min-width:0;font-size:15px;font-weight:600;word-break:break-all;color:var(--text)"></code>
         <button id="sync-copy-btn" onclick="copySyncKey()" style="padding:9px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text2);font-family:inherit">복사</button>
       </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">같은 코드를 쓰는 기기끼리 기록이 맞춰져요.</div>
       <div style="display:flex;gap:8px">
-        <input id="sync-input" placeholder="동기화 코드 입력" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;background:var(--bg);color:var(--text);font-family:inherit">
-        <button onclick="applySyncKey()" style="padding:10px 16px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">적용</button>
+        <input id="sync-input" placeholder="다른 기기의 코드 넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;background:var(--bg);color:var(--text);font-family:inherit">
+        <button onclick="applySyncKey()" style="padding:10px 16px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">연결</button>
       </div>
-      <div style="font-size:12px;color:var(--text3);margin-top:8px">이 코드가 있어야 서버의 기록을 읽고 쓸 수 있어요. 다른 사람에게 알려주지 마세요.</div>
+      <button onclick="syncNow()" style="margin-top:8px;padding:9px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text2);font-family:inherit">지금 맞추기</button>
+      <div style="font-size:12px;color:var(--text3);margin-top:8px">이 코드만 있으면 기록을 볼 수 있어요. 다른 사람에게 알려주지 마세요.</div>
     </div>
     <!-- 데이터 백업 -->
     <div style="margin:0 16px 100px;background:var(--card);border-radius:12px;padding:16px">
@@ -718,19 +720,23 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261209222231'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261209224215'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
 const fmtKey=k=>(k||'').replace(/(.{4})(?=.)/g,'$1-');
 const cleanKey=k=>(k||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const newKey=()=>{const a=new Uint8Array(20);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
 function getSyncKey(){try{return localStorage.getItem('ht_sync_key')||'';}catch(e){return '';}}
+function setSyncKey(k){try{localStorage.setItem('ht_sync_key',k);return localStorage.getItem('ht_sync_key')===k;}catch(e){return false;}}
+const sbClient=key=>supabase.createClient(SB_URL,SB_ANON,{global:{headers:{'x-sync-key':key}},auth:{persistSession:false,autoRefreshToken:false}});
+if(!getSyncKey()) setSyncKey(newKey()); // 처음 연 기기는 코드를 저절로 만들어요
 let SB = null;
 function makeSB(){
   SB=null;
   const key=getSyncKey();
   if(!key||typeof supabase==='undefined') return;
-  try { SB=supabase.createClient(SB_URL,SB_ANON,{global:{headers:{'x-sync-key':key}},auth:{persistSession:false,autoRefreshToken:false}}); } catch(e) { SB=null; }
+  try { SB=sbClient(key); } catch(e) { SB=null; }
 }
 makeSB();
 async function sbSave(e){
@@ -786,7 +792,11 @@ const TYPES = {
 };
 
 // ── INIT ─────────────────────────────────────────────────────────
+let syncBusy=false, syncAt=0;
 async function syncAll(){
+  if(syncBusy) return null;
+  syncBusy=true;
+  try {
   const [remote, local] = await Promise.all([sbGetAll(), DB.getAll()]);
   // Merge: combine both sources, Supabase wins on conflict (same id)
   const map = new Map();
@@ -799,7 +809,10 @@ async function syncAll(){
     if(remote && !remote.find(r=>r.id===e.id)) try{await sbSave(e);}catch(err){}
   }
   renderToday();
+  if(remote) syncAt=Date.now();
+  renderSyncBox();
   return remote;
+  } finally { syncBusy=false; }
 }
 (async()=>{
   if(/[?&]v=/.test(location.search))history.replaceState(null,'','./'+location.hash);
@@ -825,25 +838,46 @@ async function checkUpdate(){
     location.replace('./?v='+m[1]+location.hash);
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(Date.now()-syncAt>30000)syncAll();}});
 
 // ── 동기화 설정 ───────────────────────────────────────────────────
 function renderSyncBox(msg){
   const key=getSyncKey();
   document.getElementById('sync-code').textContent=key?fmtKey(key):'';
   document.getElementById('sync-code-row').style.display=key?'flex':'none';
-  document.getElementById('sync-status').textContent=msg||(key?'이 기기는 동기화 중이에요. 다른 기기에 아래 코드를 입력하세요.':'지금은 이 기기에만 저장돼요. 동기화 코드를 입력하면 다른 기기와 기록이 이어져요.');
+  const hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('sync-status').textContent=msg||(!key||!SB?'지금은 이 기기에만 저장돼요.':syncAt?`켜져 있어요 · ${hm(new Date(syncAt))}에 맞췄어요`:'켜져 있어요');
 }
+async function syncNow(){
+  if(!SB){renderSyncBox();return;}
+  renderSyncBox('맞추는 중…');
+  const r=await syncAll();
+  if(!r) renderSyncBox('맞추지 못했어요. 인터넷을 확인해 주세요.');
+}
+// 다른 기기의 코드 넣기 → 연결
 async function applySyncKey(){
   const inp=document.getElementById('sync-input');
   const k=cleanKey(inp.value);
-  if(k.length<20){alert('동기화 코드는 20자예요. 다시 확인해 주세요.');return;}
-  try{localStorage.setItem('ht_sync_key',k);}catch(e){alert('이 기기에 코드를 저장하지 못했어요.');return;}
+  if(k.length<20){alert('코드를 다시 확인해 주세요. 동기화 코드는 20자예요.');return;}
+  const old=getSyncKey();
+  if(k===old){alert('이미 이 코드를 쓰고 있어요.');return;}
+  if(typeof supabase==='undefined'){alert('연결하지 못했어요. 인터넷을 확인해 주세요.');return;}
+  renderSyncBox('연결하는 중…');
+  let there;
+  try { const {data,error}=await sbClient(k).from('entries').select('id'); if(error) throw error; there=data||[]; }
+  catch(e){ renderSyncBox(); alert('연결하지 못했어요. 인터넷을 확인해 주세요.'); return; }
+  if(!there.length && !confirm('이 코드로 저장된 기록이 없어요. 코드가 맞나요?\n맞으면 확인을 눌러 주세요.')){renderSyncBox();return;}
+  while(syncBusy) await new Promise(r=>setTimeout(r,200));
+  const oldSB=SB;
+  if(!setSyncKey(k)){renderSyncBox();alert('이 기기에 코드를 저장하지 못했어요.');return;}
   inp.value='';
   makeSB();
-  renderSyncBox('불러오는 중…');
-  const remote=await syncAll();
-  renderSyncBox(remote?`연결됐어요 · 서버 기록 ${remote.length}개`:'연결하지 못했어요. 인터넷이나 코드를 확인해 주세요.');
+  // 이 기기에서 예전 코드로 올렸던 기록을 새 코드 쪽으로 옮겨요 (이 기기에 있는 것만)
+  const have=new Set(there.map(r=>r.id));
+  const move=entries.filter(e=>!have.has(e.id)).map(e=>e.id);
+  if(oldSB) for(let i=0;i<move.length;i+=100){ try{ await oldSB.from('entries').delete().in('id',move.slice(i,i+100)); }catch(e){} }
+  const r=await syncAll();
+  renderSyncBox(r?`연결했어요 · 서버 기록 ${r.length+move.length}개`:'연결하지 못했어요. 인터넷을 확인해 주세요.');
 }
 function copySyncKey(){
   const b=document.getElementById('sync-copy-btn');
