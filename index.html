@@ -892,9 +892,11 @@ function entrySub(e){
 let currentDetailId=null;
 function editCurrentEntry(){if(currentDetailId)openEditForm(currentDetailId);}
 
+function _dbg(m){var d=document.getElementById('_d');if(!d){d=document.createElement('div');d.id='_d';d.style='position:fixed;bottom:90px;right:8px;z-index:99999;background:#000;color:#0f0;font-size:10px;padding:3px 6px;border-radius:4px;max-width:200px;word-break:break-all';document.body.appendChild(d);}d.textContent=m;}
 function showDetail(id){
+  _dbg('SD:'+id.slice(0,6));
   currentDetailId=id;
-  const e=entries.find(x=>x.id===id);if(!e) return;
+  const e=entries.find(x=>x.id===id);if(!e){_dbg('no entry:'+id.slice(0,6));return;}
   const t=TYPES[e.type]||{emoji:'📌',label:''};
   document.getElementById('detail-title').textContent=t.emoji+' '+t.label;
   const df=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -914,7 +916,12 @@ function showDetail(id){
   const photo=e.photoData?`<img src="${e.photoData}" class="detail-photo">`:'';
   const table=rows.map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span>${v}</span></div>`).join('');
   document.getElementById('detail-content').innerHTML=photo+table+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
-  const _md=document.getElementById('modal-detail');if(!_md)return;_md.dataset.openedAt=Date.now();_md.classList.add('open');
+  const _md=document.getElementById('modal-detail');if(!_md)return;
+  document.body.appendChild(_md);
+  _md.dataset.openedAt=Date.now();
+  _md.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
+  _md.classList.add('open');
+  _dbg('opened z='+_md.style.zIndex+' d='+_md.style.display);
 }
 
 async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-detail');setTimeout(()=>showDetail(id),50);}
@@ -1070,7 +1077,7 @@ function analyzePatterns(cutoff){
 function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');}
 function openAddModal(){editingId=null;setDateDefaults();closeAllModals();_openOverlay('modal-type');}
 function openForm(type){closeAllModals();_openOverlay('modal-'+type);}
-function closeModal(id){document.getElementById(id).classList.remove('open');if(id!=='modal-detail')editingId=null;}
+function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;}
 
 function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));}
 document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){const opened=parseInt(m.dataset.openedAt||0);if(Date.now()-opened>350)m.classList.remove('open');}});});
@@ -1216,17 +1223,18 @@ function restorePresetTagWrap(wrapId,vals){
     if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
-var _tx=0,_ty=0;
-document.addEventListener('touchstart',function(e){_tx=e.touches[0].clientX;_ty=e.touches[0].clientY;},{passive:true});
+var _tx=0,_ty=0,_tgt=null;
+document.addEventListener('touchstart',function(e){_tx=e.touches[0].clientX;_ty=e.touches[0].clientY;_tgt=e.target;},{passive:true});
 document.addEventListener('DOMContentLoaded',function(){
   // event delegation for list items — tap only (not scroll)
   document.addEventListener('touchend',function(e){
     var t=e.changedTouches[0];
     var dx=t.clientX-_tx,dy=t.clientY-_ty;
     if(Math.abs(dx)>10||Math.abs(dy)>10)return;
-    var el=document.elementFromPoint(t.clientX,t.clientY);
+    var el=document.elementFromPoint(t.clientX,t.clientY)||_tgt;
     if(!el)return;
     var item=el.closest('.tl-content[data-id],.hist-item[data-id]');
+    if(!item&&_tgt)item=_tgt.closest('.tl-content[data-id],.hist-item[data-id]');
     if(!item)return;
     e.preventDefault();
     showDetail(item.dataset.id);
