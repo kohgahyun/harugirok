@@ -919,6 +919,8 @@ function showDetail(id){
   document.getElementById('detail-content').innerHTML=photo+table+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
   _dbg('opening modal...');
   const _md=document.getElementById('modal-detail');if(!_md){_dbg('modal-detail not found!');return;}_md.dataset.openedAt=Date.now();_md.classList.add('open');_dbg('modal opened: '+_md.className);
+  setTimeout(function(){_dbg('100ms후: '+_md.className+' display='+getComputedStyle(_md).display);},100);
+  setTimeout(function(){_dbg('500ms후: '+_md.className);},500);
 }
 
 async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-detail');setTimeout(()=>showDetail(id),50);}
