@@ -918,7 +918,6 @@ function showDetail(id){
   _md.dataset.openedAt=Date.now();
   _md.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
   _md.classList.add('open');
-  document.body.style.overflow='hidden';
 }
 
 async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-detail');setTimeout(()=>showDetail(id),50);}
@@ -1071,13 +1070,13 @@ function analyzePatterns(cutoff){
 }
 
 // ── MODALS ────────────────────────────────────────────────────────
-function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');document.body.style.overflow='hidden';}
+function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');}
 function openAddModal(){editingId=null;setDateDefaults();closeAllModals();_openOverlay('modal-type');}
 function openForm(type){closeAllModals();_openOverlay('modal-'+type);}
-function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;if(!document.querySelector('.modal-overlay.open'))document.body.style.overflow='';}
+function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;}
 
-function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>{m.style.cssText='';m.classList.remove('open');});document.body.style.overflow='';}
-document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){const opened=parseInt(m.dataset.openedAt||0);if(Date.now()-opened>350){m.style.cssText='';m.classList.remove('open');if(!document.querySelector('.modal-overlay.open'))document.body.style.overflow='';}}});});
+function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>{m.style.cssText='';m.classList.remove('open');});}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){const opened=parseInt(m.dataset.openedAt||0);if(Date.now()-opened>350){m.style.cssText='';m.classList.remove('open');}}});});
 
 function setDateDefaults(){
   const now=new Date();
