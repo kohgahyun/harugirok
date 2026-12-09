@@ -828,8 +828,8 @@ function tlItemHTML(e){
   const title=entryTitle(e);
   const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
   const star=e.highlighted?'<span style="font-size:13px;margin-left:4px">⭐</span>':'';
-  const scoreDot=e.type==='condition'&&e.condScore?`<span class="cond-score-dot" style="background:${condScoreColor(e.condScore)}">${e.condScore}</span>`:'';
-  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;align-items:center"><span class="tl-badge" style="background:${t.color}22;color:${t.color}">${t.emoji} ${t.label}</span>${scoreDot}${star}</div>${thumb}</div><div class="tl-title">${title}</div></div></div>`;
+  const extraStyle=e.type==='condition'&&e.condScore?`box-shadow:0 2px 8px rgba(0,0,0,.07),inset -4px 0 0 ${condScoreColor(e.condScore)}`:'';
+  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"${extraStyle?` style="${extraStyle}"`:''}><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;align-items:center"><span class="tl-badge" style="background:${t.color}22;color:${t.color}">${t.emoji} ${t.label}</span>${star}</div>${thumb}</div><div class="tl-title">${title}</div></div></div>`;
 }
 
 async function toggleHighlight(id){
@@ -853,8 +853,8 @@ function renderHistory(){
       const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
       const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
       const star=e.highlighted?' ⭐':'';
-      const histScoreDot=e.type==='condition'&&e.condScore?`<span class="cond-score-dot" style="background:${condScoreColor(e.condScore)};width:22px;height:22px;font-size:11px;margin-left:0">${e.condScore}</span>`:'';
-      return `<div class="hist-item" data-id="${e.id}" onclick="showDetail('${e.id}')"><div class="hist-icon" style="background:${t.color}22">${histScoreDot||t.emoji}</div><div class="hist-info"><div class="hist-title">${entryTitle(e)}${star}</div><div class="hist-sub">${entrySub(e)||t.label}</div></div>${thumb}</div>`;
+      const histStripe=e.type==='condition'&&e.condScore?`border-right:4px solid ${condScoreColor(e.condScore)}`:'';
+      return `<div class="hist-item" data-id="${e.id}" onclick="showDetail('${e.id}')"${histStripe?` style="${histStripe}"`:''} ><div class="hist-icon" style="background:${t.color}22">${t.emoji}</div><div class="hist-info"><div class="hist-title">${entryTitle(e)}${star}</div><div class="hist-sub">${entrySub(e)||t.label}</div></div>${thumb}</div>`;
     }).join('');
     const dateKey=g.date.toISOString().slice(0,10);
     return `<div class="date-header" id="hist-date-${dateKey}">${dateLabel(g.date)}</div><div class="hist-card">${rows}</div>`;
