@@ -534,9 +534,9 @@ canvas{width:100%!important}
     <div class="modal-scroll">
     <div class="form-section">
       <div class="score-wrap">
-        <div class="score-display" id="score-display">7</div>
+        <div class="score-display" id="score-display" style="font-size:24px;letter-spacing:2px"></div>
         <div class="score-labels"><span>😞 최악</span><span>😐 보통</span><span>🤩 최고</span></div>
-        <input type="range" id="cond-score-input" min="1" max="10" value="7" oninput="updateScore(this.value)">
+        <input type="range" id="cond-score-input" min="1" max="5" value="3" oninput="updateScore(this.value)">
       </div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
         <label class="form-label">증상 / 제목 (중복선택)</label>
@@ -720,7 +720,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261210000046'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261210002424'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -975,8 +975,8 @@ function tlItemHTML(e){
   const title=entryTitle(e);
   const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
   const star=e.highlighted?'<span style="font-size:13px;margin-left:4px">⭐</span>':'';
-  const extraStyle=e.type==='condition'&&e.condScore?`box-shadow:0 2px 8px rgba(0,0,0,.07),inset -4px 0 0 ${condScoreColor(e.condScore)}`:'';
-  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"${extraStyle?` style="${extraStyle}"`:''}><div class="tl-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="tl-left-label">${t.label}</span></div><div class="tl-body"><div class="tl-title">${title}${star}</div>${thumb}</div></div></div>`;
+  const scoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,12)}</div>`:'';
+  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div class="tl-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="tl-left-label">${t.label}</span></div><div class="tl-body"><div class="tl-title">${title}${star}</div>${scoreStars}${thumb}</div></div></div>`;
 }
 
 async function toggleHighlight(id){
@@ -1000,8 +1000,8 @@ function renderHistory(){
       const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
       const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
       const star=e.highlighted?' ⭐':'';
-      const histExtra=e.type==='condition'&&e.condScore?`box-shadow:inset -4px 0 0 ${condScoreColor(e.condScore)}`:'';
-      return `<div class="hist-item" data-id="${e.id}" onclick="showDetail('${e.id}')"${histExtra?` style="${histExtra}"`:''}><div class="hist-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="hist-left-label">${t.label}</span></div><div class="hist-body"><div class="hist-info"><div class="hist-title">${entryTitle(e)}${star}</div><div class="hist-sub">${entrySub(e)||time}</div></div>${thumb}</div></div>`;
+      const histScoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,11)}</div>`:'';
+      return `<div class="hist-item" data-id="${e.id}" onclick="openEditForm('${e.id}')"><div class="hist-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="hist-left-label">${t.label}</span></div><div class="hist-body"><div class="hist-info"><div class="hist-title">${entryTitle(e)}${star}</div><div class="hist-sub">${entrySub(e)||time}</div></div>${histScoreStars}${thumb}</div></div>`;
     }).join('');
     const dateKey=g.date.toISOString().slice(0,10);
     return `<div class="date-header" id="hist-date-${dateKey}">${dateLabel(g.date)}</div><div class="hist-card">${rows}</div>`;
@@ -1023,15 +1023,13 @@ function dateLabel(d){
 }
 
 // ── ENTRY TEXT ────────────────────────────────────────────────────
-function condScoreColor(score){
-  const s=Math.max(1,Math.min(10,score));
-  if(s<=5){
-    const t=(s-1)/4;
-    return `rgb(${Math.round(239+(245-239)*t)},${Math.round(68+(158-68)*t)},${Math.round(68+(11-68)*t)})`;
-  } else {
-    const t=(s-5)/5;
-    return `rgb(${Math.round(245+(59-245)*t)},${Math.round(158+(130-158)*t)},${Math.round(11+(246-11)*t)})`;
-  }
+const COND_COLORS=['','#ef4444','#f97316','#eab308','#84cc16','#22c55e'];
+function condScoreColor(score){return COND_COLORS[Math.max(1,Math.min(5,score))]||'#eab308';}
+function condStars(score,size){
+  const s=Math.max(1,Math.min(5,score));
+  const c=condScoreColor(s);
+  const sz=size||14;
+  return Array.from({length:5},(_,i)=>`<span style="font-size:${sz}px;color:${i<s?c:'#d1c7ba'}">${i<s?'★':'☆'}</span>`).join('');
 }
 function entryTitle(e){
   if(e.type==='food'){return e.foodName||'음식 기록';}
@@ -1080,7 +1078,7 @@ function showDetail(id){
   if(e.type==='relax'){if(e.relaxName)rows.push(['종류',e.relaxName]);if(e.relaxDuration)rows.push(['시간',e.relaxDuration+'분']);}
   if(e.type==='study'){if(e.studySubject)rows.push(['과목',e.studySubject]);if(e.studyDuration)rows.push(['시간',e.studyDuration+'분']);}
   if(e.type==='meditation'){if(e.med2Duration)rows.push(['시간',e.med2Duration+'분']);if(e.med2Type)rows.push(['종류',e.med2Type]);}
-  if(e.type==='condition'){if(e.condScore)rows.push(['점수',e.condScore+' / 10']);if(e.condTags?.length)rows.push(['이름',e.condTags.join(', ')]);else if(e.condTitle)rows.push(['이름',e.condTitle]);}
+  if(e.type==='condition'){if(e.condScore)rows.push(['점수',condStars(e.condScore,16)]);if(e.condTags?.length)rows.push(['이름',e.condTags.join(', ')]);else if(e.condTitle)rows.push(['이름',e.condTitle]);}
   if(e.type==='sleep'){const fmt=d=>new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(d));if(e.sleepStart)rows.push(['취침',fmt(e.sleepStart)]);if(e.sleepEnd)rows.push(['기상',fmt(e.sleepEnd)]);if(e.sleepDuration)rows.push(['총 수면',e.sleepDuration]);if(e.sleepWakeCount!=null)rows.push(['중간에 깬 횟수',e.sleepWakeCount+'번']);if(e.sleepQuality)rows.push(['수면의 질',e.sleepQuality]);}
   if(e.type==='medication'){if(e.medName)rows.push(['약',e.medName]);if(e.medDose)rows.push(['용량',e.medDose]);}
   if(e.type==='bowel'){const ls=['','1형—토끼똥','2형—덩어리모임','3형—균열소시지','4형—바나나(정상)','5형—반고체형','6형—묽은변','7형—물설사'];rows.push(['유형',ls[e.bowelType]||'']);}
@@ -1158,7 +1156,7 @@ function openEditForm(id){
     document.getElementById('modal-meditation').classList.add('open');
   }
   else if(e.type==='condition'){
-    updateScore(e.condScore||7);
+    updateScore(e.condScore||3);
     restorePresetTagWrap('cond-name-tags',e.condTags||(e.condTitle?[e.condTitle]:[]));
     document.getElementById('cond-date').value=toLocalDT(e.date);
     document.getElementById('cond-notes').value=e.notes||'';
@@ -1202,14 +1200,28 @@ function openEditForm(id){
     document.getElementById('note-content').value=e.notes||'';
     document.getElementById('modal-note').classList.add('open');
   }
+  // 인사이트 + 삭제 + 하이라이트 주입
+  setTimeout(()=>{
+    const activeModal=document.querySelector('.modal-overlay.open .modal-scroll');
+    if(!activeModal||activeModal.querySelector('#edit-extra-section'))return;
+    const extra=document.createElement('div');
+    extra.id='edit-extra-section';
+    extra.style.cssText='padding:0 16px 16px';
+    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트 메모</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button onclick="detailToggleStar2('${id}')" id="star-btn-edit" style="flex:1;padding:11px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text2)">${e.highlighted?'⭐ 하이라이트 해제':'☆ 하이라이트'}</button><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
+    activeModal.appendChild(extra);
+  },50);
 }
 
 async function commitEdit(updatedEntry){
   if(!editingId) return false;
   updatedEntry.id=editingId;
-  // 기존 highlighted 유지
   const old=entries.find(x=>x.id===editingId);
   if(old?.highlighted) updatedEntry.highlighted=old.highlighted;
+  // 인사이트 메모 보존
+  const ta=document.getElementById('edit-insight-ta');
+  const insightVal=ta?ta.value.trim():null;
+  if(insightVal) updatedEntry.insight=insightVal;
+  else if(old?.insight) updatedEntry.insight=old.insight;
   await DB.put(updatedEntry);
   sbSave(updatedEntry).catch(()=>{});
   const idx=entries.findIndex(x=>x.id===editingId);
@@ -1218,6 +1230,19 @@ async function commitEdit(updatedEntry){
   closeAllModals();
   renderToday();renderHistory();
   return true;
+}
+async function detailToggleStar2(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  const updated={...e,highlighted:!e.highlighted};
+  await DB.put(updated);sbSave(updated).catch(()=>{});
+  const idx=entries.findIndex(x=>x.id===id);if(idx>=0)entries[idx]=updated;
+  const btn=document.getElementById('star-btn-edit');
+  if(btn)btn.textContent=updated.highlighted?'⭐ 하이라이트 해제':'☆ 하이라이트';
+  renderToday();renderHistory();
+}
+function showDeleteConfirm2(id){
+  const wrap=document.getElementById('delete-confirm2-wrap');if(!wrap)return;
+  wrap.innerHTML=`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-delete" style="flex:1;margin:0;width:auto" onclick="deleteEntry('${id}')">정말 삭제</button><button style="flex:1;padding:13px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit" onclick="this.closest('#delete-confirm2-wrap').innerHTML=''">취소</button></div>`;
 }
 
 // ── INSIGHTS ──────────────────────────────────────────────────────
@@ -1229,7 +1254,7 @@ function renderInsights(){
   if(condChart) condChart.destroy();
   const ctx=document.getElementById('condChart').getContext('2d');
   if(condEs.length<2){ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text3');ctx.font='14px -apple-system';ctx.textAlign='center';ctx.fillText('컨디션 기록이 2개 이상 쌓이면 차트가 표시됩니다',ctx.canvas.width/2,80);}
-  else{condChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#007AFF',backgroundColor:'rgba(0,122,255,.1)',tension:.4,fill:true,pointBackgroundColor:'#007AFF',pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{min:1,max:10,ticks:{stepSize:2}},x:{ticks:{maxTicksLimit:7}}},responsive:true,maintainAspectRatio:false}});}
+  else{condChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#007AFF',backgroundColor:'rgba(0,122,255,.1)',tension:.4,fill:true,pointBackgroundColor:data.map(v=>condScoreColor(v)),pointRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{min:1,max:5,ticks:{stepSize:1}},x:{ticks:{maxTicksLimit:7}}},responsive:true,maintainAspectRatio:false}});}
   document.getElementById('patterns-list').innerHTML='<div class="card-section-title" style="padding:0 16px 8px;font-size:13px;color:var(--text3)">발견된 패턴</div>'+analyzePatterns(cutoff).map(p=>`<div class="pattern-card ${p.cls}"><span class="pattern-icon">${p.icon}</span><div><div class="pattern-title">${p.title}</div><div class="pattern-desc">${p.desc}</div></div></div>`).join('')||'<div style="margin:0 16px 12px;padding:16px;background:var(--card);border-radius:12px;color:var(--text3);font-size:14px;text-align:center">데이터가 더 쌓이면 패턴을 분석해드릴게요</div>';
   const tagFreq={};entries.filter(e=>e.type==='condition'&&e.condTags?.length&&new Date(e.date)>=cutoff).forEach(e=>e.condTags.forEach(t=>{tagFreq[t]=(tagFreq[t]||0)+1;}));
   const tagArr=Object.entries(tagFreq).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -1281,7 +1306,7 @@ function renderInsights(){
   const memoEs=entries.filter(e=>e.insight&&e.insight.trim()).sort((a,b)=>new Date(b.date)-new Date(a.date));
   if(memoEs.length){
     document.getElementById('insight-memos-wrap').style.display='block';
-    document.getElementById('insight-memos-list').innerHTML=memoEs.map(e=>{const t=TYPES[e.type]||{emoji:'📌',label:''};const df=new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric'}).format(new Date(e.date));return `<div style="background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer" onclick="showDetail('${e.id}')"><div style="font-size:12px;color:var(--text3);margin-bottom:4px">${df} · ${t.emoji} ${t.label}</div><div style="font-size:14px;color:var(--text)">${e.insight}</div></div>`;}).join('');
+    document.getElementById('insight-memos-list').innerHTML=memoEs.map(e=>{const t=TYPES[e.type]||{emoji:'📌',label:''};const df=new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric'}).format(new Date(e.date));return `<div style="background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer" onclick="openEditForm('${e.id}')"><div style="font-size:12px;color:var(--text3);margin-bottom:4px">${df} · ${t.emoji} ${t.label}</div><div style="font-size:14px;color:var(--text)">${e.insight}</div></div>`;}).join('');
   } else document.getElementById('insight-memos-wrap').style.display='none';
 }
 
@@ -1369,7 +1394,7 @@ function setDateDefaults(){
   ['med-supp-tags','med-presc-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
   setFullness('적당히');
   resetExDur();resetRelaxDur();
-  updateScore(7);selectBristol(4);setSleepQuality('보통');
+  updateScore(3);selectBristol(4);setSleepQuality('보통');
   document.getElementById('sleep-wake-count').value='0';document.getElementById('wake-count-display').textContent='0';
   // sleep defaults
   const y8=new Date(now);y8.setDate(y8.getDate()-1);y8.setHours(22,30,0,0);
@@ -1404,10 +1429,9 @@ function handlePhoto(event,areaId,dataId){
 }
 
 function updateScore(v){
-  document.getElementById('score-display').textContent=v;
+  v=Math.max(1,Math.min(5,parseInt(v)));
   document.getElementById('cond-score-input').value=v;
-  const c=v>=8?'var(--green)':v>=5?'var(--orange)':'var(--red)';
-  document.getElementById('score-display').style.color=c;
+  document.getElementById('score-display').innerHTML=condStars(v,22);
 }
 
 function toggleTag(btn){btn.classList.toggle('selected');}
@@ -1503,11 +1527,11 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!item&&_tgt)item=_tgt.closest('.tl-content[data-id],.hist-item[data-id]');
     if(!item)return;
     e.preventDefault();
-    showDetail(item.dataset.id);
+    openEditForm(item.dataset.id);
   },{passive:false});
   document.addEventListener('click',function(e){
     var item=e.target.closest('.tl-content[data-id],.hist-item[data-id]');
-    if(item&&item.dataset.id)showDetail(item.dataset.id);
+    if(item&&item.dataset.id)openEditForm(item.dataset.id);
   });
 
   document.querySelectorAll('.tags-wrap').forEach(function(wrap){
