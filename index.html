@@ -78,7 +78,7 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;height:93vh;height:93dvh;overflow:hidden;display:flex;flex-direction:column}
 .modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;flex-shrink:0}
 .modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--border)}
-.modal-scroll{overflow-y:scroll;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding-bottom:var(--safe-bottom)}
+.modal-scroll{overflow-y:scroll;-webkit-overflow-scrolling:touch;flex:1;min-height:0;overscroll-behavior-y:contain;padding-bottom:var(--safe-bottom)}
 .modal-title{font-size:17px;font-weight:700}
 .modal-close{font-size:17px;color:var(--blue);background:none;border:none;cursor:pointer;font-family:inherit}
 .modal-save{font-size:17px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
@@ -918,6 +918,7 @@ function showDetail(id){
   _md.dataset.openedAt=Date.now();
   _md.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
   _md.classList.add('open');
+  document.body.style.overflow='hidden';
 }
 
 async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-detail');setTimeout(()=>showDetail(id),50);}
@@ -1070,13 +1071,13 @@ function analyzePatterns(cutoff){
 }
 
 // ── MODALS ────────────────────────────────────────────────────────
-function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');}
+function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');document.body.style.overflow='hidden';}
 function openAddModal(){editingId=null;setDateDefaults();closeAllModals();_openOverlay('modal-type');}
 function openForm(type){closeAllModals();_openOverlay('modal-'+type);}
-function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;}
+function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;if(!document.querySelector('.modal-overlay.open'))document.body.style.overflow='';}
 
-function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>{m.style.cssText='';m.classList.remove('open');});}
-document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){const opened=parseInt(m.dataset.openedAt||0);if(Date.now()-opened>350)m.classList.remove('open');}});});
+function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>{m.style.cssText='';m.classList.remove('open');});document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){const opened=parseInt(m.dataset.openedAt||0);if(Date.now()-opened>350){m.style.cssText='';m.classList.remove('open');if(!document.querySelector('.modal-overlay.open'))document.body.style.overflow='';}}});});
 
 function setDateDefaults(){
   const now=new Date();
