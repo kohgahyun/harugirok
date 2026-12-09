@@ -1075,7 +1075,7 @@ function openAddModal(){editingId=null;setDateDefaults();closeAllModals();_openO
 function openForm(type){closeAllModals();_openOverlay('modal-'+type);}
 function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;}
 
-function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));}
+function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>{m.style.cssText='';m.classList.remove('open');});}
 document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){const opened=parseInt(m.dataset.openedAt||0);if(Date.now()-opened>350)m.classList.remove('open');}});});
 
 function setDateDefaults(){
@@ -1219,16 +1219,18 @@ function restorePresetTagWrap(wrapId,vals){
     if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
-var _tx=0,_ty=0,_tgt=null;
-document.addEventListener('touchstart',function(e){_tx=e.touches[0].clientX;_ty=e.touches[0].clientY;_tgt=e.target;},{passive:true});
+var _tx=0,_ty=0,_tgt=null,_scrolling=false;
+document.addEventListener('touchstart',function(e){_tx=e.touches[0].clientX;_ty=e.touches[0].clientY;_tgt=e.target;_scrolling=false;},{passive:true});
+document.addEventListener('touchmove',function(e){if(!_scrolling&&Math.abs(e.touches[0].clientY-_ty)>5)_scrolling=true;},{passive:true});
 document.addEventListener('DOMContentLoaded',function(){
   // move all modals to body to avoid stacking context issues
   document.querySelectorAll('.modal-overlay').forEach(function(m){document.body.appendChild(m);});
   // event delegation for list items — tap only (not scroll)
   document.addEventListener('touchend',function(e){
+    if(_scrolling)return;
     var t=e.changedTouches[0];
     var dx=t.clientX-_tx,dy=t.clientY-_ty;
-    if(Math.abs(dx)>10||Math.abs(dy)>10)return;
+    if(Math.abs(dx)>15||Math.abs(dy)>15)return;
     var el=document.elementFromPoint(t.clientX,t.clientY)||_tgt;
     if(!el)return;
     var item=el.closest('.tl-content[data-id],.hist-item[data-id]');
