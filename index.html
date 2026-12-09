@@ -55,8 +55,8 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .timeline{padding:0 16px}
 .timeline-section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
 .tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
-.tl-time-col{font-size:13px;color:var(--text3);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
-.tl-content{background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;flex:1;min-width:0}
+.tl-time-col{font-size:13px;color:var(--text2);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
+.tl-content{background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.07)}
 .tl-content.highlighted{border:2px solid var(--yellow)}
 .tl-badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;margin-bottom:5px}
 .tl-title{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -67,7 +67,7 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .type-filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 
 /* FAB */
-#fab{position:fixed;bottom:calc(90px + var(--safe-bottom));right:20px;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#0f172a;font-size:28px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(96,165,250,.35);z-index:99;line-height:1}
+#fab{position:fixed;bottom:calc(90px + var(--safe-bottom));right:20px;width:56px;height:56px;border-radius:50%;background:#7c4f2a;color:#fff;font-size:28px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(100,60,20,.3);z-index:99;line-height:1}
 
 /* MODAL */
 .modal-overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
@@ -197,9 +197,9 @@ canvas{width:100%!important}
   <!-- TODAY -->
   <div class="page active" id="page-today">
     <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
-      <button onclick="shiftViewDay(-1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1">‹</button>
+      <button onclick="shiftViewDay(-1)" style="background:none;border:none;font-size:36px;color:var(--text2);cursor:pointer;padding:4px 12px;line-height:1">‹</button>
       <h1 id="today-title" style="flex:1;text-align:center">오늘</h1>
-      <button id="today-next-btn" onclick="shiftViewDay(1)" style="background:none;border:none;font-size:24px;color:var(--text3);cursor:pointer;padding:8px 10px;line-height:1;visibility:hidden">›</button>
+      <button id="today-next-btn" onclick="shiftViewDay(1)" style="background:none;border:none;font-size:36px;color:var(--text2);cursor:pointer;padding:4px 12px;line-height:1;visibility:hidden">›</button>
     </div>
     <div id="type-filter-wrap"></div>
     <div id="photo-strip-wrap"></div>
