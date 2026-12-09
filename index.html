@@ -915,7 +915,6 @@ function showDetail(id){
   const table=rows.map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span>${v}</span></div>`).join('');
   document.getElementById('detail-content').innerHTML=photo+table+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
   const _md=document.getElementById('modal-detail');if(!_md)return;
-  document.body.appendChild(_md);
   _md.dataset.openedAt=Date.now();
   _md.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
   _md.classList.add('open');
@@ -1223,6 +1222,8 @@ function restorePresetTagWrap(wrapId,vals){
 var _tx=0,_ty=0,_tgt=null;
 document.addEventListener('touchstart',function(e){_tx=e.touches[0].clientX;_ty=e.touches[0].clientY;_tgt=e.target;},{passive:true});
 document.addEventListener('DOMContentLoaded',function(){
+  // move all modals to body to avoid stacking context issues
+  document.querySelectorAll('.modal-overlay').forEach(function(m){document.body.appendChild(m);});
   // event delegation for list items — tap only (not scroll)
   document.addEventListener('touchend',function(e){
     var t=e.changedTouches[0];
