@@ -397,6 +397,7 @@ canvas{width:100%!important}
           <button type="button" class="tag">스트레칭</button>
           <button type="button" class="tag">지압</button>
     </div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="relax-type-input" placeholder="목욕, 사우나, 폼롤러..."><label class="tag-add-btn" onclick="addTagTo('relax-type-tags','relax-type-input')">＋ 추가</label></div>
         </div>
       </div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
@@ -1098,7 +1099,7 @@ function setDateDefaults(){
   const mpa=document.getElementById('med-photo-area');
   if(mpa) mpa.innerHTML=photoAreaHTML('med-photo-area','med-photo-data',null);
   // reset text inputs
-  ['food-notes','ex-notes','relax-notes','study-notes','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-notes','note-content','sleep-notes','custom-tag-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['food-notes','ex-notes','relax-notes','study-notes','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-notes','note-content','sleep-notes','custom-tag-input','relax-type-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
   ['food-name-tags','study-subject-tags','med2-type-tags','cond-name-tags','act-name-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
   ['ex-type-tags','relax-type-tags'].forEach(id=>{restorePresetTagWrap(id,[]);loadPTIntoWrap(id);});
