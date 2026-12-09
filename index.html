@@ -73,7 +73,7 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 #fab{position:fixed;bottom:calc(90px + var(--safe-bottom));right:20px;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#0f172a;font-size:28px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(96,165,250,.35);z-index:99;line-height:1}
 
 /* MODAL */
-.modal-overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
 .modal-overlay.open{display:flex}
 .modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;height:93vh;height:93dvh;overflow:hidden;display:flex;flex-direction:column}
 .modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;flex-shrink:0}
@@ -916,7 +916,7 @@ function showDetail(id){
   document.getElementById('detail-content').innerHTML=photo+table+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
   const _md=document.getElementById('modal-detail');if(!_md)return;
   _md.dataset.openedAt=Date.now();
-  _md.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
+  _md.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
   _md.classList.add('open');
 }
 
