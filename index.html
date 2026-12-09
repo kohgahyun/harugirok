@@ -720,7 +720,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261209225203'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261210000046'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -769,7 +769,7 @@ async function sbGetAll(){
 const DB = {
   db:null,
   async init(){return new Promise((res,rej)=>{const r=indexedDB.open('healthtracker2',1);r.onupgradeneeded=e=>{const db=e.target.result;const s=db.createObjectStore('entries',{keyPath:'id'});s.createIndex('date','date')};r.onsuccess=e=>{this.db=e.target.result;res()};r.onerror=rej})},
-  tx(m){return this.db.transaction('entries',m).objectStore('entries')},
+  tx(m){if(!this.db)throw new Error('DB not ready');return this.db.transaction('entries',m).objectStore('entries')},
   async add(e){return new Promise((res,rej)=>{const r=this.tx('readwrite').add(e);r.onsuccess=res;r.onerror=rej})},
   async getAll(){return new Promise((res,rej)=>{const r=this.tx('readonly').getAll();r.onsuccess=e=>res(e.target.result);r.onerror=rej})},
   async put(e){return new Promise((res,rej)=>{const r=this.tx('readwrite').put(e);r.onsuccess=res;r.onerror=rej})},
@@ -853,7 +853,7 @@ async function checkUpdate(){
     location.replace('./?v='+m[1]+location.hash);
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(Date.now()-syncAt>30000)syncAll();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(DB.db&&Date.now()-syncAt>30000)syncAll();}});
 
 // ── 동기화 설정 ───────────────────────────────────────────────────
 function renderSyncBox(msg){
