@@ -55,7 +55,8 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .timeline-section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
 .tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
 .tl-time-col{font-size:13px;color:var(--text2);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
-.tl-content{background:var(--card);border-radius:12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:stretch;overflow:hidden}
+.tl-content{background:var(--card);border-radius:12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:stretch;overflow:hidden;position:relative}
+.star-toggle{position:absolute;top:5px;right:7px;background:none;border:none;font-size:15px;cursor:pointer;z-index:2;padding:2px;line-height:1;color:var(--text3)}
 .tl-content.highlighted{outline:2px solid var(--yellow)}
 .tl-left-col{width:48px;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;flex-shrink:0}
 .tl-left-label{font-size:9px;font-weight:700;color:var(--text2);letter-spacing:-.2px;white-space:nowrap}
@@ -104,8 +105,9 @@ select.form-input{color:var(--text)}
 
 /* SCORE */
 .score-wrap{padding:12px 16px}
-.score-display{font-size:40px;font-weight:700;text-align:center;margin-bottom:4px}
-.score-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:8px}
+.score-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.score-tag{padding:9px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text2);transition:all .15s}
+.score-tag.selected{color:#fff;border-color:transparent}
 input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 
 /* TAGS */
@@ -175,7 +177,7 @@ canvas{width:100%!important}
 
 /* HISTORY */
 .date-header{font-size:15px;font-weight:700;padding:16px 16px 6px;color:var(--text2)}
-.hist-item{display:flex;align-items:stretch;cursor:pointer;background:var(--card);border-bottom:1px solid var(--border);overflow:hidden}
+.hist-item{display:flex;align-items:stretch;cursor:pointer;background:var(--card);border-bottom:1px solid var(--border);overflow:hidden;position:relative}
 .hist-item:last-child{border-bottom:none}
 .hist-left-col{width:48px;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;flex-shrink:0}
 .hist-left-label{font-size:9px;font-weight:700;color:var(--text2);letter-spacing:-.2px;white-space:nowrap}
@@ -247,7 +249,7 @@ canvas{width:100%!important}
     </div>
     <!-- 인사이트 메모 목록 -->
     <div id="insight-memos-wrap" style="display:none;margin:0 16px 12px">
-      <div style="font-size:14px;font-weight:700;color:var(--text2);margin-bottom:8px">💡 나의 인사이트 메모</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text2);margin-bottom:8px">💡 나의 인사이트</div>
       <div id="insight-memos-list"></div>
     </div>
     <!-- 기기 동기화 -->
@@ -534,19 +536,24 @@ canvas{width:100%!important}
     <div class="modal-scroll">
     <div class="form-section">
       <div class="score-wrap">
-        <div class="score-display" id="score-display" style="font-size:24px;letter-spacing:2px"></div>
-        <div class="score-labels"><span>😞 최악</span><span>😐 보통</span><span>🤩 최고</span></div>
-        <input type="range" id="cond-score-input" min="1" max="5" value="3" oninput="updateScore(this.value)">
+        <input type="hidden" id="cond-score-input" value="3">
+        <div class="score-tags">
+          <button type="button" class="score-tag" data-v="1" onclick="updateScore(1)">😞 1점</button>
+          <button type="button" class="score-tag" data-v="2" onclick="updateScore(2)">🙁 2점</button>
+          <button type="button" class="score-tag" data-v="3" onclick="updateScore(3)">😐 3점</button>
+          <button type="button" class="score-tag" data-v="4" onclick="updateScore(4)">🙂 4점</button>
+          <button type="button" class="score-tag" data-v="5" onclick="updateScore(5)">😊 5점</button>
+        </div>
       </div>
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
         <label class="form-label">증상 / 제목 (중복선택)</label>
         <div class="tags-wrap" id="cond-name-tags" style="padding:0;min-height:0">
-          <button type="button" class="tag">두통</button>
-          <button type="button" class="tag">피곤함</button>
-          <button type="button" class="tag">복통</button>
-          <button type="button" class="tag">메스꺼움</button>
-          <button type="button" class="tag">무기력</button>
-          <button type="button" class="tag">불안</button>
+          <div class="tag-del-wrap"><button type="button" class="tag">두통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
+          <div class="tag-del-wrap"><button type="button" class="tag">피곤함</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
+          <div class="tag-del-wrap"><button type="button" class="tag">복통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
+          <div class="tag-del-wrap"><button type="button" class="tag">메스꺼움</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
+          <div class="tag-del-wrap"><button type="button" class="tag">무기력</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
+          <div class="tag-del-wrap"><button type="button" class="tag">불안</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
         </div>
         <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 근육통..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋ 추가</label></div>
       </div>
@@ -720,7 +727,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261210002424'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261210003011'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -976,7 +983,8 @@ function tlItemHTML(e){
   const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
   const star=e.highlighted?'<span style="font-size:13px;margin-left:4px">⭐</span>':'';
   const scoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,12)}</div>`:'';
-  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div class="tl-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="tl-left-label">${t.label}</span></div><div class="tl-body"><div class="tl-title">${title}${star}</div>${scoreStars}${thumb}</div></div></div>`;
+  const starBtn=`<button class="star-toggle" onclick="event.stopPropagation();toggleHighlightQuick('${e.id}',this)">${e.highlighted?'⭐':'☆'}</button>`;
+  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}">${starBtn}<div class="tl-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="tl-left-label">${t.label}</span></div><div class="tl-body"><div class="tl-title">${title}</div>${scoreStars}${thumb}</div></div></div>`;
 }
 
 async function toggleHighlight(id){
@@ -1001,7 +1009,8 @@ function renderHistory(){
       const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
       const star=e.highlighted?' ⭐':'';
       const histScoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,11)}</div>`:'';
-      return `<div class="hist-item" data-id="${e.id}" onclick="openEditForm('${e.id}')"><div class="hist-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="hist-left-label">${t.label}</span></div><div class="hist-body"><div class="hist-info"><div class="hist-title">${entryTitle(e)}${star}</div><div class="hist-sub">${entrySub(e)||time}</div></div>${histScoreStars}${thumb}</div></div>`;
+      const histStarBtn=`<button class="star-toggle" onclick="event.stopPropagation();toggleHighlightQuick('${e.id}',this)">${e.highlighted?'⭐':'☆'}</button>`;
+      return `<div class="hist-item" data-id="${e.id}" onclick="openEditForm('${e.id}')">${histStarBtn}<div class="hist-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="hist-left-label">${t.label}</span></div><div class="hist-body"><div class="hist-info"><div class="hist-title">${entryTitle(e)}</div><div class="hist-sub">${entrySub(e)||time}</div></div>${histScoreStars}${thumb}</div></div>`;
     }).join('');
     const dateKey=g.date.toISOString().slice(0,10);
     return `<div class="date-header" id="hist-date-${dateKey}">${dateLabel(g.date)}</div><div class="hist-card">${rows}</div>`;
@@ -1088,7 +1097,7 @@ function showDetail(id){
   const photo=e.photoData?`<img src="${e.photoData}" class="detail-photo">`:'';
   const table=rows.map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span>${v}</span></div>`).join('');
   const insightVal=e.insight||'';
-  const insightSection=`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트 메모</div><textarea id="insight-textarea" placeholder="이 기록에서 느낀 점, 발견한 패턴 등을 적어보세요..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:80px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${insightVal}</textarea><button onclick="saveInsight('${id}')" style="margin-top:6px;padding:9px 18px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">저장</button></div>`;
+  const insightSection=`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="insight-textarea" placeholder="이 기록에서 느낀 점, 발견한 패턴 등을 적어보세요..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:80px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${insightVal}</textarea><button onclick="saveInsight('${id}')" style="margin-top:6px;padding:9px 18px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">저장</button></div>`;
   document.getElementById('detail-content').innerHTML=photo+table+insightSection+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
   const _md=document.getElementById('modal-detail');if(!_md)return;
   _md.dataset.openedAt=Date.now();
@@ -1207,7 +1216,7 @@ function openEditForm(id){
     const extra=document.createElement('div');
     extra.id='edit-extra-section';
     extra.style.cssText='padding:0 16px 16px';
-    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트 메모</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button onclick="detailToggleStar2('${id}')" id="star-btn-edit" style="flex:1;padding:11px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text2)">${e.highlighted?'⭐ 하이라이트 해제':'☆ 하이라이트'}</button><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
+    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
     activeModal.appendChild(extra);
   },50);
 }
@@ -1230,6 +1239,18 @@ async function commitEdit(updatedEntry){
   closeAllModals();
   renderToday();renderHistory();
   return true;
+}
+async function toggleHighlightQuick(id,btn){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  const updated={...e,highlighted:!e.highlighted};
+  await DB.put(updated);sbSave(updated).catch(()=>{});
+  const idx=entries.findIndex(x=>x.id===id);if(idx>=0)entries[idx]=updated;
+  document.querySelectorAll(`[data-id="${id}"] .star-toggle`).forEach(b=>b.textContent=updated.highlighted?'⭐':'☆');
+  if(btn)btn.textContent=updated.highlighted?'⭐':'☆';
+  // 하이라이트 테두리 갱신
+  document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{
+    if(updated.highlighted)el.classList.add('highlighted');else el.classList.remove('highlighted');
+  });
 }
 async function detailToggleStar2(id){
   const e=entries.find(x=>x.id===id);if(!e)return;
@@ -1431,7 +1452,11 @@ function handlePhoto(event,areaId,dataId){
 function updateScore(v){
   v=Math.max(1,Math.min(5,parseInt(v)));
   document.getElementById('cond-score-input').value=v;
-  document.getElementById('score-display').innerHTML=condStars(v,22);
+  document.querySelectorAll('.score-tag').forEach(b=>{
+    const bv=parseInt(b.dataset.v);
+    b.classList.toggle('selected',bv===v);
+    b.style.background=bv===v?condScoreColor(v):'';
+  });
 }
 
 function toggleTag(btn){btn.classList.toggle('selected');}
@@ -1500,12 +1525,25 @@ function restoreTagWrap(wrapId,tags){
   wrap.innerHTML='';
   (tags||[]).forEach(tag=>wrap.appendChild(makeTag(tag,PT_KEYS[wrapId])));
 }
+function getDeletedPresets(wrapId){try{return JSON.parse(localStorage.getItem('del_preset_'+wrapId)||'[]');}catch(e){return[];}}
+function delPresetTag(wrapEl,wrapId){
+  const name=wrapEl.querySelector('.tag')?.textContent.trim();if(!name)return;
+  const deleted=getDeletedPresets(wrapId);
+  if(!deleted.includes(name)){deleted.push(name);localStorage.setItem('del_preset_'+wrapId,JSON.stringify(deleted));}
+  wrapEl.remove();
+}
 function restorePresetTagWrap(wrapId,vals){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
+  const deleted=getDeletedPresets(wrapId);
   wrap.querySelectorAll('.tag-wrap').forEach(t=>t.remove());
-  wrap.querySelectorAll('.tag').forEach(t=>t.classList.remove('selected'));
+  // 삭제된 preset 태그 숨기기
+  wrap.querySelectorAll('.tag-del-wrap').forEach(w=>{
+    const name=w.querySelector('.tag')?.textContent.trim();
+    if(deleted.includes(name))w.style.display='none';else w.style.display='';
+    w.querySelector('.tag')?.classList.remove('selected');
+  });
   (vals||[]).forEach(v=>{
-    const preset=[...wrap.querySelectorAll('.tag')].find(t=>t.dataset.val===v||t.textContent.trim()===v);
+    const preset=[...wrap.querySelectorAll('.tag-del-wrap:not([style*="none"]) .tag')].find(t=>t.textContent.trim()===v);
     if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
