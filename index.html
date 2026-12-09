@@ -10,7 +10,6 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>하루기록 v9</title>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(s=>s.unregister()));</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -719,6 +718,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
+const BUILD=/*BUILD*/'20261209222231'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -802,10 +802,30 @@ async function syncAll(){
   return remote;
 }
 (async()=>{
+  if(/[?&]v=/.test(location.search))history.replaceState(null,'','./'+location.hash);
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setTimeout(checkUpdate,3000);
   await DB.init();
   renderSyncBox();
   await syncAll();
 })();
+
+// ── 새 버전 자동 반영 ─────────────────────────────────────────────
+// 새 버전이 올라왔으면 앱을 다시 볼 때 저절로 새로고침 (기록 창이 열려 있거나 입력 중이면 다음 기회에)
+let updAt=0;
+async function checkUpdate(){
+  if(BUILD==='dev'||!navigator.onLine||Date.now()-updAt<60000)return;updAt=Date.now();
+  try{
+    const t=await(await fetch('./index.html?u='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/\/\*BUILD\*\/'([^']+)'/);
+    if(!m||m[1]===BUILD)return;
+    const a=document.activeElement;
+    if(document.querySelector('.modal-overlay.open')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;
+    try{if(sessionStorage.getItem('ht-upd')===m[1])return;sessionStorage.setItem('ht-upd',m[1])}catch(e){}
+    location.replace('./?v='+m[1]+location.hash);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 
 // ── 동기화 설정 ───────────────────────────────────────────────────
 function renderSyncBox(msg){
