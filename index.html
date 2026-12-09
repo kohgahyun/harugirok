@@ -496,10 +496,17 @@ canvas{width:100%!important}
         <div class="score-labels"><span>😞 최악</span><span>😐 보통</span><span>🤩 최고</span></div>
         <input type="range" id="cond-score-input" min="1" max="10" value="7" oninput="updateScore(this.value)">
       </div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">이름</label>
-        <div class="tags-wrap" id="cond-name-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 피곤함..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋ 추가</label></div>
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
+        <label class="form-label">증상 / 제목 (중복선택)</label>
+        <div class="tags-wrap" id="cond-name-tags" style="padding:0;min-height:0">
+          <button type="button" class="tag">두통</button>
+          <button type="button" class="tag">피곤함</button>
+          <button type="button" class="tag">복통</button>
+          <button type="button" class="tag">메스꺼움</button>
+          <button type="button" class="tag">무기력</button>
+          <button type="button" class="tag">불안</button>
+        </div>
+        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 근육통..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋ 추가</label></div>
       </div>
       <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="cond-date"></div>
     </div>
@@ -820,7 +827,8 @@ function tlItemHTML(e){
   const title=entryTitle(e);
   const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
   const star=e.highlighted?'<span style="font-size:13px;margin-left:4px">⭐</span>':'';
-  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><span class="tl-badge" style="background:${t.color}22;color:${t.color}">${t.emoji} ${t.label}</span>${star}</div>${thumb}</div><div class="tl-title">${title}</div></div></div>`;
+  const badgeLabel=e.type==='condition'&&e.condScore?`${t.emoji} ${t.label} ${e.condScore}`:`${t.emoji} ${t.label}`;
+  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><span class="tl-badge" style="background:${t.color}22;color:${t.color}">${badgeLabel}</span>${star}</div>${thumb}</div><div class="tl-title">${title}</div></div></div>`;
 }
 
 async function toggleHighlight(id){
@@ -873,7 +881,7 @@ function entryTitle(e){
   if(e.type==='relax') return e.relaxName||'이완';
   if(e.type==='study') return e.studySubject||'공부';
   if(e.type==='meditation') return e.med2Duration?`명상 ${e.med2Duration}분`:'명상';
-  if(e.type==='condition'){const nm=(e.condTags||[]).join(', ')||e.condTitle||'';return e.condScore?(nm?`(${e.condScore}) ${nm}`:`(${e.condScore})`):'컨디션';}
+  if(e.type==='condition'){const nm=(e.condTags||[]).join(', ')||e.condTitle||'';return nm||(e.condScore?`컨디션 ${e.condScore}`:'컨디션');}
   if(e.type==='medication') return e.medName||'약';
   if(e.type==='bowel'){const ls=['','토끼똥','덩어리모임','균열소시지','바나나(정상)','반고체형','묽은변','물설사'];return `배변 — ${ls[e.bowelType]||''}`;}
   if(e.type==='activity') return e.actName||'활동';
@@ -933,7 +941,7 @@ async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-
 function showDeleteConfirm(id){
   const wrap=document.getElementById('delete-confirm-wrap');
   if(!wrap)return;
-  wrap.innerHTML=`<div style="display:flex;gap:8px;margin-top:0"><button class="btn-delete" style="flex:1" onclick="deleteEntry('${id}')">정말 삭제</button><button style="flex:1;padding:13px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit" onclick="showDetail('${id}')">취소</button></div>`;
+  wrap.innerHTML=`<div style="display:flex;gap:8px;margin-top:0"><button class="btn-delete" style="flex:1;margin:0;width:auto" onclick="deleteEntry('${id}')">정말 삭제</button><button style="flex:1;padding:13px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit" onclick="showDetail('${id}')">취소</button></div>`;
 }
 async function deleteEntry(id){await DB.delete(id);sbDelete(id).catch(()=>{});entries=entries.filter(e=>e.id!==id);closeModal('modal-detail');renderToday();renderHistory();}
 
@@ -990,7 +998,7 @@ function openEditForm(id){
   }
   else if(e.type==='condition'){
     updateScore(e.condScore||7);
-    restoreTagWrap('cond-name-tags',e.condTags||(e.condTitle?[e.condTitle]:[]));
+    restorePresetTagWrap('cond-name-tags',e.condTags||(e.condTitle?[e.condTitle]:[]));
     document.getElementById('cond-date').value=toLocalDT(e.date);
     document.getElementById('cond-notes').value=e.notes||'';
     document.getElementById('modal-condition').classList.add('open');
@@ -1109,8 +1117,8 @@ function setDateDefaults(){
   // reset text inputs
   ['food-notes','ex-notes','relax-notes','study-notes','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-notes','note-content','sleep-notes','custom-tag-input','relax-type-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   // reset tags
-  ['food-name-tags','study-subject-tags','med2-type-tags','cond-name-tags','act-name-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
-  ['ex-type-tags','relax-type-tags'].forEach(id=>{restorePresetTagWrap(id,[]);loadPTIntoWrap(id);});
+  ['food-name-tags','study-subject-tags','med2-type-tags','act-name-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
+  ['ex-type-tags','relax-type-tags','cond-name-tags'].forEach(id=>{restorePresetTagWrap(id,[]);loadPTIntoWrap(id);});
   resetMedTypes();
   ['med-supp-tags','med-presc-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
   setFullness('적당히');
