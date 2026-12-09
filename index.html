@@ -795,8 +795,8 @@ function renderToday(){
   const typeCounts={};todays.forEach(e=>{typeCounts[e.type]=(typeCounts[e.type]||0)+1;});
   const typeOrder=['food','condition','exercise','sleep','medication','activity','relax','study','meditation','bowel','note'];
   const chips=[{type:null,label:`전체 ${todays.length}`}];
-  typeOrder.forEach(tp=>{if(typeCounts[tp]){const t=TYPES[tp]||{emoji:'',label:tp};chips.push({type:tp,label:`${t.emoji} ${t.label} ${typeCounts[tp]}`});}});
-  document.getElementById('type-filter-wrap').innerHTML=chips.map(c=>`<button class="type-filter-btn${tlFilter===c.type?' active':''}" onclick="setTlFilter(${c.type===null?'null':`'${c.type}'`})">${c.label}</button>`).join('');
+  typeOrder.forEach(tp=>{const t=TYPES[tp]||{emoji:'',label:tp};const cnt=typeCounts[tp]||0;chips.push({type:tp,label:cnt?`${t.emoji} ${t.label} ${cnt}`:`${t.emoji} ${t.label}`,disabled:!cnt});});
+  document.getElementById('type-filter-wrap').innerHTML=chips.map(c=>`<button class="type-filter-btn${tlFilter===c.type?' active':''}${c.disabled?' disabled':''}" onclick="setTlFilter(${c.type===null?'null':`'${c.type}'`})" style="${c.disabled?'opacity:.4;':''}>${c.label}</button>`).join('');
 
   // photo strip
   const photos=todays.filter(e=>e.photoData);
