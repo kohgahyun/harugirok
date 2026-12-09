@@ -720,7 +720,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261209224215'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261209225203'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -742,11 +742,21 @@ makeSB();
 async function sbSave(e){
   if(!SB) return;
   const {id,type,date,...rest}=e;
+  const d=getDead(); if(d.includes(id)) setDead(d.filter(x=>x!==id));
   try { await SB.from('entries').upsert({id,type,date,data:rest,owner:getSyncKey()}); } catch(err) {}
 }
+// 지운 기록: 서버에서 바로 없애지 않고 '지웠음' 표시(_del)를 남겨서, 다른 기기도 다음 동기화 때 같이 지워요.
+// 인터넷이 끊겨 표시를 못 남기면 ht_dead에 적어 두었다가 다음 동기화 때 다시 남겨요.
+function getDead(){try{return JSON.parse(localStorage.getItem('ht_dead')||'[]');}catch(e){return [];}}
+function setDead(a){try{localStorage.setItem('ht_dead',JSON.stringify(a));}catch(e){}}
+async function sbTomb(id,e){
+  if(!SB) return false;
+  try { const {error}=await SB.from('entries').upsert({id,type:e?.type||'note',date:e?.date||new Date().toISOString(),data:{_del:Date.now()},owner:getSyncKey()}); return !error; } catch(err) { return false; }
+}
 async function sbDelete(id){
-  if(!SB) return;
-  try { await SB.from('entries').delete().eq('id',id); } catch(err) {}
+  const e=entries.find(x=>x.id===id);
+  setDead([...new Set([...getDead(),id])]);
+  if(await sbTomb(id,e)) setDead(getDead().filter(x=>x!==id));
 }
 async function sbGetAll(){
   if(!SB) return null;
@@ -798,11 +808,16 @@ async function syncAll(){
   syncBusy=true;
   try {
   const [remote, local] = await Promise.all([sbGetAll(), DB.getAll()]);
+  // 지운 기록 = 서버의 '지웠음' 표시 + 이 기기에서 지웠는데 아직 서버에 못 알린 것
+  const pend=getDead();
+  const dead=new Set([...(remote||[]).filter(r=>r._del).map(r=>r.id), ...pend]);
+  if(remote) for(const id of pend){ const e=(remote.find(x=>x.id===id&&!x._del))||(local||[]).find(x=>x.id===id); if(await sbTomb(id,e)) setDead(getDead().filter(x=>x!==id)); }
   // Merge: combine both sources, Supabase wins on conflict (same id)
   const map = new Map();
-  for(const e of (local||[])) map.set(e.id, e);
-  for(const e of (remote||[])) map.set(e.id, e); // remote overwrites local on conflict
+  for(const e of (local||[])) if(!dead.has(e.id)) map.set(e.id, e);
+  for(const e of (remote||[])) if(!dead.has(e.id)) map.set(e.id, e); // remote overwrites local on conflict
   entries = [...map.values()].sort((a,b)=>a.date<b.date?-1:1);
+  for(const e of (local||[])) if(dead.has(e.id)) try{await DB.delete(e.id);}catch(err){}
   // Sync merged result back to both stores
   for(const e of entries){
     try{await DB.put(e);}catch(err){}
@@ -877,7 +892,7 @@ async function applySyncKey(){
   const move=entries.filter(e=>!have.has(e.id)).map(e=>e.id);
   if(oldSB) for(let i=0;i<move.length;i+=100){ try{ await oldSB.from('entries').delete().in('id',move.slice(i,i+100)); }catch(e){} }
   const r=await syncAll();
-  renderSyncBox(r?`연결했어요 · 서버 기록 ${r.length+move.length}개`:'연결하지 못했어요. 인터넷을 확인해 주세요.');
+  renderSyncBox(r?`연결했어요 · 서버 기록 ${r.filter(x=>!x._del).length+move.length}개`:'연결하지 못했어요. 인터넷을 확인해 주세요.');
 }
 function copySyncKey(){
   const b=document.getElementById('sync-copy-btn');
@@ -1299,7 +1314,7 @@ async function importData(input){
     if(!imported.length){alert('가져올 기록이 없어요.');return;}
     const existingIds=new Set(entries.map(e=>e.id));
     const newEntries=imported.filter(e=>!existingIds.has(e.id));
-    for(const e of newEntries) await DB.put(e);
+    for(const e of newEntries){ await DB.put(e); sbSave(e).catch(()=>{}); }
     entries=[...entries,...newEntries];
     renderToday();renderHistory();renderInsights();
     alert(`${newEntries.length}개 기록을 가져왔어요. (중복 ${imported.length-newEntries.length}개 제외)`);
