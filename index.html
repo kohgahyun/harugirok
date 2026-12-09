@@ -1114,14 +1114,36 @@ function renderInsights(){
   const tagArr=Object.entries(tagFreq).sort((a,b)=>b[1]-a[1]).slice(0,8);
   if(tagArr.length>=2){document.getElementById('tag-chart-wrap').style.display='block';if(tagChartInst)tagChartInst.destroy();const tc=document.getElementById('tagChart').getContext('2d');const th=Math.min(tagArr.length,8)*36;document.getElementById('tag-chart-container').style.height=th+'px';tagChartInst=new Chart(tc,{type:'bar',data:{labels:tagArr.map(x=>x[0]),datasets:[{data:tagArr.map(x=>x[1]),backgroundColor:'rgba(0,122,255,.7)',borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{stepSize:1}}},responsive:true,maintainAspectRatio:false}});}
   else document.getElementById('tag-chart-wrap').style.display='none';
-  // 수면 차트
-  const sleepEs=entries.filter(e=>e.type==='sleep'&&e.sleepDuration&&new Date(e.date)>=cutoff).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  // 수면 차트 (취침~기상 시간대, 중간 깬 구간은 빈칸)
+  const sleepEs=entries.filter(e=>e.type==='sleep'&&e.sleepStart&&e.sleepEnd&&new Date(e.date)>=cutoff).sort((a,b)=>new Date(a.sleepStart)-new Date(b.sleepStart));
   if(sleepEs.length>=2){
     document.getElementById('sleep-chart-wrap').style.display='block';
     if(window._sleepChart)window._sleepChart.destroy();
     const sc=document.getElementById('sleepChart').getContext('2d');
-    const parseDur=s=>{const m=s.match(/(\d+)시간\s*(\d+)?/);return m?parseInt(m[1])+(parseInt(m[2]||0)/60):0;};
-    window._sleepChart=new Chart(sc,{type:'bar',data:{labels:sleepEs.map(e=>new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric'}).format(new Date(e.date))),datasets:[{data:sleepEs.map(e=>parseDur(e.sleepDuration)),backgroundColor:sleepEs.map(e=>parseDur(e.sleepDuration)>=7?'rgba(34,197,94,.7)':'rgba(249,115,22,.7)'),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{min:0,max:12,ticks:{callback:v=>v+'h'}}},responsive:true,maintainAspectRatio:false}});
+    const REF=20; // 오후8시 기준
+    const toH=ts=>{const d=new Date(ts);const h=d.getHours()+d.getMinutes()/60;return h<REF?h+24:h;};
+    // 날짜별 그룹 (기상일 기준)
+    const nightMap={};
+    sleepEs.forEach(e=>{const k=new Date(e.sleepEnd).toISOString().slice(0,10);if(!nightMap[k])nightMap[k]=[];nightMap[k].push(e);});
+    Object.values(nightMap).forEach(g=>g.sort((a,b)=>new Date(a.sleepStart)-new Date(b.sleepStart)));
+    const dKeys=Object.keys(nightMap).sort();
+    const labels=dKeys.map(k=>{const d=new Date(k);return `${d.getMonth()+1}/${d.getDate()}`;});
+    // stacked datasets: pre-gap / seg1 / mid-gap / seg2
+    const preGap=[],seg1=[],midGap=[],seg2=[];
+    dKeys.forEach(k=>{
+      const segs=nightMap[k];
+      const s1=toH(segs[0].sleepStart),e1=toH(segs[0].sleepEnd);
+      preGap.push(s1-REF);seg1.push(e1-s1);
+      if(segs[1]){const s2=toH(segs[1].sleepStart),e2=toH(segs[1].sleepEnd);midGap.push(s2-e1);seg2.push(e2-s2);}
+      else{midGap.push(0);seg2.push(0);}
+    });
+    const hLabel=v=>{const h=Math.round(v+REF)%24;return h+':00';};
+    window._sleepChart=new Chart(sc,{type:'bar',data:{labels,datasets:[
+      {data:preGap,backgroundColor:'transparent',stack:'s'},
+      {data:seg1,backgroundColor:'rgba(59,130,246,.65)',borderRadius:3,stack:'s'},
+      {data:midGap,backgroundColor:'rgba(240,236,230,.9)',stack:'s'},
+      {data:seg2,backgroundColor:'rgba(59,130,246,.45)',borderRadius:3,stack:'s'}
+    ]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{if(ctx.datasetIndex===0||ctx.datasetIndex===2)return null;return ctx.parsed.y.toFixed(1)+'h';}}}},scales:{y:{stacked:true,ticks:{callback:v=>hLabel(v)},min:0,max:14},x:{stacked:true,ticks:{maxTicksLimit:8}}},responsive:true,maintainAspectRatio:false}});
   } else document.getElementById('sleep-chart-wrap').style.display='none';
   // 운동 빈도 차트
   const exEs=entries.filter(e=>e.type==='exercise'&&new Date(e.date)>=cutoff);
