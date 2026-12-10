@@ -213,7 +213,7 @@ textarea { resize: none; }
 }
 .type-btn:active { background: var(--surface2); }
 .type-icon { width: 48px; height: 48px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 22px; }
-.type-label { font-size: var(--size-xs); font-weight: 600; color: var(--text2); text-align: center; }
+.type-label { font-size: var(--size-sm); font-weight: 600; color: var(--text2); text-align: center; }
 
 /* Modals */
 .modal-overlay {
@@ -476,14 +476,16 @@ input[type="range"]::-webkit-slider-thumb {
       </div>
       <div class="form-group">
         <label class="form-label">무엇을 먹었나요?</label>
-        <input type="text" class="form-input" id="food-name" placeholder="예) 현미밥, 닭가슴살 샐러드">
-      </div>
-      <div class="form-group">
-        <label class="form-label">평가</label>
-        <div class="slider-wrap">
-          <div class="slider-val" id="food-rating-val">3</div>
-          <input type="range" id="food-rating" min="1" max="5" value="3" oninput="document.getElementById('food-rating-val').textContent=this.value">
-          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        <div class="tags-wrap" id="food-item-tags">
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">현미밥</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">닭가슴살</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">샐러드</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">달걀</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">과일</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+        </div>
+        <div class="tag-add-row">
+          <input type="text" class="tag-add-input" id="food-item-input" placeholder="음식 추가">
+          <button class="tag-add-btn" onclick="addUserTag('food-item-tags','food-item-input','food_item')">추가</button>
         </div>
       </div>
       <div class="form-group">
@@ -535,14 +537,6 @@ input[type="range"]::-webkit-slider-thumb {
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">평가</label>
-        <div class="slider-wrap">
-          <div class="slider-val" id="exercise-rating-val">3</div>
-          <input type="range" id="exercise-rating" min="1" max="5" value="3" oninput="document.getElementById('exercise-rating-val').textContent=this.value">
-          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
-        </div>
-      </div>
-      <div class="form-group">
         <label class="form-label">메모</label>
         <textarea class="form-input" id="exercise-memo" placeholder="세트, 무게, 느낌..."></textarea>
       </div>
@@ -573,14 +567,6 @@ input[type="range"]::-webkit-slider-thumb {
         <div class="form-group">
           <label class="form-label">기상 시간</label>
           <input type="time" class="form-input" id="sleep-end">
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">수면 품질</label>
-        <div class="slider-wrap">
-          <div class="slider-val" id="sleep-quality-val">3</div>
-          <input type="range" id="sleep-quality" min="1" max="5" value="3" oninput="document.getElementById('sleep-quality-val').textContent=this.value">
-          <div class="slider-labels"><span>매우 나쁨</span><span></span><span>보통</span><span></span><span>매우 좋음</span></div>
         </div>
       </div>
       <div class="form-group">
@@ -632,9 +618,9 @@ input[type="range"]::-webkit-slider-thumb {
       <div class="form-group">
         <label class="form-label">전체 컨디션 점수</label>
         <div class="slider-wrap">
-          <div class="slider-val" id="condition-score-val">5</div>
-          <input type="range" id="condition-score" min="1" max="10" value="5" oninput="document.getElementById('condition-score-val').textContent=this.value">
-          <div class="slider-labels"><span>1</span><span>5</span><span>10</span></div>
+          <div class="slider-val" id="condition-score-val">3</div>
+          <input type="range" id="condition-score" min="1" max="5" value="3" oninput="document.getElementById('condition-score-val').textContent=this.value">
+          <div class="slider-labels"><span>1</span><span>3</span><span>5</span></div>
         </div>
       </div>
       <div class="form-group">
@@ -724,18 +710,11 @@ input[type="range"]::-webkit-slider-thumb {
       <div class="form-group">
         <label class="form-label">변 상태</label>
         <div class="segment" id="bowel-type-seg">
-          <button class="seg-btn active" onclick="setSeg('bowel-type-seg',this)">정상</button>
+          <button class="seg-btn active" onclick="setSeg('bowel-type-seg',this)">딱딱</button>
+          <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">덩어리</button>
+          <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">정상</button>
           <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">묽음</button>
-          <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">딱딱</button>
           <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">설사</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">색상</label>
-        <div class="segment" id="bowel-color-seg">
-          <button class="seg-btn active" onclick="setSeg('bowel-color-seg',this)">정상</button>
-          <button class="seg-btn" onclick="setSeg('bowel-color-seg',this)">노란색</button>
-          <button class="seg-btn" onclick="setSeg('bowel-color-seg',this)">검은색</button>
         </div>
       </div>
       <div class="form-group">
@@ -770,19 +749,16 @@ input[type="range"]::-webkit-slider-thumb {
       </div>
       <div class="form-group">
         <label class="form-label">활동명</label>
-        <input type="text" class="form-input" id="activity-name" placeholder="예) 마트 쇼핑, 친구 만남">
-      </div>
-      <div class="form-group">
-        <label class="form-label">평가</label>
-        <div class="slider-wrap">
-          <div class="slider-val" id="activity-rating-val">3</div>
-          <input type="range" id="activity-rating" min="1" max="5" value="3" oninput="document.getElementById('activity-rating-val').textContent=this.value">
-          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        <div class="tags-wrap" id="activity-name-tags">
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">산책</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">쇼핑</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">친구 만남</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">외출</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
         </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">인사이트</label>
-        <textarea class="form-input" id="activity-insight" placeholder="깨달은 점, 느낀 점..."></textarea>
+        <div class="tag-add-row">
+          <input type="text" class="tag-add-input" id="activity-name-input" placeholder="활동 추가">
+          <button class="tag-add-btn" onclick="addUserTag('activity-name-tags','activity-name-input','activity_name')">추가</button>
+        </div>
       </div>
       <div class="form-group">
         <label class="form-label">메모</label>
@@ -862,23 +838,19 @@ input[type="range"]::-webkit-slider-thumb {
       </div>
       <div class="form-group">
         <label class="form-label">주제</label>
-        <input type="text" class="form-input" id="study-name" placeholder="예) 영어, 프로그래밍, 독서">
+        <div class="tags-wrap" id="study-name-tags">
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">영어</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">독서</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">프로그래밍</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+        </div>
+        <div class="tag-add-row">
+          <input type="text" class="tag-add-input" id="study-name-input" placeholder="주제 추가">
+          <button class="tag-add-btn" onclick="addUserTag('study-name-tags','study-name-input','study_name')">추가</button>
+        </div>
       </div>
       <div class="form-group">
         <label class="form-label">시간(분)</label>
         <input type="number" class="form-input" id="study-duration" placeholder="60">
-      </div>
-      <div class="form-group">
-        <label class="form-label">평가</label>
-        <div class="slider-wrap">
-          <div class="slider-val" id="study-rating-val">3</div>
-          <input type="range" id="study-rating" min="1" max="5" value="3" oninput="document.getElementById('study-rating-val').textContent=this.value">
-          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">인사이트</label>
-        <textarea class="form-input" id="study-insight" placeholder="오늘 배운 핵심..."></textarea>
       </div>
       <div class="form-group">
         <label class="form-label">메모</label>
@@ -911,20 +883,15 @@ input[type="range"]::-webkit-slider-thumb {
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">시간(분)</label>
-        <input type="number" class="form-input" id="meditation-duration" placeholder="10">
-      </div>
-      <div class="form-group">
-        <label class="form-label">평가</label>
-        <div class="slider-wrap">
-          <div class="slider-val" id="meditation-rating-val">3</div>
-          <input type="range" id="meditation-rating" min="1" max="5" value="3" oninput="document.getElementById('meditation-rating-val').textContent=this.value">
-          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        <label class="form-label">시간</label>
+        <div class="segment" id="meditation-duration-seg">
+          <button class="seg-btn active" onclick="setSeg('meditation-duration-seg',this)">10분</button>
+          <button class="seg-btn" onclick="setSeg('meditation-duration-seg',this)">20분</button>
+          <button class="seg-btn" onclick="setSeg('meditation-duration-seg',this)">30분</button>
+          <button class="seg-btn" onclick="setSeg('meditation-duration-seg',this)">40분</button>
+          <button class="seg-btn" onclick="setSeg('meditation-duration-seg',this)">50분</button>
+          <button class="seg-btn" onclick="setSeg('meditation-duration-seg',this)">60분</button>
         </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">인사이트</label>
-        <textarea class="form-input" id="meditation-insight" placeholder="명상 중 떠오른 생각..."></textarea>
       </div>
       <div class="form-group">
         <label class="form-label">메모</label>
@@ -1050,13 +1017,11 @@ const TYPES = {
   medication: { label:'약',     emoji:'💊', color:'--c-medication'},
   bowel:      { label:'배변',   emoji:'🚿', color:'--c-bowel'     },
   activity:   { label:'활동',   emoji:'🎯', color:'--c-activity'  },
-  relax:      { label:'휴식',   emoji:'🛋', color:'--c-relax'     },
   study:      { label:'공부',   emoji:'📚', color:'--c-study'     },
   meditation: { label:'명상',   emoji:'🧘', color:'--c-meditation'},
-  note:       { label:'메모',   emoji:'📝', color:'--c-note'      },
 };
 
-const PT_KEYS = { cond_name:'pt_cond_name', med_supp:'pt_med_supp', med_presc:'pt_med_presc' };
+const PT_KEYS = { cond_name:'pt_cond_name', med_supp:'pt_med_supp', med_presc:'pt_med_presc', food_item:'pt_food_item', activity_name:'pt_activity_name', study_name:'pt_study_name' };
 
 let currentDate = new Date(); currentDate.setHours(0,0,0,0);
 let db = null;
@@ -1164,15 +1129,14 @@ function renderCard(e,isLast){
 }
 function getEntryTitle(e){
   switch(e.type){
-    case 'food':       return `${e.mealType||''} ${e.foodName||''}`.trim()||'식사';
+    case 'food':       return `${e.mealType||''} ${(e.foodItems||[]).join(', ')||e.foodName||''}`.trim()||'식사';
     case 'exercise':   return e.exerciseName||'운동';
     case 'sleep':      return e.startTime&&e.endTime?`${formatTime(e.startTime)} → ${formatTime(e.endTime)}`:'수면';
     case 'condition':  return (e.condNames||[]).slice(0,3).join(', ')||'컨디션';
     case 'medication': return [...(e.supplements||[]),...(e.prescriptions||[])].slice(0,3).join(', ')||'약/영양제';
     case 'bowel':      return e.bowelType||'배변';
-    case 'activity':   return e.activityName||'활동';
-    case 'relax':      return e.relaxName||'휴식';
-    case 'study':      return e.studyName||'공부';
+    case 'activity':   return (e.activityItems||[]).join(', ')||e.activityName||'활동';
+    case 'study':      return (e.studyItems||[]).join(', ')||e.studyName||'공부';
     case 'meditation': return `명상${e.duration?` ${e.duration}분`:''}`;
     case 'note':       return e.noteTitle||e.noteContent||'메모';
     default:           return '기록';
@@ -1184,8 +1148,7 @@ function getEntrySub(e){
     case 'exercise': return [e.duration?`${e.duration}분`:null,e.intensity,e.memo].filter(Boolean).join(' · ');
     case 'sleep':    return getSleepDur(e.startTime,e.endTime);
     case 'condition':return e.condScore?`컨디션 ${e.condScore}점`:'';
-    case 'bowel':    return [e.bowelColor,e.memo].filter(Boolean).join(' · ');
-    case 'relax':    return e.duration?`${e.duration}분`:'';
+    case 'bowel':    return e.memo||'';
     case 'study':    return e.duration?`${e.duration}분`:'';
     default:         return e.memo||'';
   }
@@ -1193,6 +1156,9 @@ function getEntrySub(e){
 function getEntryTags(e){
   if(e.type==='medication') return [...(e.supplements||[]),...(e.prescriptions||[])].slice(0,4);
   if(e.type==='condition')  return (e.condNames||[]).slice(0,4);
+  if(e.type==='food')       return (e.foodItems||[]).slice(0,4);
+  if(e.type==='activity')   return (e.activityItems||[]).slice(0,4);
+  if(e.type==='study')      return (e.studyItems||[]).slice(0,4);
   return [];
 }
 function getSleepDur(s,e){
@@ -1216,15 +1182,16 @@ async function openDetail(id){
   const ratingEmoji=['','😕','😐','😊','😄','🤩'];
   switch(e.type){
     case 'food':
-      addRow('식사',e.mealType||''); addRow('메뉴',e.foodName||'');
-      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+      addRow('식사',e.mealType||'');
+      if((e.foodItems||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">메뉴</div><div class="detail-row-value"><div class="detail-tags">${(e.foodItems||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
+      else if(e.foodName) addRow('메뉴',e.foodName);
+      addRow('메모',e.memo||''); break;
     case 'exercise':
       addRow('운동',e.exerciseName||''); addRow('시간',e.duration?`${e.duration}분`:'');
-      addRow('강도',e.intensity||''); if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+      addRow('강도',e.intensity||''); addRow('메모',e.memo||''); break;
     case 'sleep':
       addRow('취침',formatTime(e.startTime)); addRow('기상',formatTime(e.endTime));
-      addRow('총 수면',getSleepDur(e.startTime,e.endTime));
-      if(e.quality) addRow('품질',ratingEmoji[e.quality]); addRow('메모',e.memo||''); break;
+      addRow('총 수면',getSleepDur(e.startTime,e.endTime)); addRow('메모',e.memo||''); break;
     case 'condition':
       if((e.condNames||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">태그</div><div class="detail-row-value"><div class="detail-tags">${(e.condNames||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
       addRow('점수',e.condScore?`${e.condScore}점`:''); addRow('메모',e.memo||''); break;
@@ -1233,22 +1200,21 @@ async function openDetail(id){
       if((e.prescriptions||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">처방약</div><div class="detail-row-value"><div class="detail-tags">${(e.prescriptions||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
       addRow('메모',e.memo||''); break;
     case 'bowel':
-      addRow('상태',e.bowelType||''); addRow('색상',e.bowelColor||''); addRow('메모',e.memo||''); break;
+      addRow('상태',e.bowelType||''); addRow('메모',e.memo||''); break;
     case 'activity':
-      addRow('활동',e.activityName||''); if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
-    case 'relax':
-      addRow('종류',e.relaxName||''); addRow('시간',e.duration?`${e.duration}분`:'');
-      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+      if((e.activityItems||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">활동</div><div class="detail-row-value"><div class="detail-tags">${(e.activityItems||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
+      else if(e.activityName) addRow('활동',e.activityName);
+      addRow('메모',e.memo||''); break;
     case 'study':
-      addRow('주제',e.studyName||''); addRow('시간',e.duration?`${e.duration}분`:'');
-      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+      if((e.studyItems||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">주제</div><div class="detail-row-value"><div class="detail-tags">${(e.studyItems||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
+      else if(e.studyName) addRow('주제',e.studyName);
+      addRow('시간',e.duration?`${e.duration}분`:''); addRow('메모',e.memo||''); break;
     case 'meditation':
-      addRow('시간',e.duration?`${e.duration}분`:'');
-      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+      addRow('시간',e.duration?`${e.duration}분`:''); addRow('메모',e.memo||''); break;
     case 'note':
       addRow('내용',e.noteContent||''); break;
   }
-  const insight=e.insight||e.activityInsight||e.studyInsight||e.meditationInsight||'';
+  const insight='';
   const timeLabel=e.type==='sleep'?`${formatTime(e.startTime)} - ${formatTime(e.endTime)}`:formatTime(e.time);
   document.getElementById('detail-content').innerHTML=`
     <div class="detail-header-band">
@@ -1297,51 +1263,38 @@ function fillForm(e){
   };
   switch(e.type){
     case 'food':
-      sv('food-time',e.time); sseg('food-type-seg',e.mealType); sv('food-name',e.foodName);
-      sv('food-rating',e.rating); document.getElementById('food-rating-val').textContent=e.rating||3;
+      sv('food-time',e.time); sseg('food-type-seg',e.mealType);
+      (e.foodItems||[]).forEach(n=>{ document.querySelectorAll('#food-item-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); }); });
       sv('food-memo',e.memo); break;
     case 'exercise':
       sv('exercise-time',e.time); sv('exercise-name',e.exerciseName); sv('exercise-duration',e.duration);
-      sseg('exercise-intensity-seg',e.intensity); sv('exercise-rating',e.rating);
-      document.getElementById('exercise-rating-val').textContent=e.rating||3; sv('exercise-memo',e.memo); break;
+      sseg('exercise-intensity-seg',e.intensity); sv('exercise-memo',e.memo); break;
     case 'sleep':
-      sv('sleep-start',e.startTime); sv('sleep-end',e.endTime); sv('sleep-quality',e.quality);
-      document.getElementById('sleep-quality-val').textContent=e.quality||3; sv('sleep-memo',e.memo); break;
+      sv('sleep-start',e.startTime); sv('sleep-end',e.endTime); sv('sleep-memo',e.memo); break;
     case 'condition':
       sv('condition-time',e.time);
-      (e.condNames||[]).forEach(n=>{
-        document.querySelectorAll('#cond-name-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); });
-      });
-      sv('condition-score',e.condScore||5); document.getElementById('condition-score-val').textContent=e.condScore||5;
+      (e.condNames||[]).forEach(n=>{ document.querySelectorAll('#cond-name-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); }); });
+      sv('condition-score',e.condScore||3); document.getElementById('condition-score-val').textContent=e.condScore||3;
       sv('condition-memo',e.memo); break;
     case 'medication':
       sv('med-time',e.time);
-      (e.supplements||[]).forEach(n=>{
-        document.querySelectorAll('#med-supp-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); });
-      });
-      (e.prescriptions||[]).forEach(n=>{
-        document.querySelectorAll('#med-presc-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); });
-      });
+      (e.supplements||[]).forEach(n=>{ document.querySelectorAll('#med-supp-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); }); });
+      (e.prescriptions||[]).forEach(n=>{ document.querySelectorAll('#med-presc-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); }); });
       sv('med-memo',e.memo); break;
     case 'bowel':
-      sv('bowel-time',e.time); sseg('bowel-type-seg',e.bowelType); sseg('bowel-color-seg',e.bowelColor);
-      sv('bowel-memo',e.memo); break;
+      sv('bowel-time',e.time); sseg('bowel-type-seg',e.bowelType); sv('bowel-memo',e.memo); break;
     case 'activity':
-      sv('activity-time',e.time); sv('activity-name',e.activityName); sv('activity-rating',e.rating);
-      document.getElementById('activity-rating-val').textContent=e.rating||3;
-      sv('activity-insight',e.insight||e.activityInsight); sv('activity-memo',e.memo); break;
-    case 'relax':
-      sv('relax-time',e.time); sv('relax-name',e.relaxName); sv('relax-duration',e.duration);
-      sv('relax-rating',e.rating); document.getElementById('relax-rating-val').textContent=e.rating||3;
-      sv('relax-memo',e.memo); break;
+      sv('activity-time',e.time);
+      (e.activityItems||[]).forEach(n=>{ document.querySelectorAll('#activity-name-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); }); });
+      sv('activity-memo',e.memo); break;
     case 'study':
-      sv('study-time',e.time); sv('study-name',e.studyName); sv('study-duration',e.duration);
-      sv('study-rating',e.rating); document.getElementById('study-rating-val').textContent=e.rating||3;
-      sv('study-insight',e.insight||e.studyInsight); sv('study-memo',e.memo); break;
+      sv('study-time',e.time);
+      (e.studyItems||[]).forEach(n=>{ document.querySelectorAll('#study-name-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); }); });
+      sv('study-duration',e.duration); sv('study-memo',e.memo); break;
     case 'meditation':
-      sv('meditation-time',e.time); sv('meditation-duration',e.duration); sv('meditation-rating',e.rating);
-      document.getElementById('meditation-rating-val').textContent=e.rating||3;
-      sv('meditation-insight',e.insight||e.meditationInsight); sv('meditation-memo',e.memo); break;
+      sv('meditation-time',e.time);
+      if(e.duration) sseg('meditation-duration-seg',e.duration+'분');
+      sv('meditation-memo',e.memo); break;
     case 'note':
       sv('note-time',e.time); sv('note-title',e.noteTitle); sv('note-content',e.noteContent); break;
   }
@@ -1360,16 +1313,17 @@ async function saveEntry(type){
   switch(type){
     case 'food':
       entry.time=val('food-time'); entry.mealType=getSeg('food-type-seg');
-      entry.foodName=val('food-name'); entry.rating=num('food-rating'); entry.memo=val('food-memo');
-      if(!entry.foodName&&!entry.mealType){showToast('식사 내용을 입력해요');return;} break;
+      entry.foodItems=getSelectedTags('food-item-tags'); entry.foodName=entry.foodItems.join(', ');
+      entry.memo=val('food-memo');
+      if(!entry.foodItems.length&&!entry.mealType){showToast('식사 내용을 선택해요');return;} break;
     case 'exercise':
       entry.time=val('exercise-time'); entry.exerciseName=val('exercise-name');
       entry.duration=num('exercise-duration'); entry.intensity=getSeg('exercise-intensity-seg');
-      entry.rating=num('exercise-rating'); entry.memo=val('exercise-memo');
+      entry.memo=val('exercise-memo');
       if(!entry.exerciseName){showToast('운동명을 입력해요');return;} break;
     case 'sleep':
       entry.startTime=val('sleep-start'); entry.endTime=val('sleep-end');
-      entry.quality=num('sleep-quality'); entry.memo=val('sleep-memo'); entry.time=entry.endTime; break;
+      entry.memo=val('sleep-memo'); entry.time=entry.endTime; break;
     case 'condition':
       entry.time=val('condition-time'); entry.condNames=getSelectedTags('cond-name-tags');
       entry.condScore=num('condition-score'); entry.memo=val('condition-memo'); break;
@@ -1379,22 +1333,20 @@ async function saveEntry(type){
       if(!entry.supplements.length&&!entry.prescriptions.length){showToast('약/영양제를 선택해요');return;} break;
     case 'bowel':
       entry.time=val('bowel-time'); entry.bowelType=getSeg('bowel-type-seg');
-      entry.bowelColor=getSeg('bowel-color-seg'); entry.memo=val('bowel-memo'); break;
+      entry.memo=val('bowel-memo'); break;
     case 'activity':
-      entry.time=val('activity-time'); entry.activityName=val('activity-name');
-      entry.rating=num('activity-rating'); entry.insight=val('activity-insight'); entry.memo=val('activity-memo');
-      if(!entry.activityName){showToast('활동명을 입력해요');return;} break;
-    case 'relax':
-      entry.time=val('relax-time'); entry.relaxName=val('relax-name');
-      entry.duration=num('relax-duration'); entry.rating=num('relax-rating'); entry.memo=val('relax-memo'); break;
+      entry.time=val('activity-time'); entry.activityItems=getSelectedTags('activity-name-tags');
+      entry.activityName=entry.activityItems.join(', '); entry.memo=val('activity-memo');
+      if(!entry.activityItems.length){showToast('활동을 선택해요');return;} break;
     case 'study':
-      entry.time=val('study-time'); entry.studyName=val('study-name');
-      entry.duration=num('study-duration'); entry.rating=num('study-rating');
-      entry.insight=val('study-insight'); entry.memo=val('study-memo');
-      if(!entry.studyName){showToast('주제를 입력해요');return;} break;
+      entry.time=val('study-time'); entry.studyItems=getSelectedTags('study-name-tags');
+      entry.studyName=entry.studyItems.join(', ');
+      entry.duration=num('study-duration'); entry.memo=val('study-memo');
+      if(!entry.studyItems.length){showToast('주제를 선택해요');return;} break;
     case 'meditation':
-      entry.time=val('meditation-time'); entry.duration=num('meditation-duration');
-      entry.rating=num('meditation-rating'); entry.insight=val('meditation-insight'); entry.memo=val('meditation-memo'); break;
+      entry.time=val('meditation-time');
+      entry.duration=parseInt(getSeg('meditation-duration-seg'))||10;
+      entry.memo=val('meditation-memo'); break;
     case 'note':
       entry.time=val('note-time'); entry.noteTitle=val('note-title'); entry.noteContent=val('note-content');
       if(!entry.noteContent&&!entry.noteTitle){showToast('내용을 입력해요');return;} break;
@@ -1409,11 +1361,7 @@ async function saveEntry(type){
 /* Form helpers */
 function resetForms(){
   document.querySelectorAll('.modal-body .form-input').forEach(el=>el.value='');
-  ['food-rating','exercise-rating','activity-rating','relax-rating','study-rating','meditation-rating'].forEach(id=>{
-    const el=document.getElementById(id); if(el){el.value=3;document.getElementById(id+'-val').textContent='3';}
-  });
-  const slq=document.getElementById('sleep-quality'); if(slq){slq.value=3;document.getElementById('sleep-quality-val').textContent='3';}
-  const cs=document.getElementById('condition-score'); if(cs){cs.value=5;document.getElementById('condition-score-val').textContent='5';}
+  const cs=document.getElementById('condition-score'); if(cs){cs.value=3;document.getElementById('condition-score-val').textContent='3';}
   document.querySelectorAll('.segment').forEach(seg=>{
     seg.querySelectorAll('.seg-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
   });
@@ -1486,7 +1434,7 @@ function onTypeSheetBgClick(e){ if(e.target===document.getElementById('type-shee
 function closeTypeSheet(){ document.getElementById('type-sheet').classList.remove('open'); document.getElementById('fab-btn').classList.remove('open'); }
 function openEntryModal(type){
   closeTypeSheet(); editingId=null; resetForms();
-  const tf={food:'food-time',exercise:'exercise-time',condition:'condition-time',medication:'med-time',bowel:'bowel-time',activity:'activity-time',relax:'relax-time',study:'study-time',meditation:'meditation-time',note:'note-time'}[type];
+  const tf={food:'food-time',exercise:'exercise-time',condition:'condition-time',medication:'med-time',bowel:'bowel-time',activity:'activity-time',study:'study-time',meditation:'meditation-time',note:'note-time'}[type];
   if(tf){ const el=document.getElementById(tf); if(el&&!el.value) el.value=getNowHHMM(); }
   setTimeout(()=>openModal(`modal-${type}`),100);
 }
@@ -1680,7 +1628,7 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261210194850';
+const BUILD = /*BUILD*/'20261210201603';
 async function init(){
   db=await openDB();
   buildTypeGrid();
