@@ -1004,8 +1004,8 @@ input[type="range"]::-webkit-slider-thumb {
 <div id="toast"></div>
 
 <script>
-const SUPABASE_URL = 'https://dcapanqlcqfmudpmzckd.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjYXBhbnFsY3FmbXVkcG16Y2tkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ4MDYyNDIsImV4cCI6MjAzMDM4MjI0Mn0.o8-UPDmfaHbGSCo_m-04x9cvLaJJExH4bfWC7JdaB7M';
+const SUPABASE_URL = 'https://kbzjmxnndyqxqigcbsvg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 
 const TYPES = {
   food:       { label:'식사',   emoji:'🍽', color:'--c-food',       icon:'ti-bowl-spoon', iconBg:'#FFE5CC', iconColor:'#C85F28' },
@@ -1668,7 +1668,7 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261210230237';
+const BUILD = /*BUILD*/'20261210231241';
 async function init(){
   db=await openDB();
   buildTypeGrid();
