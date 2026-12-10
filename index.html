@@ -1574,20 +1574,22 @@ async function restoreFromFile(event){
   try {
     const text = await file.text();
     const rows = JSON.parse(text);
-    if(!Array.isArray(rows)) throw new Error('올바른 백업 파일이 아니에요');
-    const tx = db.transaction('entries','readwrite');
-    const store = tx.objectStore('entries');
+    if(!Array.isArray(rows)||!rows.length) throw new Error('데이터가 없거나 형식이 잘못됐어요');
     let count = 0;
     for(const row of rows){
       const entry = {type:row.type, date:row.date, ...(typeof row.data==='object' && row.data ? row.data : {})};
-      await new Promise((ok)=>{const r=store.add(entry);r.onsuccess=ok;r.onerror=ok;});
+      await new Promise((resolve,reject)=>{
+        const tx2 = db.transaction('entries','readwrite');
+        const req = tx2.objectStore('entries').add(entry);
+        tx2.oncomplete = ()=>resolve();
+        tx2.onerror = ()=>resolve(); // skip duplicates
+        req.onerror = ()=>resolve();
+      });
       count++;
     }
-    await new Promise(ok=>tx.oncomplete=ok);
-    showToast(`${count}개 복원 완료!`);
-    renderDay();
-    closeModal('sync-sheet');
-  } catch(err){ showToast('복원 실패: '+err.message); }
+    showToast(`✅ ${count}개 복원 완료! 새로고침합니다...`);
+    setTimeout(()=>location.reload(), 1500);
+  } catch(err){ showToast('복원 실패: '+err.message); console.error(err); }
 }
 async function restoreAllFromSupabase(){
   if(!confirm('Supabase에서 전체 데이터를 불러와 로컬에 저장할까요?\n기존 로컬 데이터는 덮어쓰지 않고 추가돼요.')) return;
@@ -1627,7 +1629,7 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261210145926';
+const BUILD = /*BUILD*/'20261210150615';
 async function init(){
   db=await openDB();
   buildTypeGrid();
