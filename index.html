@@ -55,8 +55,8 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .timeline-section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
 .tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
 .tl-time-col{font-size:13px;color:var(--text2);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
-.tl-content{background:var(--card);border-radius:12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;align-items:stretch;overflow:hidden;position:relative}
-.star-toggle{position:absolute;top:5px;right:7px;background:none;border:none;font-size:15px;cursor:pointer;z-index:2;padding:2px;line-height:1;color:var(--text3)}
+.tl-content{background:var(--card);border-radius:12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;align-items:stretch;overflow:hidden}
+.star-toggle{background:none;border:none;font-size:15px;cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0}
 .tl-content.highlighted{}
 .tl-left-col{width:48px;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;flex-shrink:0}
 .tl-left-label{font-size:9px;font-weight:700;color:var(--text2);letter-spacing:-.2px;white-space:nowrap}
@@ -727,7 +727,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261210102426'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261210103359'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -982,9 +982,9 @@ function tlItemHTML(e){
   const title=entryTitle(e);
   const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
   const star=e.highlighted?'<span style="font-size:13px;margin-left:4px">⭐</span>':'';
-  const scoreStars=e.type==='condition'&&e.condScore?`<div style="margin-top:3px;line-height:1">${condStars(e.condScore,11)}</div>`:'';
+  const scoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,12)}</div>`:'';
   const starBtn=e.highlighted?`<button class="star-toggle" onclick="event.stopPropagation();toggleHighlightQuick('${e.id}',this)">⭐</button>`:'';
-  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}">${starBtn}<div class="tl-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="tl-left-label">${t.label}</span></div><div class="tl-body"><div style="flex:1;min-width:0"><div class="tl-title">${title}</div>${scoreStars}</div>${thumb}</div></div></div>`;
+  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div class="tl-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="tl-left-label">${t.label}</span></div><div class="tl-body"><div class="tl-title">${title}</div>${scoreStars}${starBtn}${thumb}</div></div></div>`;
 }
 
 async function toggleHighlight(id){
@@ -1008,9 +1008,9 @@ function renderHistory(){
       const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
       const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
       const star=e.highlighted?' ⭐':'';
-      const histScoreStars=e.type==='condition'&&e.condScore?`<div style="margin-top:2px;line-height:1">${condStars(e.condScore,10)}</div>`:'';
+      const histScoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,11)}</div>`:'';
       const histStarBtn=e.highlighted?`<button class="star-toggle" onclick="event.stopPropagation();toggleHighlightQuick('${e.id}',this)">⭐</button>`:'';
-      return `<div class="hist-item" data-id="${e.id}" onclick="openEditForm('${e.id}')">${histStarBtn}<div class="hist-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="hist-left-label">${t.label}</span></div><div class="hist-body"><div class="hist-info"><div class="hist-title">${entryTitle(e)}</div><div class="hist-sub">${entrySub(e)||time}</div>${histScoreStars}</div>${thumb}</div></div>`;
+      return `<div class="hist-item" data-id="${e.id}" onclick="openEditForm('${e.id}')"><div class="hist-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="hist-left-label">${t.label}</span></div><div class="hist-body"><div class="hist-info"><div class="hist-title">${entryTitle(e)}</div><div class="hist-sub">${entrySub(e)||time}</div></div>${histScoreStars}${histStarBtn}${thumb}</div></div>`;
     }).join('');
     const dateKey=g.date.toISOString().slice(0,10);
     return `<div class="date-header" id="hist-date-${dateKey}">${dateLabel(g.date)}</div><div class="hist-card">${rows}</div>`;
@@ -1211,14 +1211,10 @@ function openEditForm(id){
   }
   // 인사이트 + 삭제 + 하이라이트 주입
   setTimeout(()=>{
-    const activeModal=document.querySelector('.modal-overlay.open .modal-scroll');
-    if(!activeModal||activeModal.querySelector('#edit-extra-section'))return;
-    const extra=document.createElement('div');
-    extra.id='edit-extra-section';
-    extra.style.cssText='padding:0 16px 16px';
-    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button id="star-btn-edit" onclick="detailToggleStar2('${id}')" style="padding:11px 20px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:22px;cursor:pointer;line-height:1">${e.highlighted?'⭐':'☆'}</button><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
-    activeModal.appendChild(extra);
-  },50);
+    injectInsightSection(e.insight||'',true,id);
+    const starBtn=document.getElementById('star-btn-edit');
+    if(starBtn)starBtn.textContent=e.highlighted?'⭐':'☆';
+  },60);
 }
 
 async function commitEdit(updatedEntry){
@@ -1384,7 +1380,7 @@ function _lockBody(){_scrollY=window.scrollY;document.body.style.position='fixed
 function _unlockBody(){document.body.style.position='';document.body.style.top='';document.body.style.width='';window.scrollTo(0,_scrollY);}
 function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');_lockBody();}
 function openAddModal(){editingId=null;setDateDefaults();closeAllModals();_openOverlay('modal-type');}
-function openForm(type){closeAllModals();_openOverlay('modal-'+type);}
+function openForm(type){closeAllModals();editingId=null;_openOverlay('modal-'+type);setTimeout(()=>injectInsightSection('',false,null),60);}
 function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;if(!document.querySelector('.modal-overlay.open'))_unlockBody();}
 
 function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>{m.style.cssText='';m.classList.remove('open');});_unlockBody();}
@@ -1449,6 +1445,29 @@ function handlePhoto(event,areaId,dataId){
   reader.readAsDataURL(file);
 }
 
+function toggleInsightTA(btn){
+  const ta=document.getElementById('edit-insight-ta');if(!ta)return;
+  const open=ta.style.display!=='none';
+  ta.style.display=open?'none':'block';
+  btn.querySelector('.insight-arr').textContent=open?'▼':'▲';
+}
+function injectInsightSection(insightVal,isEdit,entryId){
+  const activeModal=document.querySelector('.modal-overlay.open .modal-scroll');
+  if(!activeModal||activeModal.querySelector('#edit-extra-section'))return;
+  const extra=document.createElement('div');
+  extra.id='edit-extra-section';
+  extra.style.cssText='padding:0 16px 16px';
+  const hasInsight=!!insightVal;
+  const insightHTML=`<div style="margin-bottom:12px">
+    <button type="button" onclick="toggleInsightTA(this)" style="display:flex;align-items:center;gap:6px;width:100%;padding:10px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;font-family:inherit;text-align:left">
+      <span>💡 인사이트</span><span class="insight-arr" style="margin-left:auto">${hasInsight?'▲':'▼'}</span>
+    </button>
+    <textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="display:${hasInsight?'block':'none'};width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-top:none;border-radius:0 0 10px 10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none;margin-top:-2px" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${insightVal}</textarea>
+  </div>`;
+  const editHTML=isEdit?`<div style="display:flex;gap:8px"><button id="star-btn-edit" onclick="detailToggleStar2('${entryId}')" style="padding:11px 20px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:22px;cursor:pointer;line-height:1">☆</button><button onclick="showDeleteConfirm2('${entryId}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`:'';
+  extra.innerHTML=insightHTML+editHTML;
+  activeModal.appendChild(extra);
+}
 function updateScore(v){
   v=Math.max(1,Math.min(5,parseInt(v)));
   document.getElementById('cond-score-input').value=v;
@@ -1649,6 +1668,9 @@ function makeId(){return Date.now().toString(36)+Math.random().toString(36).slic
 async function persistEntry(e){
   if(editingId){await commitEdit(e);}
   else{
+    const insightTa=document.getElementById('edit-insight-ta');
+    const iv=insightTa?insightTa.value.trim():'';
+    if(iv)e.insight=iv;
     e.id=makeId();
     await DB.add(e);
     sbSave(e).catch(()=>{});
