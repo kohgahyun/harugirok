@@ -146,12 +146,11 @@ textarea { resize: none; }
 }
 .entry-card:active { opacity: 0.7; }
 .card-icon-box {
-  width: 38px; height: 38px; border-radius: 9px;
+  width: 40px; height: 40px; border-radius: 10px;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.card-icon-box i { font-size: 20px; }
-.card-content { flex: 1; min-width: 0; }
-.card-category { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.4; }
+.card-emoji { font-size: 22px; line-height: 1; }
+.card-content { flex: 1; min-width: 0; display: flex; align-items: center; }
 .card-title {
   font-size: 16px; font-weight: 600; color: #111; line-height: 1.3;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1008,16 +1007,16 @@ const SUPABASE_URL = 'https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 
 const TYPES = {
-  food:       { label:'식사',   emoji:'🍽', color:'--c-food',       icon:'ti-bowl-spoon', iconBg:'#FFE5CC', iconColor:'#C85F28' },
-  exercise:   { label:'운동',   emoji:'💪', color:'--c-exercise',   icon:'ti-run',        iconBg:'#D0F0E2', iconColor:'#1E8A5A' },
-  sleep:      { label:'수면',   emoji:'😴', color:'--c-sleep',      icon:'ti-moon',       iconBg:'#E5DFFF', iconColor:'#6050C0' },
-  condition:  { label:'컨디션', emoji:'🌡', color:'--c-condition',  icon:'ti-heart',      iconBg:'#FFF0C0', iconColor:'#A87A18' },
-  medication: { label:'약',     emoji:'💊', color:'--c-medication', icon:'ti-pill',       iconBg:'#E8EFFF', iconColor:'#4060C0' },
-  bowel:      { label:'배변',   emoji:'🚿', color:'--c-bowel',      icon:'ti-droplet',    iconBg:'#EAE4D8', iconColor:'#7A6448' },
-  activity:   { label:'활동',   emoji:'🎯', color:'--c-activity',   icon:'ti-ball-football',iconBg:'#FFE0EA',iconColor:'#C03060' },
-  relax:      { label:'이완',   emoji:'🛋', color:'--c-relax',      icon:'ti-leaf',       iconBg:'#CCE8F8', iconColor:'#2878A8' },
-  study:      { label:'공부',   emoji:'📚', color:'--c-study',      icon:'ti-book',       iconBg:'#FFF3CC', iconColor:'#B08010' },
-  meditation: { label:'명상',   emoji:'🧘', color:'--c-meditation', icon:'ti-yin-yang',   iconBg:'#E0ECF8', iconColor:'#3070A8' },
+  food:       { label:'식사',   emoji:'🍽️', color:'--c-food',       icon:'ti-bowl-spoon', iconBg:'#FFE5CC', iconColor:'#C85F28' },
+  exercise:   { label:'운동',   emoji:'🏃',  color:'--c-exercise',   icon:'ti-run',        iconBg:'#D0F0E2', iconColor:'#1E8A5A' },
+  sleep:      { label:'수면',   emoji:'🌙',  color:'--c-sleep',      icon:'ti-moon',       iconBg:'#E5DFFF', iconColor:'#6050C0' },
+  condition:  { label:'컨디션', emoji:'🌡️', color:'--c-condition',  icon:'ti-heart',      iconBg:'#FFF0C0', iconColor:'#A87A18' },
+  medication: { label:'약',     emoji:'💊',  color:'--c-medication', icon:'ti-pill',       iconBg:'#E8EFFF', iconColor:'#4060C0' },
+  bowel:      { label:'배변',   emoji:'🚽',  color:'--c-bowel',      icon:'ti-droplet',    iconBg:'#EAE4D8', iconColor:'#7A6448' },
+  activity:   { label:'활동',   emoji:'🎯',  color:'--c-activity',   icon:'ti-ball-football',iconBg:'#FFE0EA',iconColor:'#C03060' },
+  relax:      { label:'이완',   emoji:'🛁',  color:'--c-relax',      icon:'ti-leaf',       iconBg:'#CCE8F8', iconColor:'#2878A8' },
+  study:      { label:'공부',   emoji:'📚',  color:'--c-study',      icon:'ti-book',       iconBg:'#FFF3CC', iconColor:'#B08010' },
+  meditation: { label:'명상',   emoji:'🧘',  color:'--c-meditation', icon:'ti-yin-yang',   iconBg:'#E0ECF8', iconColor:'#3070A8' },
 };
 
 const PT_KEYS = { cond_name:'pt_cond_name', med_supp:'pt_med_supp', med_presc:'pt_med_presc', food_item:'pt_food_item', activity_name:'pt_activity_name', study_name:'pt_study_name', relax_name:'pt_relax_name' };
@@ -1111,7 +1110,7 @@ async function renderDay(){
 }
 function colorVar(type){ return `var(${TYPES[type]?.color||'--c-note'})`; }
 function renderCard(e,isLast){
-  const t=TYPES[e.type]||{label:e.type,icon:'ti-notes',iconBg:'#EEE',iconColor:'#888'};
+  const t=TYPES[e.type]||{label:e.type,emoji:'📝',iconBg:'#EEE',iconColor:'#888'};
   const title=getEntryTitle(e);
   const timeStr=e.time?e.time:'';
   const hasMemo=!!(e.memo&&e.memo.trim());
@@ -1119,10 +1118,9 @@ function renderCard(e,isLast){
   const stars=isCondition&&e.condScore?'★'.repeat(e.condScore)+'☆'.repeat(5-e.condScore):'';
   return `<div class="entry-card" onclick="openDetail(${e.id})">
     <div class="card-icon-box" style="background:${t.iconBg||'#EEE'}">
-      <i class="ti ${t.icon||'ti-notes'}" style="color:${t.iconColor||'#888'}" aria-hidden="true"></i>
+      <span class="card-emoji">${t.emoji||'📝'}</span>
     </div>
     <div class="card-content">
-      <div class="card-category" style="color:${t.iconColor||'#888'}">${t.label}</div>
       ${isCondition&&stars?`<div class="card-star-display">${stars}</div>`:`<div class="card-title">${escHtml(title)}</div>`}
     </div>
     <div class="card-right">
@@ -1668,7 +1666,7 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261210231241';
+const BUILD = /*BUILD*/'20261210232934';
 async function init(){
   db=await openDB();
   buildTypeGrid();
