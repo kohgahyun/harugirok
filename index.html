@@ -2,1773 +2,1586 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="하루기록">
+<title>하루기록</title>
 <link rel="manifest" href="manifest.json">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<title>하루기록 v9</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{
-  --blue:#b06075;--green:#22c55e;--orange:#f97316;--red:#ef4444;
-  --purple:#8b5cf6;--indigo:#6366f1;--teal:#14b8a6;--pink:#ec4899;
-  --brown:#92400e;--gray:#6b7280;--yellow:#d97706;
-  --bg:#f0ece4;--card:#ffffff;--text:#1a1510;--text2:#6b5e4e;--text3:#a89880;
-  --border:#e0d8cc;--safe-bottom:env(safe-area-inset-bottom,0px);
+/* ═══════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════ */
+:root {
+  --bg:          #F7F4EF;
+  --surface:     #FFFFFF;
+  --surface2:    #F0EBE3;
+  --border:      rgba(100,75,55,0.12);
+  --divider:     rgba(100,75,55,0.08);
+
+  --primary:     #9B6B4A;
+  --primary-bg:  #F5EDE6;
+  --primary-dim: rgba(155,107,74,0.15);
+
+  --text:        #1A1512;
+  --text2:       #6B5C4E;
+  --text3:       #B09880;
+
+  --danger:      #C45C5C;
+  --danger-bg:   #FDF0F0;
+
+  --c-food:       #E8734A;
+  --c-exercise:   #4CAF7D;
+  --c-sleep:      #7B68C8;
+  --c-condition:  #E8A020;
+  --c-medication: #3D9ECC;
+  --c-bowel:      #A067BC;
+  --c-activity:   #E05080;
+  --c-relax:      #2AADA8;
+  --c-study:      #C8A020;
+  --c-meditation: #60A8D8;
+  --c-note:       #9E9080;
+
+  --font: -apple-system, 'Pretendard', 'Noto Sans KR', sans-serif;
+  --size-xs:  11px;
+  --size-sm:  13px;
+  --size-md:  15px;
+  --size-lg:  17px;
+  --size-xl:  22px;
+
+  --sp-1:  4px; --sp-2:  8px; --sp-3:  12px;
+  --sp-4:  16px; --sp-5:  20px; --sp-6:  24px;
+
+  --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px;
+
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
 }
-body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;overscroll-behavior-y:none}
-#app{padding-bottom:calc(83px + var(--safe-bottom))}
 
-/* NAV */
-#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(224,212,198,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);z-index:100}
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 6px;border:none;background:none;color:var(--text3);font-size:10px;cursor:pointer}
-.nav-btn.active{color:var(--blue)}
-.nav-btn svg{width:24px;height:24px}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  font-size: var(--size-md);
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100%;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea, select {
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text);
+  border: none;
+  outline: none;
+  background: none;
+}
+textarea { resize: none; }
 
-/* PAGES */
-.page{display:none;padding:0 0 16px}
-.page.active{display:block}
+/* Layout */
+#app { display: flex; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
 
-/* HEADER */
-.page-header{padding:16px 16px 8px}
-.page-header h1{font-size:28px;font-weight:700}
+/* Header */
+#header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--sp-3) + var(--sat)) var(--sp-5) var(--sp-3);
+}
+#header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-3); max-width: 600px; margin: 0 auto; width: 100%;
+}
+#date-nav { display: flex; align-items: center; gap: var(--sp-2); }
+#date-nav button {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2); transition: background 0.15s;
+}
+#date-nav button:active { background: var(--surface2); }
+#date-label {
+  font-size: var(--size-md); font-weight: 600; color: var(--text);
+  min-width: 110px; text-align: center; cursor: pointer;
+}
+#header-actions { display: flex; gap: var(--sp-2); }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2); transition: background 0.15s;
+}
+.icon-btn:active { background: var(--surface2); }
 
-/* PHOTO STRIP */
-.photo-strip{display:flex;gap:8px;padding:0 16px 16px;overflow-x:auto;scrollbar-width:none}
-.photo-strip::-webkit-scrollbar{display:none}
-.photo-strip-item{position:relative;flex-shrink:0;width:100px;height:100px;border-radius:12px;overflow:hidden;cursor:pointer}
-.photo-strip-item img{width:100%;height:100%;object-fit:cover}
-.photo-strip-label{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:10px;font-weight:600}
+/* Timeline */
+#timeline {
+  flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 100px;
+  -webkit-overflow-scrolling: touch;
+}
+#timeline-inner { max-width: 600px; margin: 0 auto; }
 
-/* STATS ROW */
-.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 12px}
-.stat-card{background:var(--card);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.stat-label{font-size:12px;color:var(--text3)}
-.stat-value{font-size:26px;font-weight:700;line-height:1.1}
-.stat-unit{font-size:12px;color:var(--text3);display:inline;font-weight:400;margin-left:3px}
+/* Empty state */
+#empty-state {
+  display: none; flex-direction: column; align-items: center;
+  justify-content: center; gap: var(--sp-3); padding: 60px var(--sp-5); text-align: center;
+}
+#empty-state.show { display: flex; }
+.empty-icon {
+  width: 72px; height: 72px; background: var(--surface2); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 32px;
+}
+.empty-title { font-size: var(--size-lg); font-weight: 600; color: var(--text2); }
+.empty-desc { font-size: var(--size-sm); color: var(--text3); }
 
-/* TIMELINE */
-.timeline{padding:0 16px}
-.timeline-section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
-.tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
-.tl-time-col{font-size:13px;color:var(--text2);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
-.tl-content{background:var(--card);border-radius:12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;align-items:stretch;overflow:hidden}
-.star-toggle{background:none;border:none;font-size:15px;cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0}
-.tl-content.highlighted{}
-.tl-left-col{width:48px;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;flex-shrink:0}
-.tl-left-label{font-size:9px;font-weight:700;color:var(--text2);letter-spacing:-.2px;white-space:nowrap}
-.tl-body{flex:1;min-width:0;padding:10px 10px 10px 8px;display:flex;align-items:center;gap:8px}
-.tl-title{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.tl-thumb{width:52px;height:52px;border-radius:8px;object-fit:cover;flex-shrink:0}
-.cond-score-dot{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0;margin-left:6px}
-.type-filter-wrap{display:flex;gap:6px;padding:6px 16px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.type-filter-wrap::-webkit-scrollbar{display:none}
-.type-filter-btn{font-size:13px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--text2);white-space:nowrap;cursor:pointer;flex-shrink:0;font-family:inherit}
-.type-filter-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* Entry card */
+.entry-card {
+  display: flex; gap: var(--sp-3); padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--divider); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: opacity 0.1s;
+}
+.entry-card:active { opacity: 0.7; }
+.entry-card:last-child { border-bottom: none; }
+.card-time {
+  flex-shrink: 0; width: 44px;
+  display: flex; flex-direction: column; align-items: flex-end; padding-top: 2px;
+}
+.card-time-main { font-size: var(--size-xs); color: var(--text3); font-weight: 500; letter-spacing: 0.01em; }
+.card-time-ampm { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.card-dot-line {
+  flex-shrink: 0; display: flex; flex-direction: column;
+  align-items: center; width: 16px;
+}
+.card-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.card-line { width: 1.5px; flex: 1; background: var(--divider); margin-top: 4px; min-height: 20px; }
+.card-content { flex: 1; min-width: 0; padding-bottom: var(--sp-3); }
+.card-category { font-size: var(--size-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 3px; }
+.card-title {
+  font-size: var(--size-md); font-weight: 500; line-height: 1.4; margin-bottom: 2px;
+  overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.card-sub {
+  font-size: var(--size-sm); color: var(--text3); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+}
+.card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: var(--sp-2); }
+.card-tag {
+  font-size: var(--size-xs); padding: 2px 8px; border-radius: 20px;
+  background: var(--surface2); color: var(--text2); font-weight: 500;
+}
+.card-star { font-size: 14px; opacity: 0.9; margin-left: auto; flex-shrink: 0; padding: 2px; }
 
 /* FAB */
-#fab{position:fixed;bottom:calc(90px + var(--safe-bottom));right:20px;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;font-size:28px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(176,96,117,.4);z-index:99;line-height:1}
+#fab { position: fixed; bottom: calc(var(--sp-6) + var(--sab)); right: var(--sp-5); z-index: 200; }
+#fab-btn {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 26px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(155,107,74,0.4);
+  transition: transform 0.2s, box-shadow 0.2s; line-height: 1;
+}
+#fab-btn.open { transform: rotate(45deg); box-shadow: 0 4px 20px rgba(155,107,74,0.5); }
 
-/* MODAL */
-.modal-overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
-.modal-overlay.open{display:flex}
-.modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;height:93vh;height:93dvh;overflow:hidden;display:flex;flex-direction:column}
-.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;flex-shrink:0}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--border)}
-.modal-scroll{overflow-y:scroll;-webkit-overflow-scrolling:touch;flex:1;min-height:0;overscroll-behavior-y:contain;padding-bottom:var(--safe-bottom)}
-.modal-title{font-size:17px;font-weight:700}
-.modal-close{font-size:17px;color:var(--blue);background:none;border:none;cursor:pointer;font-family:inherit}
-.modal-save{font-size:17px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
+/* Type sheet */
+#type-sheet { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+#type-sheet-bg {
+  position: absolute; inset: 0; background: rgba(26,21,18,0.4);
+  opacity: 0; transition: opacity 0.25s;
+}
+#type-sheet-panel {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: var(--sp-3) var(--sp-5) calc(var(--sp-6) + var(--sab));
+  transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
+  max-height: 85vh; overflow-y: auto;
+}
+#type-sheet.open { pointer-events: auto; }
+#type-sheet.open #type-sheet-bg { opacity: 1; }
+#type-sheet.open #type-sheet-panel { transform: translateY(0); }
 
-/* FORM */
-.form-section{background:var(--card);border-radius:12px;margin:0 16px 10px;overflow:hidden}
-.form-section-title{font-size:12px;color:var(--text3);padding:10px 16px 4px;text-transform:uppercase;letter-spacing:.4px}
-.form-row{display:flex;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border)}
-.form-row:last-child{border-bottom:none}
-.form-label{font-size:15px;min-width:76px;color:var(--text2);flex-shrink:0}
-.form-input{flex:1;font-size:16px;border:none;outline:none;background:none;text-align:right;color:var(--text);font-family:inherit}
-.form-textarea{width:100%;font-size:16px;border:none;outline:none;background:var(--bg);color:var(--text);font-family:inherit;resize:none;padding:12px 16px;min-height:80px;display:block;border-radius:0}
-select.form-input{color:var(--text)}
-.form-input::placeholder,.form-textarea::placeholder{color:var(--text3)}
+.sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto var(--sp-4); }
+.sheet-title { font-size: var(--size-sm); font-weight: 600; color: var(--text3); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: var(--sp-4); }
+.type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); }
+.type-btn {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-2); border-radius: var(--r-md);
+  transition: background 0.15s; -webkit-tap-highlight-color: transparent;
+}
+.type-btn:active { background: var(--surface2); }
+.type-icon { width: 48px; height: 48px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.type-label { font-size: var(--size-xs); font-weight: 600; color: var(--text2); text-align: center; }
 
-/* PHOTO AREA */
-.photo-area{margin:0 16px 10px;border-radius:12px;overflow:hidden;background:var(--card);color:var(--text3)}
-.photo-area img{width:100%;max-height:240px;object-fit:cover;display:block}
-.photo-area input[type=file]{display:none}
-.photo-btn-row{display:flex;gap:0;border-top:1px solid var(--border)}
-.photo-btn-row:first-child{border-top:none}
-.photo-pick-btn{flex:1;padding:14px 0;border:none;background:none;color:var(--blue);font-size:15px;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.photo-pick-btn+.photo-pick-btn{border-left:1px solid var(--border)}
+/* Modals */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 400; pointer-events: none;
+  display: flex; align-items: flex-end;
+}
+.modal-bg {
+  position: absolute; inset: 0; background: rgba(26,21,18,0.4);
+  opacity: 0; transition: opacity 0.25s;
+}
+.modal-panel {
+  position: relative; width: 100%; background: var(--surface);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding-bottom: calc(var(--sp-6) + var(--sab));
+  transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
+  max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-overlay.open { pointer-events: auto; }
+.modal-overlay.open .modal-bg { opacity: 1; }
+.modal-overlay.open .modal-panel { transform: translateY(0); }
+.modal-header {
+  display: flex; align-items: center; padding: var(--sp-4) var(--sp-5) var(--sp-3);
+  border-bottom: 1px solid var(--border); gap: var(--sp-3); flex-shrink: 0;
+}
+.modal-handle-row { display: flex; justify-content: center; padding: var(--sp-3) 0 0; flex-shrink: 0; }
+.modal-category-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.modal-title { flex: 1; font-size: var(--size-lg); font-weight: 600; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text3); font-size: 20px; transition: background 0.15s;
+}
+.modal-close:active { background: var(--surface2); }
+.modal-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-5);
+}
+.modal-footer {
+  display: flex; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--border); flex-shrink: 0;
+}
 
-/* SCORE */
-.score-wrap{padding:12px 16px}
-.score-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.score-tag{padding:9px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text2);transition:all .15s}
-.score-tag.selected{color:#fff;border-color:transparent}
-input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+/* Form */
+.form-group { display: flex; flex-direction: column; gap: var(--sp-2); }
+.form-label { font-size: var(--size-sm); font-weight: 600; color: var(--text2); }
+.form-input {
+  background: var(--surface2); border-radius: var(--r-sm);
+  padding: var(--sp-3) var(--sp-4); font-size: 16px; color: var(--text);
+  border: 1.5px solid transparent; transition: border-color 0.15s; width: 100%;
+}
+.form-input:focus { border-color: var(--primary); background: var(--surface); }
+.form-input::placeholder { color: var(--text3); }
+textarea.form-input { min-height: 80px; }
+.form-row { display: flex; gap: var(--sp-3); }
+.form-row .form-group { flex: 1; }
+.time-row { display: flex; align-items: center; gap: var(--sp-2); }
+.time-row .form-input { flex: 1; }
+.time-now-btn {
+  flex-shrink: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm);
+  font-size: var(--size-sm); font-weight: 600; color: var(--primary); background: var(--primary-dim);
+}
+.time-now-btn:active { opacity: 0.7; }
 
-/* TAGS */
-.tags-wrap{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px}
-.tags-wrap:empty{display:none}
-.tag{padding:6px 13px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;touch-action:manipulation}
-.tag.selected{background:var(--blue);border-color:var(--blue);color:#fff}
-.tag-wrap{display:inline-flex;align-items:stretch;margin:2px 0}
-.tag-wrap .tag{border-radius:20px 0 0 20px;padding-right:6px;margin:0}
-.tag-del{font-size:15px;padding:0 12px 0 8px;min-width:36px;border:1.5px solid var(--border);border-left:none;border-radius:0 20px 20px 0;background:none;cursor:pointer;color:var(--text3);font-family:inherit;touch-action:manipulation;transition:all .15s;-webkit-tap-highlight-color:transparent}
-.tag-wrap .tag.selected~.tag-del{border-color:var(--blue);background:var(--blue);color:#fff}
-.tag-add-row{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border)}
-.tag-add-input{flex:1;font-size:16px;border:none;outline:none;background:none;color:var(--text);font-family:inherit}
-.tag-add-btn{font-size:13px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit}
+/* Slider */
+.slider-wrap { display: flex; flex-direction: column; gap: var(--sp-2); }
+.slider-labels { display: flex; justify-content: space-between; font-size: var(--size-xs); color: var(--text3); }
+.slider-val { text-align: center; font-size: var(--size-xl); font-weight: 700; color: var(--primary); }
+input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 6px;
+  border-radius: 3px; background: var(--surface2); outline: none; font-size: 16px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--primary); box-shadow: 0 2px 6px rgba(155,107,74,0.35); cursor: pointer;
+}
 
-/* TYPE PICKER */
-.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px 20px}
-.type-btn{background:var(--card);border-radius:14px;border:none;cursor:pointer;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:16px;font-family:inherit;color:var(--text2);font-weight:500}
-.type-btn:active{opacity:.7}
-.type-btn .tb-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:2px}
+/* Segment */
+.segment { display: flex; background: var(--surface2); border-radius: var(--r-sm); padding: 3px; gap: 3px; }
+.seg-btn { flex: 1; padding: var(--sp-2) var(--sp-1); border-radius: 7px; font-size: var(--size-sm); font-weight: 500; color: var(--text2); text-align: center; transition: all 0.15s; }
+.seg-btn.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
 
-/* BRISTOL */
-.bristol-row{display:flex;align-items:center;padding:9px 16px;border-bottom:1px solid var(--border);cursor:pointer;gap:12px}
-.bristol-row:last-child{border-bottom:none}
-.bristol-num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.bristol-text{flex:1;font-size:13px}
-.bristol-check{color:transparent;font-size:17px}
-.bristol-row.selected .bristol-check{color:var(--blue)}
+/* Tags */
+.tags-wrap {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-3);
+  background: var(--surface2); border-radius: var(--r-sm); min-height: 48px; align-content: flex-start;
+}
+.tag-wrap {
+  display: flex; align-items: center; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 20px; overflow: hidden;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tag-wrap.selected { background: var(--primary-dim); border-color: var(--primary); }
+.tag { font-size: var(--size-sm); padding: 4px 10px; color: var(--text2); font-weight: 500; }
+.tag-wrap.selected .tag { color: var(--primary); font-weight: 600; }
+.tag-del { font-size: 14px; color: var(--text3); padding: 4px 8px 4px 2px; line-height: 1; }
+.tag-del:active { color: var(--danger); }
+.tag-add-row { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.tag-add-input {
+  flex: 1; background: var(--surface2); border-radius: var(--r-sm);
+  padding: var(--sp-2) var(--sp-3); font-size: 16px; border: 1.5px solid transparent;
+  transition: border-color 0.15s;
+}
+.tag-add-input:focus { border-color: var(--primary); background: var(--surface); outline: none; }
+.tag-add-btn { padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: var(--primary); color: #fff; font-size: var(--size-sm); font-weight: 600; }
+.tag-add-btn:active { opacity: 0.8; }
 
-/* INTENSITY */
-.intensity-wrap{display:flex;gap:8px;padding:4px 0}
-.flame-btn{font-size:22px;background:none;border:none;cursor:pointer;opacity:.25;transition:opacity .15s}
-.flame-btn.on{opacity:1}
+/* Buttons */
+.btn-primary {
+  flex: 1; padding: var(--sp-4); border-radius: var(--r-md);
+  background: var(--primary); color: #fff; font-size: var(--size-md); font-weight: 600;
+  text-align: center; transition: opacity 0.15s;
+}
+.btn-primary:active { opacity: 0.85; }
+.btn-ghost { padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); color: var(--text2); font-size: var(--size-md); font-weight: 500; transition: background 0.15s; }
+.btn-ghost:active { background: var(--surface2); }
+.btn-danger { padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); color: var(--danger); font-size: var(--size-md); font-weight: 500; }
+.btn-danger:active { background: var(--danger-bg); }
 
-/* MOOD ROW */
-.mood-row{display:flex;justify-content:space-between;padding:10px 16px}
-.mood-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;cursor:pointer;font-size:10px;color:var(--text3);padding:6px 2px;border-radius:10px}
-.mood-btn.selected{background:var(--blue);color:#fff}
-.mood-btn span{font-size:22px}
+/* Detail */
+.detail-header-band { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); }
+.detail-icon-circle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.detail-meta { flex: 1; }
+.detail-category { font-size: var(--size-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.detail-time { font-size: var(--size-sm); color: var(--text3); margin-top: 2px; }
+.detail-actions { display: flex; gap: var(--sp-2); }
+.detail-action-btn { width: 36px; height: 36px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text2); transition: background 0.15s; }
+.detail-action-btn:active { background: var(--surface2); }
+.detail-body { padding: var(--sp-4) var(--sp-5) var(--sp-6); overflow-y: auto; }
+.detail-title { font-size: var(--size-xl); font-weight: 700; line-height: 1.3; margin-bottom: var(--sp-3); }
+.detail-row { display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--divider); }
+.detail-row-label { font-size: var(--size-sm); color: var(--text3); min-width: 60px; flex-shrink: 0; }
+.detail-row-value { font-size: var(--size-sm); color: var(--text); flex: 1; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.detail-tag { font-size: var(--size-xs); padding: 3px 10px; border-radius: 20px; background: var(--surface2); color: var(--text2); }
+.detail-insight { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--primary-bg); border-radius: var(--r-sm); font-size: var(--size-sm); color: var(--text2); line-height: 1.6; }
+.detail-insight::before { content: '💡 '; }
 
-/* SLEEP DURATION */
-.sleep-dur{font-size:30px;font-weight:700;color:var(--indigo);text-align:center;padding:8px 0 4px}
+/* Stats */
+.stats-section { margin-bottom: var(--sp-6); }
+.stats-section-title { font-size: var(--size-sm); font-weight: 600; color: var(--text3); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: var(--sp-3); }
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-3); }
+.stat-card { background: var(--surface2); border-radius: var(--r-md); padding: var(--sp-4); }
+.stat-card-label { font-size: var(--size-xs); color: var(--text3); margin-bottom: var(--sp-1); }
+.stat-card-value { font-size: var(--size-xl); font-weight: 700; color: var(--text); }
+.stat-card-unit { font-size: var(--size-sm); color: var(--text2); margin-left: 2px; }
+.stats-bar-row { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.stats-bar-label { font-size: var(--size-sm); color: var(--text2); min-width: 70px; }
+.stats-bar-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.stats-bar-fill { height: 100%; border-radius: 3px; }
+.stats-bar-count { font-size: var(--size-sm); color: var(--text3); min-width: 24px; text-align: right; }
 
-/* CHART */
-#insights-chart{margin:0 16px 12px;background:var(--card);border-radius:12px;padding:16px}
-canvas{width:100%!important}
+/* Sync */
+.sync-status-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4); background: var(--surface2); border-radius: var(--r-md); }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.sync-dot.ok { background: var(--c-exercise); }
+.sync-dot.off { background: var(--text3); }
+.sync-info { flex: 1; }
+.sync-info-label { font-size: var(--size-sm); font-weight: 600; }
+.sync-info-sub { font-size: var(--size-xs); color: var(--text3); margin-top: 2px; }
 
-/* PATTERN */
-.pattern-card{margin:0 16px 10px;border-radius:12px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start}
-.pattern-card.pos{background:rgba(52,199,89,.12)}
-.pattern-card.neg{background:rgba(255,59,48,.1)}
-.pattern-card.warn{background:rgba(255,149,0,.1)}
-.pattern-icon{font-size:20px}
-.pattern-title{font-size:14px;font-weight:600;margin-bottom:2px}
-.pattern-desc{font-size:12px;color:var(--text3)}
+/* Toast */
+#toast {
+  position: fixed; bottom: calc(90px + var(--sab)); left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: #fff; font-size: var(--size-sm); font-weight: 500;
+  padding: var(--sp-3) var(--sp-5); border-radius: 100px;
+  opacity: 0; transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none; z-index: 999; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* EMPTY */
-.empty{text-align:center;padding:60px 20px;color:var(--text3)}
-.empty .icon{font-size:50px;margin-bottom:12px}
-
-/* DETAIL */
-.detail-photo{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px}
-.detail-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
-.detail-row:last-child{border-bottom:none}
-.detail-label{color:var(--text3)}
-.btn-delete{width:100%;margin:12px 0;padding:13px;background:rgba(255,59,48,.1);color:var(--red);border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
-
-/* HISTORY */
-.date-header{font-size:15px;font-weight:700;padding:16px 16px 6px;color:var(--text2)}
-.hist-item{display:flex;align-items:stretch;cursor:pointer;background:var(--card);border-bottom:1px solid var(--border);overflow:hidden;position:relative}
-.hist-item:last-child{border-bottom:none}
-.hist-left-col{width:48px;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;flex-shrink:0}
-.hist-left-label{font-size:9px;font-weight:700;color:var(--text2);letter-spacing:-.2px;white-space:nowrap}
-.hist-body{flex:1;min-width:0;padding:10px 10px 10px 8px;display:flex;align-items:center;gap:8px}
-.hist-info{flex:1;min-width:0}
-.hist-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hist-sub{font-size:12px;color:var(--text3)}
-.hist-time{font-size:11px;color:var(--text3)}
-.hist-thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0}
-.hist-card{background:var(--card);border-radius:12px;overflow:hidden;margin:0 16px 4px}
-
-/* RANGE PICKER */
-.range-picker{display:flex;margin:0 16px 12px;background:var(--card);border-radius:10px;padding:3px}
-.range-btn{flex:1;padding:6px;border:none;background:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text3)}
-.range-btn.active{background:var(--blue);color:#fff;font-weight:600}
-
-/* MEETING */
-.meeting-name-wrap{display:flex;align-items:center;gap:10px}
+/* Date picker */
+#date-picker-overlay {
+  position: fixed; inset: 0; z-index: 500; display: none;
+  align-items: center; justify-content: center; background: rgba(26,21,18,0.4);
+}
+#date-picker-overlay.open { display: flex; }
+#date-picker-box { background: var(--surface); border-radius: var(--r-xl); padding: var(--sp-5); width: 300px; box-shadow: var(--shadow-lg); }
+.dp-title { font-size: var(--size-lg); font-weight: 600; text-align: center; margin-bottom: var(--sp-4); }
+.dp-input { width: 100%; background: var(--surface2); border-radius: var(--r-sm); padding: var(--sp-3) var(--sp-4); font-size: 16px; border: 1.5px solid transparent; color: var(--text); margin-bottom: var(--sp-4); }
+.dp-input:focus { border-color: var(--primary); background: var(--surface); outline: none; }
+.dp-actions { display: flex; gap: var(--sp-3); }
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- TODAY -->
-  <div class="page active" id="page-today">
-    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
-      <button onclick="shiftViewDay(-1)" style="background:none;border:none;font-size:36px;color:var(--text2);cursor:pointer;padding:4px 12px;line-height:1">‹</button>
-      <h1 id="today-title" style="flex:1;text-align:center">오늘</h1>
-      <button id="today-next-btn" onclick="shiftViewDay(1)" style="background:none;border:none;font-size:36px;color:var(--text2);cursor:pointer;padding:4px 12px;line-height:1;visibility:hidden">›</button>
+  <header id="header">
+    <div id="header-inner">
+      <div id="date-nav">
+        <button onclick="changeDay(-1)" aria-label="이전날">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div id="date-label" onclick="openDatePicker()">로딩중...</div>
+        <button onclick="changeDay(1)" aria-label="다음날">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div id="header-actions">
+        <button class="icon-btn" onclick="openStats()" aria-label="통계">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </button>
+        <button class="icon-btn" onclick="openSync()" aria-label="동기화">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+      </div>
     </div>
-    <div id="type-filter-wrap"></div>
-    <div id="photo-strip-wrap"></div>
-    <div class="timeline" id="today-timeline"></div>
-  </div>
+  </header>
 
-  <!-- HISTORY -->
-  <div class="page" id="page-history">
-    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
-      <h1>기록부</h1>
-      <input type="date" id="history-jump" style="opacity:0;position:absolute;width:36px;height:36px;right:16px;top:12px;cursor:pointer" onchange="jumpToDate(this.value)">
-      <span style="font-size:22px;cursor:pointer;padding:4px 0 4px 8px" onclick="document.getElementById('history-jump').showPicker()">📅</span>
+  <main id="timeline">
+    <div id="timeline-inner">
+      <div id="empty-state">
+        <div class="empty-icon">📝</div>
+        <div class="empty-title">기록이 없어요</div>
+        <div class="empty-desc">+ 버튼으로 오늘의 기록을 시작해요</div>
+      </div>
+      <div id="entries-list"></div>
     </div>
-    <div id="history-list"></div>
-  </div>
+  </main>
+</div>
 
-  <!-- INSIGHTS -->
-  <div class="page" id="page-insights">
-    <div class="page-header"><h1>인사이트</h1></div>
-    <div class="range-picker">
-      <button class="range-btn" data-days="7">1주</button>
-      <button class="range-btn active" data-days="14">2주</button>
-      <button class="range-btn" data-days="30">1달</button>
-    </div>
-    <div id="insights-chart">
-      <div style="font-size:14px;font-weight:600;margin-bottom:12px">컨디션 추이</div>
-      <div style="position:relative;height:160px"><canvas id="condChart"></canvas></div>
-    </div>
-    <div id="sleep-chart-wrap" style="margin:0 16px 12px;background:var(--card);border-radius:12px;padding:16px;display:none">
-      <div style="font-size:14px;font-weight:600;margin-bottom:12px">수면 시간 추이</div>
-      <div style="position:relative;height:140px"><canvas id="sleepChart"></canvas></div>
-    </div>
-    <div id="ex-chart-wrap" style="margin:0 16px 12px;background:var(--card);border-radius:12px;padding:16px;display:none">
-      <div style="font-size:14px;font-weight:600;margin-bottom:12px">운동 빈도</div>
-      <div style="position:relative;height:120px"><canvas id="exChart"></canvas></div>
-    </div>
-    <div id="patterns-list"></div>
-    <div id="tag-chart-wrap" style="margin:0 16px 12px;background:var(--card);border-radius:12px;padding:16px;display:none">
-      <div style="font-size:14px;font-weight:600;margin-bottom:12px">자주 나타나는 증상·태그</div>
-      <div id="tag-chart-container" style="position:relative;height:160px"><canvas id="tagChart"></canvas></div>
-    </div>
-    <!-- 인사이트 메모 목록 -->
-    <div id="insight-memos-wrap" style="display:none;margin:0 16px 12px">
-      <div style="font-size:14px;font-weight:700;color:var(--text2);margin-bottom:8px">💡 나의 인사이트</div>
-      <div id="insight-memos-list"></div>
-    </div>
-    <!-- 기기 동기화 -->
-    <div style="margin:0 16px 12px;background:var(--card);border-radius:12px;padding:16px">
-      <div style="font-size:14px;font-weight:700;margin-bottom:8px">🔄 기기 동기화</div>
-      <div id="sync-status" style="font-size:13px;color:var(--text2);margin-bottom:10px"></div>
-      <div id="sync-code-row" style="display:none;gap:8px;align-items:center;margin-bottom:10px">
-        <code id="sync-code" style="flex:1;min-width:0;font-size:15px;font-weight:600;word-break:break-all;color:var(--text)"></code>
-        <button id="sync-copy-btn" onclick="copySyncKey()" style="padding:9px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text2);font-family:inherit">복사</button>
-      </div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">같은 코드를 쓰는 기기끼리 기록이 맞춰져요.</div>
-      <div style="display:flex;gap:8px">
-        <input id="sync-input" placeholder="다른 기기의 코드 넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;background:var(--bg);color:var(--text);font-family:inherit">
-        <button onclick="applySyncKey()" style="padding:10px 16px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">연결</button>
-      </div>
-      <button onclick="syncNow()" style="margin-top:8px;padding:9px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text2);font-family:inherit">지금 맞추기</button>
-      <div style="font-size:12px;color:var(--text3);margin-top:8px">이 코드만 있으면 기록을 볼 수 있어요. 다른 사람에게 알려주지 마세요.</div>
-    </div>
-    <!-- 데이터 백업 -->
-    <div style="margin:0 16px 100px;background:var(--card);border-radius:12px;padding:16px">
-      <div style="font-size:14px;font-weight:700;margin-bottom:12px">📦 데이터 백업</div>
-      <div style="display:flex;gap:8px">
-        <button onclick="exportData()" style="flex:1;padding:11px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">내보내기 (JSON)</button>
-        <label style="flex:1;padding:11px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;color:var(--text2)">가져오기<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
-      </div>
-      <div style="font-size:12px;color:var(--text3);margin-top:8px">모든 기록이 기기 로컬에 저장되어 있어요. 정기적으로 백업하세요.</div>
-    </div>
+<div id="fab">
+  <button id="fab-btn" onclick="toggleTypeSheet()" aria-label="기록 추가">+</button>
+</div>
+
+<div id="type-sheet" onclick="onTypeSheetBgClick(event)">
+  <div id="type-sheet-bg"></div>
+  <div id="type-sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">무엇을 기록할까요?</div>
+    <div class="type-grid" id="type-grid"></div>
   </div>
 </div>
 
-<!-- NAV -->
-<nav id="nav">
-  <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
-    오늘
-  </button>
-  <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    기록부
-  </button>
-  <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
-    인사이트
-  </button>
-</nav>
-<button id="fab" onclick="openAddModal()">＋</button>
-
-<!-- TYPE PICKER -->
-<div class="modal-overlay" id="modal-type">
-  <div class="modal">
-    <div class="modal-handle"></div>
+<!-- Food -->
+<div class="modal-overlay" id="modal-food" onclick="onModalBgClick(event,'modal-food')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
     <div class="modal-header">
-      <span class="modal-title">무엇을 기록할까요?</span>
-      <button class="modal-close" onclick="closeModal('modal-type')">닫기</button>
+      <div class="modal-category-dot" style="background:var(--c-food)"></div>
+      <div class="modal-title">식사</div>
+      <button class="modal-close" onclick="closeModal('modal-food')">×</button>
     </div>
-    <div class="modal-scroll">
-    <div class="type-grid">
-      <button class="type-btn" onclick="openForm('food')">
-        <div class="tb-icon" style="background:#FF950022">🍽️</div>음식
-      </button>
-      <button class="type-btn" onclick="openForm('condition')">
-        <div class="tb-icon" style="background:#34C75922">😊</div>컨디션
-      </button>
-      <button class="type-btn" onclick="openForm('sleep')">
-        <div class="tb-icon" style="background:#5856D622">🌙</div>수면
-      </button>
-      <button class="type-btn" onclick="openForm('exercise')">
-        <div class="tb-icon" style="background:#007AFF22">🏃</div>운동
-      </button>
-      <button class="type-btn" onclick="openForm('relax')">
-        <div class="tb-icon" style="background:#06b6d422">🛁</div>이완
-      </button>
-      <button class="type-btn" onclick="openForm('meditation')">
-        <div class="tb-icon" style="background:#30B0C722">🧘</div>명상
-      </button>
-      <button class="type-btn" onclick="openForm('study')">
-        <div class="tb-icon" style="background:#f59e0b22">📚</div>공부
-      </button>
-      <button class="type-btn" onclick="openForm('medication')">
-        <div class="tb-icon" style="background:#AF52DE22">💊</div>약
-      </button>
-      <button class="type-btn" onclick="openForm('bowel')">
-        <div class="tb-icon" style="background:#A2845E22">🚽</div>배변
-      </button>
-      <button class="type-btn" onclick="openForm('activity')">
-        <div class="tb-icon" style="background:#FFD60A22">⚡</div>활동
-      </button>
-      <button class="type-btn" onclick="openForm('note')">
-        <div class="tb-icon" style="background:#8E8E9322">📝</div>메모
-      </button>
-    </div>
-    </div>
-  </div>
-</div>
-
-<!-- FOOD FORM -->
-<div class="modal-overlay" id="modal-food">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-food')">취소</button>
-      <span class="modal-title">🍽️ 음식</span>
-      <button class="modal-save" onclick="saveFood()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="photo-area" id="food-photo-area"></div>
-    <input type="hidden" id="food-photo-data">
-    <div class="form-section">
-      <div class="form-row">
-        <label class="form-label">식사</label>
-        <select class="form-input" id="food-meal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select>
-      </div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">이름</label>
-        <div class="tags-wrap" id="food-name-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="food-name-input" placeholder="된장찌개, 비빔밥..."><label class="tag-add-btn" onclick="addTagTo('food-name-tags','food-name-input')">＋ 추가</label></div>
-      </div>
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="food-date"></div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
-        <label class="form-label">포만감</label>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="tag" id="sat-less" onclick="setFullness('적게')">🥗 적게</button>
-          <button type="button" class="tag selected" id="sat-normal" onclick="setFullness('적당히')">😊 적당히</button>
-          <button type="button" class="tag" id="sat-over" onclick="setFullness('과식')">🤤 과식</button>
-    </div>
-        </div>
-      </div>
-    </div>
-    <div class="form-section"><textarea class="form-textarea" id="food-notes" placeholder="메모"></textarea></div>
-  </div>
-</div>
-
-<!-- EXERCISE FORM -->
-<div class="modal-overlay" id="modal-exercise">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-exercise')">취소</button>
-      <span class="modal-title">🏃 운동</span>
-      <button class="modal-save" onclick="saveExercise()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
-        <label class="form-label">종류 (중복선택)</label>
-        <div class="tags-wrap" id="ex-type-tags" style="padding:0;min-height:0">
-          <button type="button" class="tag">💪 기본근력</button>
-          <button type="button" class="tag">🚶 걷기</button>
-          <button type="button" class="tag">🚴 실내자전거</button>
-          <button type="button" class="tag">🦶 맨발걷기</button>
-    </div>
-        </div>
-      </div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+    <div class="modal-body">
+      <div class="form-group">
         <label class="form-label">시간</label>
-        <div class="multi-btn-wrap" id="ex-duration-wrap">
-          <button type="button" class="tag" id="ex-dur-10" onclick="toggleExDur(10)">10분</button>
-          <button type="button" class="tag" id="ex-dur-20" onclick="toggleExDur(20)">20분</button>
-          <button type="button" class="tag" id="ex-dur-30" onclick="toggleExDur(30)">30분</button>
-          <button type="button" class="tag" id="ex-dur-40" onclick="toggleExDur(40)">40분</button>
-          <button type="button" class="tag" id="ex-dur-50" onclick="toggleExDur(50)">50분</button>
-          <button type="button" class="tag" id="ex-dur-60" onclick="toggleExDur(60)">1시간</button>
+        <div class="time-row">
+          <input type="time" class="form-input" id="food-time">
+          <button class="time-now-btn" onclick="setNow('food-time')">지금</button>
         </div>
       </div>
-      <input type="hidden" id="ex-duration" value="30">
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="ex-date"></div>
+      <div class="form-group">
+        <label class="form-label">식사 종류</label>
+        <div class="segment" id="food-type-seg">
+          <button class="seg-btn active" onclick="setSeg('food-type-seg',this)">아침</button>
+          <button class="seg-btn" onclick="setSeg('food-type-seg',this)">점심</button>
+          <button class="seg-btn" onclick="setSeg('food-type-seg',this)">저녁</button>
+          <button class="seg-btn" onclick="setSeg('food-type-seg',this)">간식</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">무엇을 먹었나요?</label>
+        <input type="text" class="form-input" id="food-name" placeholder="예) 현미밥, 닭가슴살 샐러드">
+      </div>
+      <div class="form-group">
+        <label class="form-label">평가</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="food-rating-val">3</div>
+          <input type="range" id="food-rating" min="1" max="5" value="3" oninput="document.getElementById('food-rating-val').textContent=this.value">
+          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="food-memo" placeholder="식재료, 칼로리, 느낌..."></textarea>
+      </div>
     </div>
-    <div class="form-section"><textarea class="form-textarea" id="ex-notes" placeholder="메모..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-food')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('food')">저장</button>
+    </div>
   </div>
 </div>
 
-<!-- RELAX FORM -->
-<div class="modal-overlay" id="modal-relax">
-  <div class="modal">
-    <div class="modal-handle"></div>
+<!-- Exercise -->
+<div class="modal-overlay" id="modal-exercise" onclick="onModalBgClick(event,'modal-exercise')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
     <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-relax')">취소</button>
-      <span class="modal-title">🛁 이완</span>
-      <button class="modal-save" onclick="saveRelax()">저장</button>
+      <div class="modal-category-dot" style="background:var(--c-exercise)"></div>
+      <div class="modal-title">운동</div>
+      <button class="modal-close" onclick="closeModal('modal-exercise')">×</button>
     </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
-        <label class="form-label">종류 (중복선택)</label>
-        <div class="tags-wrap" id="relax-type-tags" style="padding:0;min-height:0">
-          <button type="button" class="tag">마사지</button>
-          <button type="button" class="tag">스트레칭</button>
-          <button type="button" class="tag">지압</button>
-    </div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="relax-type-input" placeholder="목욕, 사우나, 폼롤러..."><label class="tag-add-btn" onclick="addTagTo('relax-type-tags','relax-type-input')">＋ 추가</label></div>
-        </div>
-      </div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+    <div class="modal-body">
+      <div class="form-group">
         <label class="form-label">시간</label>
-        <div class="multi-btn-wrap" id="relax-duration-wrap">
-          <button type="button" class="tag" id="relax-dur-10" onclick="toggleRelaxDur(10)">10분</button>
-          <button type="button" class="tag" id="relax-dur-20" onclick="toggleRelaxDur(20)">20분</button>
-          <button type="button" class="tag" id="relax-dur-30" onclick="toggleRelaxDur(30)">30분</button>
-          <button type="button" class="tag" id="relax-dur-40" onclick="toggleRelaxDur(40)">40분</button>
-          <button type="button" class="tag" id="relax-dur-50" onclick="toggleRelaxDur(50)">50분</button>
-          <button type="button" class="tag" id="relax-dur-60" onclick="toggleRelaxDur(60)">1시간</button>
+        <div class="time-row">
+          <input type="time" class="form-input" id="exercise-time">
+          <button class="time-now-btn" onclick="setNow('exercise-time')">지금</button>
         </div>
       </div>
-      <input type="hidden" id="relax-duration" value="20">
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="relax-date"></div>
-    </div>
-    <div class="form-section"><textarea class="form-textarea" id="relax-notes" placeholder="메모..."></textarea></div>
-  </div>
-</div>
-
-<!-- MEDITATION FORM -->
-<div class="modal-overlay" id="modal-meditation">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-meditation')">취소</button>
-      <span class="modal-title">🧘 명상</span>
-      <button class="modal-save" onclick="saveMeditation()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="form-row"><label class="form-label">시간(분)</label><input class="form-input" id="med2-duration" type="number" value="10" min="1"></div>
-      <div class="form-row" style="flex-wrap:wrap;padding-bottom:10px">
-        <div class="tags-wrap" style="padding:4px 0 0;flex-wrap:wrap">
-          <button class="tag" onclick="setPreset('med2-duration',this,'5')">5분</button>
-          <button class="tag" onclick="setPreset('med2-duration',this,'10')">10분</button>
-          <button class="tag" onclick="setPreset('med2-duration',this,'20')">20분</button>
-          <button class="tag" onclick="setPreset('med2-duration',this,'30')">30분</button>
-    </div>
-        </div>
+      <div class="form-group">
+        <label class="form-label">운동명</label>
+        <input type="text" class="form-input" id="exercise-name" placeholder="예) 러닝, 헬스, 수영">
       </div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">종류</label>
-        <div class="tags-wrap" id="med2-type-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med2-type-input" placeholder="호흡, 바디스캔..."><label class="tag-add-btn" onclick="addTagTo('med2-type-tags','med2-type-input')">＋ 추가</label></div>
-      </div>
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med2-date"></div>
-    </div>
-    <div class="form-section"><textarea class="form-textarea" id="med2-notes" placeholder="메모 (느낌, 집중도...)"></textarea></div>
-  </div>
-</div>
-
-<!-- STUDY FORM -->
-<div class="modal-overlay" id="modal-study">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-study')">취소</button>
-      <span class="modal-title">📚 공부</span>
-      <button class="modal-save" onclick="saveStudy()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">과목/내용</label>
-        <div class="tags-wrap" id="study-subject-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="study-subject-input" placeholder="영어, 수학, 독서..."><label class="tag-add-btn" onclick="addTagTo('study-subject-tags','study-subject-input')">＋ 추가</label></div>
-      </div>
-      <div class="form-row"><label class="form-label">시간(분)</label><input class="form-input" id="study-duration" type="number" value="30" min="1"></div>
-      <div class="form-row" style="flex-wrap:wrap;padding-bottom:10px">
-        <div class="tags-wrap" style="padding:4px 0 0;flex-wrap:wrap">
-          <button class="tag" onclick="setPreset('study-duration',this,'30')">30분</button>
-          <button class="tag" onclick="setPreset('study-duration',this,'60')">1시간</button>
-          <button class="tag" onclick="setPreset('study-duration',this,'90')">1.5시간</button>
-          <button class="tag" onclick="setPreset('study-duration',this,'120')">2시간</button>
-    </div>
-        </div>
-      </div>
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="study-date"></div>
-    </div>
-    <div class="form-section"><textarea class="form-textarea" id="study-notes" placeholder="메모..."></textarea></div>
-  </div>
-</div>
-
-<!-- CONDITION FORM -->
-<div class="modal-overlay" id="modal-condition">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-condition')">취소</button>
-      <span class="modal-title">😊 컨디션 / 기분</span>
-      <button class="modal-save" onclick="saveCondition()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="score-wrap">
-        <input type="hidden" id="cond-score-input" value="3">
-        <div class="score-tags">
-          <button type="button" class="score-tag" data-v="1" onclick="updateScore(1)">😞 1점</button>
-          <button type="button" class="score-tag" data-v="2" onclick="updateScore(2)">🙁 2점</button>
-          <button type="button" class="score-tag" data-v="3" onclick="updateScore(3)">😐 3점</button>
-          <button type="button" class="score-tag" data-v="4" onclick="updateScore(4)">🙂 4점</button>
-          <button type="button" class="score-tag" data-v="5" onclick="updateScore(5)">😊 5점</button>
-        </div>
-      </div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
-        <label class="form-label">증상 / 제목 (중복선택)</label>
-        <div class="tags-wrap" id="cond-name-tags" style="padding:0;min-height:0">
-          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">두통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
-          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">피곤함</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
-          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">복통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
-          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">메스꺼움</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
-          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">무기력</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
-          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">불안</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
-        </div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 근육통..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋ 추가</label></div>
-      </div>
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="cond-date"></div>
-    </div>
-    <div class="form-section"><textarea class="form-textarea" id="cond-notes" placeholder="메모..."></textarea></div>
-    </div>
-  </div>
-</div>
-
-<!-- SLEEP FORM -->
-<div class="modal-overlay" id="modal-sleep">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-sleep')">취소</button>
-      <span class="modal-title">🌙 수면</span>
-      <button class="modal-save" onclick="saveSleep()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="form-row"><label class="form-label">취침</label><input class="form-input" type="datetime-local" id="sleep-start" oninput="updateSleepDuration()"></div>
-      <div class="form-row"><label class="form-label">기상</label><input class="form-input" type="datetime-local" id="sleep-end" oninput="updateSleepDuration()"></div>
-      <div class="sleep-dur" id="sleep-duration-display">— 시간</div>
-    </div>
-    <div class="form-section">
       <div class="form-row">
-        <label class="form-label">중간에 깬 횟수</label>
-        <div style="display:flex;align-items:center;gap:14px">
-          <button onclick="adjustWakeCount(-1)" style="width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:none;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text)">−</button>
-          <span id="wake-count-display" style="font-size:20px;font-weight:700;min-width:24px;text-align:center">0</span>
-          <button onclick="adjustWakeCount(1)" style="width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text)">＋</button>
-    </div>
+        <div class="form-group">
+          <label class="form-label">시간(분)</label>
+          <input type="number" class="form-input" id="exercise-duration" placeholder="30">
+        </div>
+        <div class="form-group">
+          <label class="form-label">강도</label>
+          <div class="segment" id="exercise-intensity-seg">
+            <button class="seg-btn active" onclick="setSeg('exercise-intensity-seg',this)">낮음</button>
+            <button class="seg-btn" onclick="setSeg('exercise-intensity-seg',this)">보통</button>
+            <button class="seg-btn" onclick="setSeg('exercise-intensity-seg',this)">높음</button>
+          </div>
         </div>
       </div>
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">수면의 질</label>
-        <div style="display:flex;flex-wrap:wrap;gap:7px">
-          <button class="tag" id="sq-worst" onclick="setSleepQuality('매우 나쁨')">😩 매우 나쁨</button>
-          <button class="tag" id="sq-bad" onclick="setSleepQuality('나쁨')">😞 나쁨</button>
-          <button class="tag selected" id="sq-normal" onclick="setSleepQuality('보통')">😐 보통</button>
-          <button class="tag" id="sq-good" onclick="setSleepQuality('좋음')">😊 좋음</button>
-          <button class="tag" id="sq-great" onclick="setSleepQuality('매우 좋음')">🤩 매우 좋음</button>
+      <div class="form-group">
+        <label class="form-label">평가</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="exercise-rating-val">3</div>
+          <input type="range" id="exercise-rating" min="1" max="5" value="3" oninput="document.getElementById('exercise-rating-val').textContent=this.value">
+          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
         </div>
       </div>
-    </div>
-    <div class="form-section"><textarea class="form-textarea" id="sleep-notes" placeholder="메모 (꿈, 특이사항...)"></textarea></div>
-    <input type="hidden" id="sleep-wake-count" value="0">
-    <input type="hidden" id="sleep-quality" value="보통">
-  </div>
-</div>
-
-<!-- MEDICATION FORM -->
-<div class="modal-overlay" id="modal-medication">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-medication')">취소</button>
-      <span class="modal-title">💊 약 / 보충제</span>
-      <button class="modal-save" onclick="saveMedication()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="photo-area" id="med-photo-area"></div>
-    <input type="hidden" id="med-photo-data">
-    <div class="form-section">
-      <label class="form-label" style="padding:12px 16px 6px;display:block">영양제</label>
-      <div class="tags-wrap" id="med-supp-tags" style="padding:4px 16px 4px;min-height:0">
-        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">비타민C</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
-        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">비타민D</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
-        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">오메가3</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
-        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">마그네슘</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
-        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">아연</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
-        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">유산균</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
-        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">철분</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
-      </div>
-      <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med-supp-input" placeholder="비타민C, 오메가3..."><label class="tag-add-btn" onclick="addTagTo('med-supp-tags','med-supp-input')">＋ 추가</label></div>
-    </div>
-    <div class="form-section">
-      <label class="form-label" style="padding:12px 16px 6px;display:block">처방약</label>
-      <div class="tags-wrap" id="med-presc-tags" style="padding:4px 16px 4px;min-height:0"></div>
-      <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med-presc-input" placeholder="약 이름 추가..."><label class="tag-add-btn" onclick="addTagTo('med-presc-tags','med-presc-input')">＋ 추가</label></div>
-      <input type="hidden" id="med-name" value="">
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="med-date"></div>
-    </div>
-    <div class="form-section"><textarea class="form-textarea" id="med-notes" placeholder="메모..."></textarea></div>
-  </div>
-</div>
-
-<!-- BOWEL FORM -->
-<div class="modal-overlay" id="modal-bowel">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-bowel')">취소</button>
-      <span class="modal-title">🚽 배변</span>
-      <button class="modal-save" onclick="saveBowel()">저장</button>
-    </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="form-section-title">Bristol 대변 척도</div>
-      <div id="bristol-list">
-        <div class="bristol-row" data-v="1" onclick="selectBristol(1)"><div class="bristol-num">1</div><div class="bristol-text">단단한 토끼똥</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="2" onclick="selectBristol(2)"><div class="bristol-num">2</div><div class="bristol-text">작은 덩어리가 모인 모양</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="3" onclick="selectBristol(3)"><div class="bristol-num">3</div><div class="bristol-text">균열있는 소시지형</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row selected" data-v="4" onclick="selectBristol(4)"><div class="bristol-num" style="background:var(--green)">4</div><div class="bristol-text">바나나 모양 ✨정상</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="5" onclick="selectBristol(5)"><div class="bristol-num">5</div><div class="bristol-text">부드러운 반고체형</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="6" onclick="selectBristol(6)"><div class="bristol-num" style="background:var(--orange)">6</div><div class="bristol-text">흐물한 묽은변</div><span class="bristol-check">✓</span></div>
-        <div class="bristol-row" data-v="7" onclick="selectBristol(7)"><div class="bristol-num" style="background:var(--red)">7</div><div class="bristol-text">물설사</div><span class="bristol-check">✓</span></div>
-    </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="exercise-memo" placeholder="세트, 무게, 느낌..."></textarea>
       </div>
     </div>
-    <div class="form-section">
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="bowel-date"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-exercise')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('exercise')">저장</button>
     </div>
-    <div class="form-section"><textarea class="form-textarea" id="bowel-notes" placeholder="메모..."></textarea></div>
-    <input type="hidden" id="bowel-type" value="4">
   </div>
 </div>
 
-<!-- ACTIVITY (기타) FORM -->
-<div class="modal-overlay" id="modal-activity">
-  <div class="modal">
-    <div class="modal-handle"></div>
+<!-- Sleep -->
+<div class="modal-overlay" id="modal-sleep" onclick="onModalBgClick(event,'modal-sleep')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
     <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-activity')">취소</button>
-      <span class="modal-title">⚡ 활동</span>
-      <button class="modal-save" onclick="saveActivity()">저장</button>
+      <div class="modal-category-dot" style="background:var(--c-sleep)"></div>
+      <div class="modal-title">수면</div>
+      <button class="modal-close" onclick="closeModal('modal-sleep')">×</button>
     </div>
-    <div class="modal-scroll">
-    <div class="photo-area" id="act-photo-area"></div>
-    <input type="hidden" id="act-photo-data">
-    <div class="form-section">
-      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-        <label class="form-label">활동</label>
-        <div class="tags-wrap" id="act-name-tags" style="padding:0;min-height:0"></div>
-        <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="act-name-input" placeholder="독서, 쇼핑, 드라이브..."><label class="tag-add-btn" onclick="addTagTo('act-name-tags','act-name-input')">＋ 추가</label></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">취침 시간</label>
+          <input type="time" class="form-input" id="sleep-start">
+        </div>
+        <div class="form-group">
+          <label class="form-label">기상 시간</label>
+          <input type="time" class="form-input" id="sleep-end">
+        </div>
       </div>
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="act-date"></div>
+      <div class="form-group">
+        <label class="form-label">수면 품질</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="sleep-quality-val">3</div>
+          <input type="range" id="sleep-quality" min="1" max="5" value="3" oninput="document.getElementById('sleep-quality-val').textContent=this.value">
+          <div class="slider-labels"><span>매우 나쁨</span><span></span><span>보통</span><span></span><span>매우 좋음</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="sleep-memo" placeholder="꿈, 중간에 깼는지..."></textarea>
+      </div>
     </div>
-    <div class="form-section"><textarea class="form-textarea" id="act-notes" placeholder="메모..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-sleep')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('sleep')">저장</button>
     </div>
   </div>
 </div>
 
-<!-- NOTE FORM -->
-<div class="modal-overlay" id="modal-note">
-  <div class="modal">
-    <div class="modal-handle"></div>
+<!-- Condition -->
+<div class="modal-overlay" id="modal-condition" onclick="onModalBgClick(event,'modal-condition')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
     <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-note')">취소</button>
-      <span class="modal-title">📝 메모</span>
-      <button class="modal-save" onclick="saveNote()">저장</button>
+      <div class="modal-category-dot" style="background:var(--c-condition)"></div>
+      <div class="modal-title">컨디션</div>
+      <button class="modal-close" onclick="closeModal('modal-condition')">×</button>
     </div>
-    <div class="modal-scroll">
-    <div class="form-section">
-      <div class="form-row"><label class="form-label">시간</label><input class="form-input" type="datetime-local" id="note-date"></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="condition-time">
+          <button class="time-now-btn" onclick="setNow('condition-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">컨디션 태그</label>
+        <div class="tags-wrap" id="cond-name-tags">
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">두통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">피로</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">소화불량</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">근육통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">컨디션좋음</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">활기참</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">집중잘됨</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+        </div>
+        <div class="tag-add-row">
+          <input type="text" class="tag-add-input" id="cond-name-input" placeholder="태그 직접 입력">
+          <button class="tag-add-btn" onclick="addUserTag('cond-name-tags','cond-name-input','cond_name')">추가</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">전체 컨디션 점수</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="condition-score-val">5</div>
+          <input type="range" id="condition-score" min="1" max="10" value="5" oninput="document.getElementById('condition-score-val').textContent=this.value">
+          <div class="slider-labels"><span>1</span><span>5</span><span>10</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="condition-memo" placeholder="오늘 몸 상태..."></textarea>
+      </div>
     </div>
-    <div class="form-section"><textarea class="form-textarea" id="note-content" placeholder="특이사항, 생각..." style="min-height:140px"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-condition')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('condition')">저장</button>
     </div>
   </div>
 </div>
 
-<!-- DETAIL MODAL -->
-<div class="modal-overlay" id="modal-detail">
-  <div class="modal">
-    <div class="modal-handle"></div>
+<!-- Medication -->
+<div class="modal-overlay" id="modal-medication" onclick="onModalBgClick(event,'modal-medication')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
     <div class="modal-header">
-      <button class="modal-close" onclick="closeModal('modal-detail')">닫기</button>
-      <span class="modal-title" id="detail-title">상세</span>
-      <button class="modal-save" id="detail-edit-btn" onclick="editCurrentEntry()">편집</button>
+      <div class="modal-category-dot" style="background:var(--c-medication)"></div>
+      <div class="modal-title">약/영양제</div>
+      <button class="modal-close" onclick="closeModal('modal-medication')">×</button>
     </div>
-    <div class="modal-scroll">
-    <div style="padding:0 16px 16px" id="detail-content"></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="med-time">
+          <button class="time-now-btn" onclick="setNow('med-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">영양제</label>
+        <div class="tags-wrap" id="med-supp-tags">
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">비타민C</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">비타민D</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">오메가3</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">마그네슘</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">아연</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">유산균</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">철분</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement)">×</button></span>
+        </div>
+        <div class="tag-add-row">
+          <input type="text" class="tag-add-input" id="med-supp-input" placeholder="영양제 추가">
+          <button class="tag-add-btn" onclick="addUserTag('med-supp-tags','med-supp-input','med_supp')">추가</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">처방약</label>
+        <div class="tags-wrap" id="med-presc-tags"></div>
+        <div class="tag-add-row">
+          <input type="text" class="tag-add-input" id="med-presc-input" placeholder="처방약 추가">
+          <button class="tag-add-btn" onclick="addUserTag('med-presc-tags','med-presc-input','med_presc')">추가</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="med-memo" placeholder="복용량, 특이사항..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-medication')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('medication')">저장</button>
     </div>
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- Bowel -->
+<div class="modal-overlay" id="modal-bowel" onclick="onModalBgClick(event,'modal-bowel')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-category-dot" style="background:var(--c-bowel)"></div>
+      <div class="modal-title">배변</div>
+      <button class="modal-close" onclick="closeModal('modal-bowel')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="bowel-time">
+          <button class="time-now-btn" onclick="setNow('bowel-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">변 상태</label>
+        <div class="segment" id="bowel-type-seg">
+          <button class="seg-btn active" onclick="setSeg('bowel-type-seg',this)">정상</button>
+          <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">묽음</button>
+          <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">딱딱</button>
+          <button class="seg-btn" onclick="setSeg('bowel-type-seg',this)">설사</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">색상</label>
+        <div class="segment" id="bowel-color-seg">
+          <button class="seg-btn active" onclick="setSeg('bowel-color-seg',this)">정상</button>
+          <button class="seg-btn" onclick="setSeg('bowel-color-seg',this)">노란색</button>
+          <button class="seg-btn" onclick="setSeg('bowel-color-seg',this)">검은색</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="bowel-memo" placeholder="특이사항..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-bowel')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('bowel')">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Activity -->
+<div class="modal-overlay" id="modal-activity" onclick="onModalBgClick(event,'modal-activity')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-category-dot" style="background:var(--c-activity)"></div>
+      <div class="modal-title">활동</div>
+      <button class="modal-close" onclick="closeModal('modal-activity')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="activity-time">
+          <button class="time-now-btn" onclick="setNow('activity-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">활동명</label>
+        <input type="text" class="form-input" id="activity-name" placeholder="예) 마트 쇼핑, 친구 만남">
+      </div>
+      <div class="form-group">
+        <label class="form-label">평가</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="activity-rating-val">3</div>
+          <input type="range" id="activity-rating" min="1" max="5" value="3" oninput="document.getElementById('activity-rating-val').textContent=this.value">
+          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">인사이트</label>
+        <textarea class="form-input" id="activity-insight" placeholder="깨달은 점, 느낀 점..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="activity-memo" placeholder="활동 내용..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-activity')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('activity')">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Relax -->
+<div class="modal-overlay" id="modal-relax" onclick="onModalBgClick(event,'modal-relax')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-category-dot" style="background:var(--c-relax)"></div>
+      <div class="modal-title">휴식</div>
+      <button class="modal-close" onclick="closeModal('modal-relax')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="relax-time">
+          <button class="time-now-btn" onclick="setNow('relax-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">휴식 종류</label>
+        <input type="text" class="form-input" id="relax-name" placeholder="예) 낮잠, 독서, 넷플릭스">
+      </div>
+      <div class="form-group">
+        <label class="form-label">시간(분)</label>
+        <input type="number" class="form-input" id="relax-duration" placeholder="30">
+      </div>
+      <div class="form-group">
+        <label class="form-label">평가</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="relax-rating-val">3</div>
+          <input type="range" id="relax-rating" min="1" max="5" value="3" oninput="document.getElementById('relax-rating-val').textContent=this.value">
+          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="relax-memo" placeholder="느낀 점..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-relax')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('relax')">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Study -->
+<div class="modal-overlay" id="modal-study" onclick="onModalBgClick(event,'modal-study')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-category-dot" style="background:var(--c-study)"></div>
+      <div class="modal-title">공부</div>
+      <button class="modal-close" onclick="closeModal('modal-study')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="study-time">
+          <button class="time-now-btn" onclick="setNow('study-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">주제</label>
+        <input type="text" class="form-input" id="study-name" placeholder="예) 영어, 프로그래밍, 독서">
+      </div>
+      <div class="form-group">
+        <label class="form-label">시간(분)</label>
+        <input type="number" class="form-input" id="study-duration" placeholder="60">
+      </div>
+      <div class="form-group">
+        <label class="form-label">평가</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="study-rating-val">3</div>
+          <input type="range" id="study-rating" min="1" max="5" value="3" oninput="document.getElementById('study-rating-val').textContent=this.value">
+          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">인사이트</label>
+        <textarea class="form-input" id="study-insight" placeholder="오늘 배운 핵심..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="study-memo" placeholder="세부 내용..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-study')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('study')">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Meditation -->
+<div class="modal-overlay" id="modal-meditation" onclick="onModalBgClick(event,'modal-meditation')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-category-dot" style="background:var(--c-meditation)"></div>
+      <div class="modal-title">명상</div>
+      <button class="modal-close" onclick="closeModal('modal-meditation')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="meditation-time">
+          <button class="time-now-btn" onclick="setNow('meditation-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">시간(분)</label>
+        <input type="number" class="form-input" id="meditation-duration" placeholder="10">
+      </div>
+      <div class="form-group">
+        <label class="form-label">평가</label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="meditation-rating-val">3</div>
+          <input type="range" id="meditation-rating" min="1" max="5" value="3" oninput="document.getElementById('meditation-rating-val').textContent=this.value">
+          <div class="slider-labels"><span>😕</span><span>😐</span><span>😊</span><span>😄</span><span>🤩</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">인사이트</label>
+        <textarea class="form-input" id="meditation-insight" placeholder="명상 중 떠오른 생각..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <textarea class="form-input" id="meditation-memo" placeholder="명상 방법, 느낌..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-meditation')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('meditation')">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Note -->
+<div class="modal-overlay" id="modal-note" onclick="onModalBgClick(event,'modal-note')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-category-dot" style="background:var(--c-note)"></div>
+      <div class="modal-title">메모</div>
+      <button class="modal-close" onclick="closeModal('modal-note')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">시간</label>
+        <div class="time-row">
+          <input type="time" class="form-input" id="note-time">
+          <button class="time-now-btn" onclick="setNow('note-time')">지금</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">제목</label>
+        <input type="text" class="form-input" id="note-title" placeholder="제목 (선택)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">내용</label>
+        <textarea class="form-input" id="note-content" placeholder="자유롭게 적어요..." style="min-height:120px"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-note')">취소</button>
+      <button class="btn-primary" onclick="saveEntry('note')">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail -->
+<div class="modal-overlay" id="modal-detail" onclick="onModalBgClick(event,'modal-detail')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="modal-overlay" id="stats-sheet" onclick="onModalBgClick(event,'stats-sheet')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-title">통계</div>
+      <button class="modal-close" onclick="closeModal('stats-sheet')">×</button>
+    </div>
+    <div class="modal-body" id="stats-body"></div>
+  </div>
+</div>
+
+<!-- Sync -->
+<div class="modal-overlay" id="sync-sheet" onclick="onModalBgClick(event,'sync-sheet')">
+  <div class="modal-bg"></div>
+  <div class="modal-panel">
+    <div class="modal-handle-row"><div class="sheet-handle"></div></div>
+    <div class="modal-header">
+      <div class="modal-title">동기화</div>
+      <button class="modal-close" onclick="closeModal('sync-sheet')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">동기화 코드</label>
+        <input type="text" class="form-input" id="sync-code-input" placeholder="6자리 코드 입력">
+      </div>
+      <div id="sync-status-wrap"></div>
+      <div style="display:flex;gap:var(--sp-3)">
+        <button class="btn-primary" onclick="doSync()">동기화 시작</button>
+        <button class="btn-ghost" style="flex:none" onclick="newSyncCode()">새 코드 생성</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Date picker -->
+<div id="date-picker-overlay" onclick="closeDatePickerBg(event)">
+  <div id="date-picker-box" onclick="event.stopPropagation()">
+    <div class="dp-title">날짜 이동</div>
+    <input type="date" class="dp-input" id="dp-input">
+    <div class="dp-actions">
+      <button class="btn-ghost" onclick="document.getElementById('date-picker-overlay').classList.remove('open')">취소</button>
+      <button class="btn-primary" onclick="goToDate()">이동</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
 <script>
-// ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261210112642'; // build.py가 배포 전에 시각으로 바꿔요
-const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
-const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
-// 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
-const fmtKey=k=>(k||'').replace(/(.{4})(?=.)/g,'$1-');
-const cleanKey=k=>(k||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const newKey=()=>{const a=new Uint8Array(20);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
-function getSyncKey(){try{return localStorage.getItem('ht_sync_key')||'';}catch(e){return '';}}
-function setSyncKey(k){try{localStorage.setItem('ht_sync_key',k);return localStorage.getItem('ht_sync_key')===k;}catch(e){return false;}}
-const sbClient=key=>supabase.createClient(SB_URL,SB_ANON,{global:{headers:{'x-sync-key':key}},auth:{persistSession:false,autoRefreshToken:false}});
-if(!getSyncKey()) setSyncKey(newKey()); // 처음 연 기기는 코드를 저절로 만들어요
-let SB = null;
-function makeSB(){
-  SB=null;
-  const key=getSyncKey();
-  if(!key||typeof supabase==='undefined') return;
-  try { SB=sbClient(key); } catch(e) { SB=null; }
-}
-makeSB();
-async function sbSave(e){
-  if(!SB) return;
-  const {id,type,date,...rest}=e;
-  const d=getDead(); if(d.includes(id)) setDead(d.filter(x=>x!==id));
-  try { await SB.from('entries').upsert({id,type,date,data:rest,owner:getSyncKey()}); } catch(err) {}
-}
-// 지운 기록: 서버에서 바로 없애지 않고 '지웠음' 표시(_del)를 남겨서, 다른 기기도 다음 동기화 때 같이 지워요.
-// 인터넷이 끊겨 표시를 못 남기면 ht_dead에 적어 두었다가 다음 동기화 때 다시 남겨요.
-function getDead(){try{return JSON.parse(localStorage.getItem('ht_dead')||'[]');}catch(e){return [];}}
-function setDead(a){try{localStorage.setItem('ht_dead',JSON.stringify(a));}catch(e){}}
-async function sbTomb(id,e){
-  if(!SB) return false;
-  try { const {error}=await SB.from('entries').upsert({id,type:e?.type||'note',date:e?.date||new Date().toISOString(),data:{_del:Date.now()},owner:getSyncKey()}); return !error; } catch(err) { return false; }
-}
-async function sbDelete(id){
-  const e=entries.find(x=>x.id===id);
-  setDead([...new Set([...getDead(),id])]);
-  if(await sbTomb(id,e)) setDead(getDead().filter(x=>x!==id));
-}
-async function sbGetAll(){
-  if(!SB) return null;
-  const {data,error}=await SB.from('entries').select('*').order('created_at',{ascending:true});
-  if(error||!data)return null;
-  return data.map(r=>({id:r.id,type:r.type,date:r.date,...(r.data||{})}));
-}
+const SUPABASE_URL = 'https://dcapanqlcqfmudpmzckd.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjYXBhbnFsY3FmbXVkcG16Y2tkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ4MDYyNDIsImV4cCI6MjAzMDM4MjI0Mn0.o8-UPDmfaHbGSCo_m-04x9cvLaJJExH4bfWC7JdaB7M';
 
-// ── DB ───────────────────────────────────────────────────────────
-const DB = {
-  db:null,
-  async init(){return new Promise((res,rej)=>{const r=indexedDB.open('healthtracker2',1);r.onupgradeneeded=e=>{const db=e.target.result;const s=db.createObjectStore('entries',{keyPath:'id'});s.createIndex('date','date')};r.onsuccess=e=>{this.db=e.target.result;res()};r.onerror=rej})},
-  tx(m){if(!this.db)throw new Error('DB not ready');return this.db.transaction('entries',m).objectStore('entries')},
-  async add(e){return new Promise((res,rej)=>{const r=this.tx('readwrite').add(e);r.onsuccess=res;r.onerror=rej})},
-  async getAll(){return new Promise((res,rej)=>{const r=this.tx('readonly').getAll();r.onsuccess=e=>res(e.target.result);r.onerror=rej})},
-  async put(e){return new Promise((res,rej)=>{const r=this.tx('readwrite').put(e);r.onsuccess=res;r.onerror=rej})},
-  async delete(id){return new Promise((res,rej)=>{const r=this.tx('readwrite').delete(id);r.onsuccess=res;r.onerror=rej})}
-};
-
-// ── STATE ────────────────────────────────────────────────────────
-let entries=[];
-let insightDays=14;
-let bristolSelected=4;
-let exDuration=30;
-let relaxDuration=20;
-let foodFullness='보통';
-let condChart=null;
-let tagChartInst=null;
-
-// ── TYPE CONFIG ──────────────────────────────────────────────────
 const TYPES = {
-  food:       {emoji:'🍽️', color:'#FF9500', label:'음식'},
-  sleep:      {emoji:'🌙', color:'#5856D6', label:'수면'},
-  exercise:   {emoji:'🏃', color:'#007AFF', label:'운동'},
-  relax:      {emoji:'🛁', color:'#06b6d4', label:'이완'},
-  meditation: {emoji:'🧘', color:'#30B0C7', label:'명상'},
-  condition:  {emoji:'😊', color:'#34C759', label:'컨디션'},
-  medication: {emoji:'💊', color:'#AF52DE', label:'약'},
-  bowel:      {emoji:'🚽', color:'#A2845E', label:'배변'},
-  study:      {emoji:'📚', color:'#f59e0b', label:'공부'},
-  activity:   {emoji:'⚡', color:'#FFD60A', label:'활동'},
-  note:       {emoji:'📝', color:'#8E8E93', label:'메모'},
+  food:       { label:'식사',   emoji:'🍽', color:'--c-food'      },
+  exercise:   { label:'운동',   emoji:'💪', color:'--c-exercise'  },
+  sleep:      { label:'수면',   emoji:'😴', color:'--c-sleep'     },
+  condition:  { label:'컨디션', emoji:'🌡', color:'--c-condition' },
+  medication: { label:'약',     emoji:'💊', color:'--c-medication'},
+  bowel:      { label:'배변',   emoji:'🚿', color:'--c-bowel'     },
+  activity:   { label:'활동',   emoji:'🎯', color:'--c-activity'  },
+  relax:      { label:'휴식',   emoji:'🛋', color:'--c-relax'     },
+  study:      { label:'공부',   emoji:'📚', color:'--c-study'     },
+  meditation: { label:'명상',   emoji:'🧘', color:'--c-meditation'},
+  note:       { label:'메모',   emoji:'📝', color:'--c-note'      },
 };
 
-// ── INIT ─────────────────────────────────────────────────────────
-let syncBusy=false, syncAt=0;
-async function syncAll(){
-  if(syncBusy) return null;
-  syncBusy=true;
-  try {
-  const [remote, local] = await Promise.all([sbGetAll(), DB.getAll()]);
-  // 지운 기록 = 서버의 '지웠음' 표시 + 이 기기에서 지웠는데 아직 서버에 못 알린 것
-  const pend=getDead();
-  const dead=new Set([...(remote||[]).filter(r=>r._del).map(r=>r.id), ...pend]);
-  if(remote) for(const id of pend){ const e=(remote.find(x=>x.id===id&&!x._del))||(local||[]).find(x=>x.id===id); if(await sbTomb(id,e)) setDead(getDead().filter(x=>x!==id)); }
-  // Merge: combine both sources, Supabase wins on conflict (same id)
-  const map = new Map();
-  for(const e of (local||[])) if(!dead.has(e.id)) map.set(e.id, e);
-  for(const e of (remote||[])) if(!dead.has(e.id)) map.set(e.id, e); // remote overwrites local on conflict
-  entries = [...map.values()].sort((a,b)=>a.date<b.date?-1:1);
-  for(const e of (local||[])) if(dead.has(e.id)) try{await DB.delete(e.id);}catch(err){}
-  // Sync merged result back to both stores
-  for(const e of entries){
-    try{await DB.put(e);}catch(err){}
-    if(remote && !remote.find(r=>r.id===e.id)) try{await sbSave(e);}catch(err){}
-  }
-  renderToday();
-  if(remote) syncAt=Date.now();
-  renderSyncBox();
-  return remote;
-  } finally { syncBusy=false; }
-}
-(async()=>{
-  if(/[?&]v=/.test(location.search))history.replaceState(null,'','./'+location.hash);
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-  setTimeout(checkUpdate,3000);
-  await DB.init();
-  renderSyncBox();
-  await syncAll();
-})();
+const PT_KEYS = { cond_name:'pt_cond_name', med_supp:'pt_med_supp', med_presc:'pt_med_presc' };
 
-// ── 새 버전 자동 반영 ─────────────────────────────────────────────
-// 새 버전이 올라왔으면 앱을 다시 볼 때 저절로 새로고침 (기록 창이 열려 있거나 입력 중이면 다음 기회에)
-let updAt=0;
-async function checkUpdate(){
-  if(BUILD==='dev'||!navigator.onLine||Date.now()-updAt<60000)return;updAt=Date.now();
-  try{
-    const t=await(await fetch('./index.html?u='+Date.now(),{cache:'no-store'})).text();
-    const m=t.match(/\/\*BUILD\*\/'([^']+)'/);
-    if(!m||m[1]===BUILD)return;
-    const a=document.activeElement;
-    if(document.querySelector('.modal-overlay.open')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;
-    try{if(sessionStorage.getItem('ht-upd')===m[1])return;sessionStorage.setItem('ht-upd',m[1])}catch(e){}
-    location.replace('./?v='+m[1]+location.hash);
-  }catch(e){}
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(DB.db&&Date.now()-syncAt>30000)syncAll();}});
+let currentDate = new Date(); currentDate.setHours(0,0,0,0);
+let db = null;
+let editingId = null;
+let syncCode = localStorage.getItem('syncCode') || null;
 
-// ── 동기화 설정 ───────────────────────────────────────────────────
-function renderSyncBox(msg){
-  const key=getSyncKey();
-  document.getElementById('sync-code').textContent=key?fmtKey(key):'';
-  document.getElementById('sync-code-row').style.display=key?'flex':'none';
-  const hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
-  document.getElementById('sync-status').textContent=msg||(!key||!SB?'지금은 이 기기에만 저장돼요.':syncAt?`켜져 있어요 · ${hm(new Date(syncAt))}에 맞췄어요`:'켜져 있어요');
+/* DB */
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req = indexedDB.open('healthtracker2',1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains('entries')){
+        const s = d.createObjectStore('entries',{keyPath:'id',autoIncrement:true});
+        s.createIndex('date','date'); s.createIndex('type','type');
+      }
+    };
+    req.onsuccess = e => res(e.target.result);
+    req.onerror   = e => rej(e.target.error);
+  });
 }
-async function syncNow(){
-  if(!SB){renderSyncBox();return;}
-  renderSyncBox('맞추는 중…');
-  const r=await syncAll();
-  if(!r) renderSyncBox('맞추지 못했어요. 인터넷을 확인해 주세요.');
+function dbAll(store,index,query){
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(store,'readonly');
+    const s=tx.objectStore(store);
+    const r=index?s.index(index).getAll(query):s.getAll();
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
 }
-// 다른 기기의 코드 넣기 → 연결
-async function applySyncKey(){
-  const inp=document.getElementById('sync-input');
-  const k=cleanKey(inp.value);
-  if(k.length<20){alert('코드를 다시 확인해 주세요. 동기화 코드는 20자예요.');return;}
-  const old=getSyncKey();
-  if(k===old){alert('이미 이 코드를 쓰고 있어요.');return;}
-  if(typeof supabase==='undefined'){alert('연결하지 못했어요. 인터넷을 확인해 주세요.');return;}
-  renderSyncBox('연결하는 중…');
-  let there;
-  try { const {data,error}=await sbClient(k).from('entries').select('id'); if(error) throw error; there=data||[]; }
-  catch(e){ renderSyncBox(); alert('연결하지 못했어요. 인터넷을 확인해 주세요.'); return; }
-  if(!there.length && !confirm('이 코드로 저장된 기록이 없어요. 코드가 맞나요?\n맞으면 확인을 눌러 주세요.')){renderSyncBox();return;}
-  while(syncBusy) await new Promise(r=>setTimeout(r,200));
-  const oldSB=SB;
-  if(!setSyncKey(k)){renderSyncBox();alert('이 기기에 코드를 저장하지 못했어요.');return;}
-  inp.value='';
-  makeSB();
-  // 이 기기에서 예전 코드로 올렸던 기록을 새 코드 쪽으로 옮겨요 (이 기기에 있는 것만)
-  const have=new Set(there.map(r=>r.id));
-  const move=entries.filter(e=>!have.has(e.id)).map(e=>e.id);
-  if(oldSB) for(let i=0;i<move.length;i+=100){ try{ await oldSB.from('entries').delete().in('id',move.slice(i,i+100)); }catch(e){} }
-  const r=await syncAll();
-  renderSyncBox(r?`연결했어요 · 서버 기록 ${r.filter(x=>!x._del).length+move.length}개`:'연결하지 못했어요. 인터넷을 확인해 주세요.');
+function dbGet(store,key){
+  return new Promise((res,rej)=>{
+    const r=db.transaction(store,'readonly').objectStore(store).get(key);
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
 }
-function copySyncKey(){
-  const b=document.getElementById('sync-copy-btn');
-  const done=()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500);};
-  const t=fmtKey(getSyncKey());
-  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done,()=>prompt('길게 눌러 복사하세요',t));
-  else prompt('길게 눌러 복사하세요',t);
+function dbPut(store,obj){
+  return new Promise((res,rej)=>{
+    const r=db.transaction(store,'readwrite').objectStore(store).put(obj);
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+}
+function dbDelete(store,key){
+  return new Promise((res,rej)=>{
+    const r=db.transaction(store,'readwrite').objectStore(store).delete(key);
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
 }
 
-// ── TABS ─────────────────────────────────────────────────────────
-function switchTab(tab){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('page-'+tab).classList.add('active');
-  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-  if(tab==='today'){viewDate=new Date();viewDate.setHours(0,0,0,0);renderToday();}
-  if(tab==='history') renderHistory();
-  if(tab==='insights') renderInsights();
-}
-
-// ── TODAY ─────────────────────────────────────────────────────────
-let viewDate=new Date();viewDate.setHours(0,0,0,0);
-function shiftViewDay(d){
-  viewDate=new Date(viewDate);viewDate.setDate(viewDate.getDate()+d);
-  const todayMidnight=new Date();todayMidnight.setHours(0,0,0,0);
-  if(viewDate>todayMidnight) viewDate=todayMidnight;
-  renderToday();
-}
-let tlFilter=null;
-function setTlFilter(type){tlFilter=type;renderToday();}
-
-function renderToday(){
-  const cal=new Date(viewDate);cal.setHours(0,0,0,0);
-  const tom=new Date(cal);tom.setDate(tom.getDate()+1);
-  const todays=[...entries].filter(e=>new Date(e.date)>=cal&&new Date(e.date)<tom)
-    .sort((a,b)=>new Date(a.date)-new Date(b.date));
-
-  // header
-  const todayMidnight=new Date();todayMidnight.setHours(0,0,0,0);
-  const isToday=cal.getTime()===todayMidnight.getTime();
+/* Date helpers */
+function dateKey(d){ return d.toISOString().slice(0,10); }
+function formatDateLabel(d){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const diff=Math.round((d-today)/86400000);
   const days=['일','월','화','수','목','금','토'];
-  const mm=cal.getMonth()+1;const dd=cal.getDate();const dow=days[cal.getDay()];
-  document.getElementById('today-title').innerHTML=`<span style="font-size:26px;font-weight:800">${mm}/${dd}</span><span style="font-size:15px;color:var(--text3);font-weight:500;margin-left:3px">(${dow})</span>`;
-  document.getElementById('today-next-btn').style.visibility=isToday?'hidden':'visible';
-
-  // filter chips
-  const typeCounts={};todays.forEach(e=>{typeCounts[e.type]=(typeCounts[e.type]||0)+1;});
-  const typeOrder=['food','condition','exercise','sleep','medication','activity','relax','study','meditation','bowel','note'];
-  const chips=[{type:null,label:`전체 ${todays.length}`}];
-  typeOrder.forEach(tp=>{if(typeCounts[tp]){const t=TYPES[tp]||{emoji:'',label:tp};chips.push({type:tp,label:`${t.emoji} ${t.label} ${typeCounts[tp]}`});}});
-  document.getElementById('type-filter-wrap').innerHTML=chips.map(c=>`<button class="type-filter-btn${tlFilter===c.type?' active':''}" onclick="setTlFilter(${c.type===null?'null':`'${c.type}'`})">${c.label}</button>`).join('');
-
-  // photo strip
-  const photos=todays.filter(e=>e.photoData);
-  const stripWrap=document.getElementById('photo-strip-wrap');
-  if(photos.length){
-    stripWrap.innerHTML='<div class="photo-strip">'+photos.map(e=>{
-      const t=TYPES[e.type]||{label:''};
-      const sub=e.type==='food'?(e.foodMealType||''):e.type==='meeting'?(e.meetingWho||''):t.label;
-      return `<div class="photo-strip-item" onclick="showDetail('${e.id}')">
-        <img src="${e.photoData}" loading="lazy">
-        <div class="photo-strip-label">${sub}</div>
-      </div>`;
-    }).join('')+'</div>';
-  }else{stripWrap.innerHTML='';}
-
-  // timeline
-  const filtered=tlFilter?todays.filter(e=>e.type===tlFilter):todays;
-  const tl=document.getElementById('today-timeline');
-  if(!filtered.length){
-    tl.innerHTML=`<div class="empty"><div class="icon">🌱</div><p style="font-size:16px">${isToday?'오늘':'이날'} 기록이 없어요</p>${isToday&&!tlFilter?'<p style="font-size:13px;margin-top:4px;color:var(--text3)">＋ 버튼으로 첫 기록을 남겨보세요</p>':''}</div>`;
-    return;
-  }
-  tl.innerHTML=filtered.map(e=>tlItemHTML(e)).join('');
+  const md=`${d.getMonth()+1}/${d.getDate()}`;
+  if(diff===0) return `오늘 (${md})`;
+  if(diff===-1) return `어제 (${md})`;
+  if(diff===1) return `내일 (${md})`;
+  return `${md} (${days[d.getDay()]})`;
+}
+function formatTime(hhmm){
+  if(!hhmm) return '';
+  const [h,m]=hhmm.split(':').map(Number);
+  const ap=h<12?'오전':'오후';
+  const hh=h===0?12:h>12?h-12:h;
+  return `${ap} ${hh}:${String(m).padStart(2,'0')}`;
+}
+function getNowHHMM(){
+  const n=new Date();
+  return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
 }
 
-function tlItemHTML(e){
-  const t=TYPES[e.type]||{emoji:'📌',color:'#8E8E93',label:''};
-  const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(e.date));
-  const title=entryTitle(e);
-  const thumb=e.photoData?`<img class="tl-thumb" src="${e.photoData}" loading="lazy">`:'';
-  const star=e.highlighted?'<span style="font-size:13px;margin-left:4px">⭐</span>':'';
-  const scoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,12)}</div>`:'';
-  const starBtn=e.highlighted?`<button class="star-toggle" onclick="event.stopPropagation();toggleHighlightQuick('${e.id}',this)">⭐</button>`:'';
-  return `<div class="tl-item"><div class="tl-time-col">${time}</div><div class="tl-content${e.highlighted?' highlighted':''}" data-id="${e.id}"><div class="tl-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="tl-left-label">${t.label}</span></div><div class="tl-body"><div class="tl-title">${title}</div>${scoreStars}${starBtn}${thumb}</div></div></div>`;
+/* Render */
+async function renderDay(){
+  const key=dateKey(currentDate);
+  document.getElementById('date-label').textContent=formatDateLabel(currentDate);
+  const all=await dbAll('entries','date',key);
+  all.sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const list=document.getElementById('entries-list');
+  const empty=document.getElementById('empty-state');
+  if(!all.length){ list.innerHTML=''; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
+  list.innerHTML=all.map((e,i)=>renderCard(e,i===all.length-1)).join('');
 }
-
-async function toggleHighlight(id){
-  const e=entries.find(x=>x.id===id);
-  if(!e) return;
-  e.highlighted=!e.highlighted;
-  await DB.put(e);
-  renderToday();
-}
-
-// ── HISTORY ───────────────────────────────────────────────────────
-function renderHistory(){
-  const sorted=[...entries].sort((a,b)=>new Date(b.date)-new Date(a.date));
-  if(!sorted.length){document.getElementById('history-list').innerHTML=`<div class="empty"><div class="icon">📅</div><p>기록이 없어요</p></div>`;return;}
-  const groups={};
-  sorted.forEach(e=>{const d=new Date(e.date);d.setHours(0,0,0,0);const k=d.toISOString();if(!groups[k])groups[k]={date:d,entries:[]};groups[k].entries.push(e);});
-  Object.values(groups).forEach(g=>g.entries.sort((a,b)=>new Date(a.date)-new Date(b.date)));
-  document.getElementById('history-list').innerHTML=Object.values(groups).map(g=>{
-    const rows=g.entries.map(e=>{
-      const t=TYPES[e.type]||{emoji:'📌',color:'#8E8E93'};
-      const time=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
-      const thumb=e.photoData?`<img class="hist-thumb" src="${e.photoData}" loading="lazy">`:'';
-      const star=e.highlighted?' ⭐':'';
-      const histScoreStars=e.type==='condition'&&e.condScore?`<div style="line-height:1;white-space:nowrap;flex-shrink:0">${condStars(e.condScore,11)}</div>`:'';
-      const histStarBtn=e.highlighted?`<button class="star-toggle" onclick="event.stopPropagation();toggleHighlightQuick('${e.id}',this)">⭐</button>`:'';
-      return `<div class="hist-item" data-id="${e.id}" onclick="openEditForm('${e.id}')"><div class="hist-left-col" style="background:${t.color}22"><span>${t.emoji}</span><span class="hist-left-label">${t.label}</span></div><div class="hist-body"><div class="hist-info"><div class="hist-title">${entryTitle(e)}</div><div class="hist-sub">${entrySub(e)||time}</div></div>${histScoreStars}${histStarBtn}${thumb}</div></div>`;
-    }).join('');
-    const dateKey=g.date.toISOString().slice(0,10);
-    return `<div class="date-header" id="hist-date-${dateKey}">${dateLabel(g.date)}</div><div class="hist-card">${rows}</div>`;
-  }).join('');
-}
-
-function jumpToDate(val){
-  if(!val) return;
-  const el=document.getElementById('hist-date-'+val);
-  if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}
-  else{alert('해당 날짜에 기록이 없어요');}
-}
-function dateLabel(d){
-  const cal=new Date();cal.setHours(0,0,0,0);
-  const yes=new Date(cal);yes.setDate(yes.getDate()-1);
-  if(d.getTime()===cal.getTime()) return '오늘';
-  if(d.getTime()===yes.getTime()) return '어제';
-  return new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short'}).format(d);
-}
-
-// ── ENTRY TEXT ────────────────────────────────────────────────────
-const COND_COLORS=['','#ef4444','#f97316','#eab308','#84cc16','#22c55e'];
-function condScoreColor(score){return COND_COLORS[Math.max(1,Math.min(5,score))]||'#eab308';}
-function condStars(score,size){
-  const s=Math.max(1,Math.min(5,score));
-  const c=condScoreColor(s);
-  const sz=size||14;
-  return Array.from({length:5},(_,i)=>`<span style="font-size:${sz}px;color:${i<s?c:'#d1c7ba'}">${i<s?'★':'☆'}</span>`).join('');
-}
-function entryTitle(e){
-  if(e.type==='food'){return e.foodName||'음식 기록';}
-  if(e.type==='sleep') return e.sleepDuration?`수면 ${e.sleepDuration}`:'수면';
-  if(e.type==='exercise') return e.exName||'운동';
-  if(e.type==='relax') return e.relaxName||'이완';
-  if(e.type==='study') return e.studySubject||'공부';
-  if(e.type==='meditation') return e.med2Duration?`명상 ${e.med2Duration}분`:'명상';
-  if(e.type==='condition'){const nm=(e.condTags||[]).join(', ')||e.condTitle||'';return nm||(e.condScore?`컨디션 ${e.condScore}`:'컨디션');}
-  if(e.type==='medication') return e.medName||'약';
-  if(e.type==='bowel'){const ls=['','토끼똥','덩어리모임','균열소시지','바나나(정상)','반고체형','묽은변','물설사'];return `배변 — ${ls[e.bowelType]||''}`;}
-  if(e.type==='activity') return e.actName||'활동';
-  if(e.type==='note') return (e.notes||'').slice(0,30)||'메모';
-  return '';
-}
-
-function entrySub(e){
-  const p=[];
-  if(e.type==='food'&&e.notes) p.push(e.notes.slice(0,25));
-  if(e.type==='sleep'&&e.sleepWakeCount!=null) p.push(`${e.sleepWakeCount}번 깸`);
-  if(e.type==='sleep'&&e.sleepQuality) p.push(e.sleepQuality);
-  if(e.type==='exercise'&&e.exDuration) p.push(`${e.exDuration}분`);
-  if(e.type==='relax'&&e.relaxDuration) p.push(`${e.relaxDuration}분`);
-  if(e.type==='study'&&e.studyDuration) p.push(`${e.studyDuration}분`);
-  if(e.type==='meditation'&&e.med2Type) p.push(e.med2Type);
-  if(e.type==='condition'&&e.condTags?.length) p.push(e.condTags.slice(0,3).join(', '));
-  if(e.type==='condition'&&e.notes) p.push(e.notes.slice(0,25));
-  if(e.type==='medication'&&e.medDose) p.push(e.medDose);
-  if(e.notes&&!['note','condition','food'].includes(e.type)) p.push(e.notes.slice(0,25));
-  return p.join(' · ');
-}
-
-// ── DETAIL ────────────────────────────────────────────────────────
-let currentDetailId=null;
-function editCurrentEntry(){if(currentDetailId)openEditForm(currentDetailId);}
-
-function showDetail(id){
-  currentDetailId=id;
-  const e=entries.find(x=>x.id===id);if(!e) return;
-  const t=TYPES[e.type]||{emoji:'📌',label:''};
-  document.getElementById('detail-title').textContent=t.emoji+' '+t.label;
-  const df=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const rows=[['시간',df.format(new Date(e.date))]];
-  if(e.type==='food'){if(e.foodName)rows.push(['음식',e.foodName]);if(e.foodFullness)rows.push(['포만감',e.foodFullness]);}
-  if(e.type==='exercise'){if(e.exName)rows.push(['운동',e.exName]);if(e.exDuration)rows.push(['시간',e.exDuration+'분']);}
-  if(e.type==='relax'){if(e.relaxName)rows.push(['종류',e.relaxName]);if(e.relaxDuration)rows.push(['시간',e.relaxDuration+'분']);}
-  if(e.type==='study'){if(e.studySubject)rows.push(['과목',e.studySubject]);if(e.studyDuration)rows.push(['시간',e.studyDuration+'분']);}
-  if(e.type==='meditation'){if(e.med2Duration)rows.push(['시간',e.med2Duration+'분']);if(e.med2Type)rows.push(['종류',e.med2Type]);}
-  if(e.type==='condition'){if(e.condScore)rows.push(['점수',condStars(e.condScore,16)]);if(e.condTags?.length)rows.push(['이름',e.condTags.join(', ')]);else if(e.condTitle)rows.push(['이름',e.condTitle]);}
-  if(e.type==='sleep'){const fmt=d=>new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(d));if(e.sleepStart)rows.push(['취침',fmt(e.sleepStart)]);if(e.sleepEnd)rows.push(['기상',fmt(e.sleepEnd)]);if(e.sleepDuration)rows.push(['총 수면',e.sleepDuration]);if(e.sleepWakeCount!=null)rows.push(['중간에 깬 횟수',e.sleepWakeCount+'번']);if(e.sleepQuality)rows.push(['수면의 질',e.sleepQuality]);}
-  if(e.type==='medication'){if(e.medName)rows.push(['약',e.medName]);if(e.medDose)rows.push(['용량',e.medDose]);}
-  if(e.type==='bowel'){const ls=['','1형—토끼똥','2형—덩어리모임','3형—균열소시지','4형—바나나(정상)','5형—반고체형','6형—묽은변','7형—물설사'];rows.push(['유형',ls[e.bowelType]||'']);}
-  if(e.notes) rows.push(['메모',e.notes]);
-  if(e.type!=='condition'&&e.tags?.length) rows.push(['태그',e.tags.join(', ')]);
-  const starBtn=`<button onclick="detailToggleStar('${id}')" style="background:none;border:none;font-size:14px;color:var(--blue);cursor:pointer;font-family:inherit;padding:0">${e.highlighted?'⭐ 하이라이트 해제':'☆ 하이라이트 설정'}</button>`;
-  const photo=e.photoData?`<img src="${e.photoData}" class="detail-photo">`:'';
-  const table=rows.map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span>${v}</span></div>`).join('');
-  const insightVal=e.insight||'';
-  const insightSection=`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="insight-textarea" placeholder="이 기록에서 느낀 점, 발견한 패턴 등을 적어보세요..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:80px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${insightVal}</textarea><button onclick="saveInsight('${id}')" style="margin-top:6px;padding:9px 18px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">저장</button></div>`;
-  document.getElementById('detail-content').innerHTML=photo+table+insightSection+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
-  const _md=document.getElementById('modal-detail');if(!_md)return;
-  _md.dataset.openedAt=Date.now();
-  _md.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
-  _md.classList.add('open');_lockBody();
-}
-
-async function detailToggleStar(id){await toggleHighlight(id);closeModal('modal-detail');setTimeout(()=>showDetail(id),50);}
-function showDeleteConfirm(id){
-  const wrap=document.getElementById('delete-confirm-wrap');
-  if(!wrap)return;
-  wrap.innerHTML=`<div style="display:flex;gap:8px;margin-top:0"><button class="btn-delete" style="flex:1;margin:0;width:auto" onclick="deleteEntry('${id}')">정말 삭제</button><button style="flex:1;padding:13px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit" onclick="showDetail('${id}')">취소</button></div>`;
-}
-async function deleteEntry(id){await DB.delete(id);sbDelete(id).catch(()=>{});entries=entries.filter(e=>e.id!==id);closeAllModals();renderToday();renderHistory();}
-
-// ── EDIT ──────────────────────────────────────────────────────────
-let editingId=null;
-
-function toLocalDT(dateStr){
-  const d=new Date(dateStr);
-  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
-}
-
-function openEditForm(id){
-  const e=entries.find(x=>x.id===id);if(!e) return;
-  editingId=id;
-  closeAllModals();
-
-  if(e.type==='food'){
-    restoreTagWrap('food-name-tags',(e.foodName||'').split(', ').filter(Boolean));
-    document.getElementById('food-meal').value=e.foodMealType||'아침';
-    document.getElementById('food-date').value=toLocalDT(e.date);
-    document.getElementById('food-notes').value=e.notes||'';
-    document.getElementById('food-photo-data').value=e.photoData||'';
-    document.getElementById('food-photo-area').innerHTML=photoAreaHTML('food-photo-area','food-photo-data',e.photoData||null);
-    setFullness(e.foodFullness||'적당히');
-    document.getElementById('modal-food').classList.add('open');
-  }
-  else if(e.type==='exercise'){
-    restorePresetTagWrap('ex-type-tags',(e.exName||'').split(', ').filter(Boolean));
-    const dur=e.exDuration||30;document.getElementById('ex-duration').value=dur;toggleExDur(dur);
-    document.getElementById('ex-date').value=toLocalDT(e.date);
-    document.getElementById('ex-notes').value=e.notes||'';
-    document.getElementById('modal-exercise').classList.add('open');
-  }
-  else if(e.type==='study'){
-    restoreTagWrap('study-subject-tags',(e.studySubject||'').split(', ').filter(Boolean));
-    document.getElementById('study-duration').value=e.studyDuration||30;
-    document.getElementById('study-date').value=toLocalDT(e.date);
-    document.getElementById('study-notes').value=e.notes||'';
-    document.getElementById('modal-study').classList.add('open');
-  }
-  else if(e.type==='relax'){
-    restorePresetTagWrap('relax-type-tags',(e.relaxName||'').split(', ').filter(Boolean));
-    document.getElementById('relax-duration').value=e.relaxDuration||20;
-    document.getElementById('relax-date').value=toLocalDT(e.date);
-    document.getElementById('relax-notes').value=e.notes||'';
-    document.getElementById('modal-relax').classList.add('open');
-  }
-  else if(e.type==='meditation'){
-    document.getElementById('med2-duration').value=e.med2Duration||10;
-    restoreTagWrap('med2-type-tags',(e.med2Type||'').split(', ').filter(Boolean));
-    document.getElementById('med2-date').value=toLocalDT(e.date);
-    document.getElementById('med2-notes').value=e.notes||'';
-    document.getElementById('modal-meditation').classList.add('open');
-  }
-  else if(e.type==='condition'){
-    updateScore(e.condScore||3);
-    restorePresetTagWrap('cond-name-tags',e.condTags||(e.condTitle?[e.condTitle]:[]));
-    document.getElementById('cond-date').value=toLocalDT(e.date);
-    document.getElementById('cond-notes').value=e.notes||'';
-    document.getElementById('modal-condition').classList.add('open');
-  }
-  else if(e.type==='sleep'){
-    document.getElementById('sleep-start').value=toLocalDT(e.sleepStart||e.date);
-    document.getElementById('sleep-end').value=toLocalDT(e.sleepEnd||e.date);
-    document.getElementById('sleep-wake-count').value=e.sleepWakeCount||0;
-    document.getElementById('wake-count-display').textContent=e.sleepWakeCount||0;
-    setSleepQuality(e.sleepQuality||'보통');
-    document.getElementById('sleep-notes').value=e.notes||'';
-    updateSleepDuration();
-    document.getElementById('modal-sleep').classList.add('open');
-  }
-  else if(e.type==='medication'){
-    resetMedTypes();
-    (e.medName||'').split(', ').filter(Boolean).forEach(v=>restoreMedType(v));
-    document.getElementById('med-date').value=toLocalDT(e.date);
-    document.getElementById('med-notes').value=e.notes||'';
-    document.getElementById('med-photo-data').value=e.photoData||'';
-    document.getElementById('med-photo-area').innerHTML=photoAreaHTML('med-photo-area','med-photo-data',e.photoData||null);
-    document.getElementById('modal-medication').classList.add('open');
-  }
-  else if(e.type==='bowel'){
-    selectBristol(e.bowelType||4);
-    document.getElementById('bowel-date').value=toLocalDT(e.date);
-    document.getElementById('bowel-notes').value=e.notes||'';
-    document.getElementById('modal-bowel').classList.add('open');
-  }
-  else if(e.type==='activity'){
-    restoreTagWrap('act-name-tags',(e.actName||'').split(', ').filter(Boolean));
-    document.getElementById('act-date').value=toLocalDT(e.date);
-    document.getElementById('act-notes').value=e.notes||'';
-    document.getElementById('act-photo-data').value=e.photoData||'';
-    document.getElementById('act-photo-area').innerHTML=photoAreaHTML('act-photo-area','act-photo-data',e.photoData||null);
-    document.getElementById('modal-activity').classList.add('open');
-  }
-  else if(e.type==='note'){
-    document.getElementById('note-date').value=toLocalDT(e.date);
-    document.getElementById('note-content').value=e.notes||'';
-    document.getElementById('modal-note').classList.add('open');
-  }
-  // 인사이트 + 삭제 + 하이라이트 주입
-  setTimeout(()=>{
-    injectInsightSection(e.insight||'',true,id);
-    const starBtn=document.getElementById('star-btn-edit');
-    if(starBtn)starBtn.textContent=e.highlighted?'⭐':'☆';
-  },60);
-}
-
-async function commitEdit(updatedEntry){
-  if(!editingId) return false;
-  updatedEntry.id=editingId;
-  const old=entries.find(x=>x.id===editingId);
-  updatedEntry.highlighted=old?.highlighted||false;
-  // 인사이트 메모 보존
-  const ta=document.getElementById('edit-insight-ta');
-  const insightVal=ta?ta.value.trim():null;
-  if(insightVal) updatedEntry.insight=insightVal;
-  else if(old?.insight) updatedEntry.insight=old.insight;
-  await DB.put(updatedEntry);
-  sbSave(updatedEntry).catch(()=>{});
-  const idx=entries.findIndex(x=>x.id===editingId);
-  if(idx>=0) entries[idx]=updatedEntry; else entries.push(updatedEntry);
-  editingId=null;
-  closeAllModals();
-  renderToday();renderHistory();
-  return true;
-}
-async function toggleHighlightQuick(id,btn){
-  const e=entries.find(x=>x.id===id);if(!e)return;
-  const updated={...e,highlighted:!e.highlighted};
-  await DB.put(updated);sbSave(updated).catch(()=>{});
-  const idx=entries.findIndex(x=>x.id===id);if(idx>=0)entries[idx]=updated;
-  document.querySelectorAll(`[data-id="${id}"] .star-toggle`).forEach(b=>b.textContent=updated.highlighted?'⭐':'☆');
-  if(btn)btn.textContent=updated.highlighted?'⭐':'☆';
-  // 하이라이트 테두리 갱신
-  document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{
-    if(updated.highlighted)el.classList.add('highlighted');else el.classList.remove('highlighted');
-  });
-}
-async function detailToggleStar2(id){
-  const e=entries.find(x=>x.id===id);if(!e)return;
-  const updated={...e,highlighted:!e.highlighted};
-  await DB.put(updated);sbSave(updated).catch(()=>{});
-  const idx=entries.findIndex(x=>x.id===id);if(idx>=0)entries[idx]=updated;
-  const btn=document.getElementById('star-btn-edit');
-  if(btn)btn.textContent=updated.highlighted?'⭐':'☆';
-  renderToday();renderHistory();
-}
-function showDeleteConfirm2(id){
-  const wrap=document.getElementById('delete-confirm2-wrap');if(!wrap)return;
-  wrap.innerHTML=`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-delete" style="flex:1;margin:0;width:auto" onclick="deleteEntry('${id}')">정말 삭제</button><button style="flex:1;padding:13px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit" onclick="this.closest('#delete-confirm2-wrap').innerHTML=''">취소</button></div>`;
-}
-
-// ── INSIGHTS ──────────────────────────────────────────────────────
-function renderInsights(){
-  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-insightDays);cutoff.setHours(0,0,0,0);
-  const condEs=entries.filter(e=>e.type==='condition'&&e.condScore&&new Date(e.date)>=cutoff).sort((a,b)=>new Date(a.date)-new Date(b.date));
-  const labels=condEs.map(e=>new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric'}).format(new Date(e.date)));
-  const data=condEs.map(e=>e.condScore);
-  if(condChart) condChart.destroy();
-  const ctx=document.getElementById('condChart').getContext('2d');
-  if(condEs.length<2){ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text3');ctx.font='14px -apple-system';ctx.textAlign='center';ctx.fillText('컨디션 기록이 2개 이상 쌓이면 차트가 표시됩니다',ctx.canvas.width/2,80);}
-  else{condChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#007AFF',backgroundColor:'rgba(0,122,255,.1)',tension:.4,fill:true,pointBackgroundColor:data.map(v=>condScoreColor(v)),pointRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{min:1,max:5,ticks:{stepSize:1}},x:{ticks:{maxTicksLimit:7}}},responsive:true,maintainAspectRatio:false}});}
-  document.getElementById('patterns-list').innerHTML='<div class="card-section-title" style="padding:0 16px 8px;font-size:13px;color:var(--text3)">발견된 패턴</div>'+analyzePatterns(cutoff).map(p=>`<div class="pattern-card ${p.cls}"><span class="pattern-icon">${p.icon}</span><div><div class="pattern-title">${p.title}</div><div class="pattern-desc">${p.desc}</div></div></div>`).join('')||'<div style="margin:0 16px 12px;padding:16px;background:var(--card);border-radius:12px;color:var(--text3);font-size:14px;text-align:center">데이터가 더 쌓이면 패턴을 분석해드릴게요</div>';
-  const tagFreq={};entries.filter(e=>e.type==='condition'&&e.condTags?.length&&new Date(e.date)>=cutoff).forEach(e=>e.condTags.forEach(t=>{tagFreq[t]=(tagFreq[t]||0)+1;}));
-  const tagArr=Object.entries(tagFreq).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  if(tagArr.length>=2){document.getElementById('tag-chart-wrap').style.display='block';if(tagChartInst)tagChartInst.destroy();const tc=document.getElementById('tagChart').getContext('2d');const th=Math.min(tagArr.length,8)*36;document.getElementById('tag-chart-container').style.height=th+'px';tagChartInst=new Chart(tc,{type:'bar',data:{labels:tagArr.map(x=>x[0]),datasets:[{data:tagArr.map(x=>x[1]),backgroundColor:'rgba(0,122,255,.7)',borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{stepSize:1}}},responsive:true,maintainAspectRatio:false}});}
-  else document.getElementById('tag-chart-wrap').style.display='none';
-  // 수면 차트 (취침~기상 시간대, 중간 깬 구간은 빈칸)
-  const sleepEs=entries.filter(e=>e.type==='sleep'&&e.sleepStart&&e.sleepEnd&&new Date(e.date)>=cutoff).sort((a,b)=>new Date(a.sleepStart)-new Date(b.sleepStart));
-  if(sleepEs.length>=2){
-    document.getElementById('sleep-chart-wrap').style.display='block';
-    if(window._sleepChart)window._sleepChart.destroy();
-    const sc=document.getElementById('sleepChart').getContext('2d');
-    const REF=20; // 오후8시 기준
-    const toH=ts=>{const d=new Date(ts);const h=d.getHours()+d.getMinutes()/60;return h<REF?h+24:h;};
-    // 날짜별 그룹 (기상일 기준)
-    const nightMap={};
-    sleepEs.forEach(e=>{const k=new Date(e.sleepEnd).toISOString().slice(0,10);if(!nightMap[k])nightMap[k]=[];nightMap[k].push(e);});
-    Object.values(nightMap).forEach(g=>g.sort((a,b)=>new Date(a.sleepStart)-new Date(b.sleepStart)));
-    const dKeys=Object.keys(nightMap).sort();
-    const labels=dKeys.map(k=>{const d=new Date(k);return `${d.getMonth()+1}/${d.getDate()}`;});
-    // stacked datasets: pre-gap / seg1 / mid-gap / seg2
-    const preGap=[],seg1=[],midGap=[],seg2=[];
-    dKeys.forEach(k=>{
-      const segs=nightMap[k];
-      const s1=toH(segs[0].sleepStart),e1=toH(segs[0].sleepEnd);
-      preGap.push(s1-REF);seg1.push(e1-s1);
-      if(segs[1]){const s2=toH(segs[1].sleepStart),e2=toH(segs[1].sleepEnd);midGap.push(s2-e1);seg2.push(e2-s2);}
-      else{midGap.push(0);seg2.push(0);}
-    });
-    const hLabel=v=>{const h=Math.round(v+REF)%24;return h+':00';};
-    window._sleepChart=new Chart(sc,{type:'bar',data:{labels,datasets:[
-      {data:preGap,backgroundColor:'transparent',stack:'s'},
-      {data:seg1,backgroundColor:'rgba(59,130,246,.65)',borderRadius:3,stack:'s'},
-      {data:midGap,backgroundColor:'rgba(240,236,230,.9)',stack:'s'},
-      {data:seg2,backgroundColor:'rgba(59,130,246,.45)',borderRadius:3,stack:'s'}
-    ]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{if(ctx.datasetIndex===0||ctx.datasetIndex===2)return null;return ctx.parsed.y.toFixed(1)+'h';}}}},scales:{y:{stacked:true,ticks:{callback:v=>hLabel(v)},min:0,max:14},x:{stacked:true,ticks:{maxTicksLimit:8}}},responsive:true,maintainAspectRatio:false}});
-  } else document.getElementById('sleep-chart-wrap').style.display='none';
-  // 운동 빈도 차트
-  const exEs=entries.filter(e=>e.type==='exercise'&&new Date(e.date)>=cutoff);
-  if(exEs.length>=1){
-    document.getElementById('ex-chart-wrap').style.display='block';
-    if(window._exChart)window._exChart.destroy();
-    const ec=document.getElementById('exChart').getContext('2d');
-    const dayMap={};for(let i=insightDays-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);d.setHours(0,0,0,0);dayMap[d.toISOString().slice(0,10)]=0;}
-    exEs.forEach(e=>{const k=new Date(e.date).toISOString().slice(0,10);if(k in dayMap)dayMap[k]++;});
-    const dKeys=Object.keys(dayMap);
-    window._exChart=new Chart(ec,{type:'bar',data:{labels:dKeys.map(k=>{const d=new Date(k);return `${d.getMonth()+1}/${d.getDate()}`;}),datasets:[{data:dKeys.map(k=>dayMap[k]),backgroundColor:'rgba(176,96,117,.7)',borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{min:0,ticks:{stepSize:1}},x:{ticks:{maxTicksLimit:8}}},responsive:true,maintainAspectRatio:false}});
-  } else document.getElementById('ex-chart-wrap').style.display='none';
-  // 인사이트 메모 목록
-  const memoEs=entries.filter(e=>e.insight&&e.insight.trim()).sort((a,b)=>new Date(b.date)-new Date(a.date));
-  if(memoEs.length){
-    document.getElementById('insight-memos-wrap').style.display='block';
-    document.getElementById('insight-memos-list').innerHTML=memoEs.map(e=>{const t=TYPES[e.type]||{emoji:'📌',label:''};const df=new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric'}).format(new Date(e.date));return `<div style="background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer" onclick="openEditForm('${e.id}')"><div style="font-size:12px;color:var(--text3);margin-bottom:4px">${df} · ${t.emoji} ${t.label}</div><div style="font-size:14px;color:var(--text)">${e.insight}</div></div>`;}).join('');
-  } else document.getElementById('insight-memos-wrap').style.display='none';
-}
-
-async function saveInsight(id){
-  const ta=document.getElementById('insight-textarea');if(!ta)return;
-  const e=entries.find(x=>x.id===id);if(!e)return;
-  const updated={...e,insight:ta.value.trim()||null};
-  await DB.put(updated);
-  const idx=entries.findIndex(x=>x.id===id);
-  if(idx>=0)entries[idx]=updated;
-  ta.style.borderColor='var(--blue)';
-  setTimeout(()=>{if(ta)ta.style.borderColor='';},1200);
-}
-
-function exportData(){
-  const json=JSON.stringify({version:1,exportedAt:new Date().toISOString(),entries},null,2);
-  const blob=new Blob([json],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=`하루기록_백업_${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
-}
-
-async function importData(input){
-  const file=input.files[0];if(!file)return;
-  try{
-    const text=await file.text();
-    const obj=JSON.parse(text);
-    const imported=Array.isArray(obj)?obj:(obj.entries||[]);
-    if(!imported.length){alert('가져올 기록이 없어요.');return;}
-    const existingIds=new Set(entries.map(e=>e.id));
-    const newEntries=imported.filter(e=>!existingIds.has(e.id));
-    for(const e of newEntries){ await DB.put(e); sbSave(e).catch(()=>{}); }
-    entries=[...entries,...newEntries];
-    renderToday();renderHistory();renderInsights();
-    alert(`${newEntries.length}개 기록을 가져왔어요. (중복 ${imported.length-newEntries.length}개 제외)`);
-  }catch(err){alert('파일을 읽는 중 오류가 발생했어요: '+err.message);}
-  input.value='';
-}
-
-function analyzePatterns(cutoff){
-  const patterns=[];
-  const exDays=new Set(entries.filter(e=>e.type==='exercise').map(e=>{const d=new Date(e.date);d.setHours(0,0,0,0);return d.toISOString()}));
-  const afterEx=[],noEx=[];
-  entries.filter(e=>e.type==='condition'&&e.condScore).forEach(e=>{const d=new Date(e.date);d.setHours(0,0,0,0);const prev=new Date(d);prev.setDate(prev.getDate()-1);(exDays.has(prev.toISOString())?afterEx:noEx).push(e.condScore);});
-  if(afterEx.length>=2&&noEx.length>=2){const a=afterEx.reduce((s,v)=>s+v,0)/afterEx.length,b=noEx.reduce((s,v)=>s+v,0)/noEx.length,diff=a-b;if(Math.abs(diff)>=0.5)patterns.push({icon:diff>0?'📈':'😴',cls:diff>0?'pos':'warn',title:'운동 → 다음날 컨디션',desc:diff>0?`운동한 다음날 평균 +${diff.toFixed(1)}점 높아요`:`운동 다음날 오히려 ${Math.abs(diff).toFixed(1)}점 낮아요 — 과로 주의!`});}
-  ['복통','속쓰림','두통','피로감'].forEach(tag=>{const cnt=entries.filter(e=>e.type==='condition'&&(e.condTags||[]).includes(tag)&&new Date(e.date)>=cutoff).length;if(cnt>=3)patterns.push({icon:'⚠️',cls:'warn',title:`'${tag}' 반복 감지`,desc:`최근 ${insightDays}일간 ${cnt}회 기록됨`});});
-  return patterns;
-}
-
-// ── MODALS ────────────────────────────────────────────────────────
-var _scrollY=0;
-function _lockBody(){_scrollY=window.scrollY;document.body.style.position='fixed';document.body.style.top='-'+_scrollY+'px';document.body.style.width='100%';}
-function _unlockBody(){document.body.style.position='';document.body.style.top='';document.body.style.width='';window.scrollTo(0,_scrollY);}
-function _openOverlay(id){const m=document.getElementById(id);if(!m)return;m.dataset.openedAt=Date.now();m.classList.add('open');_lockBody();}
-function openAddModal(){editingId=null;setDateDefaults();closeAllModals();_openOverlay('modal-type');}
-function openForm(type){closeAllModals();editingId=null;_openOverlay('modal-'+type);setTimeout(()=>injectInsightSection('',false,null),60);}
-function closeModal(id){const m=document.getElementById(id);if(!m)return;m.style.cssText='';m.classList.remove('open');if(id!=='modal-detail')editingId=null;if(!document.querySelector('.modal-overlay.open'))_unlockBody();}
-
-function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>{m.style.cssText='';m.classList.remove('open');});_unlockBody();}
-document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){const opened=parseInt(m.dataset.openedAt||0);if(Date.now()-opened>350){m.style.cssText='';m.classList.remove('open');if(!document.querySelector('.modal-overlay.open'))_unlockBody();}}});});
-
-function setDateDefaults(){
-  const now=new Date();
-  const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  ['food-date','ex-date','relax-date','study-date','med2-date','cond-date','med-date','bowel-date','act-date','note-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=local;});
-  const md=document.getElementById('med2-duration');if(md)md.value='10';
-  const h=now.getHours();const meal=document.getElementById('food-meal');if(meal)meal.value=h<11?'아침':h<15?'점심':h<20?'저녁':'간식';
-  // reset photos
-  document.getElementById('food-photo-data').value='';
-  const fpa=document.getElementById('food-photo-area');
-  if(fpa) fpa.innerHTML=photoAreaHTML('food-photo-area','food-photo-data',null);
-  document.getElementById('act-photo-data').value='';
-  const apa=document.getElementById('act-photo-area');
-  if(apa) apa.innerHTML=photoAreaHTML('act-photo-area','act-photo-data',null);
-  document.getElementById('med-photo-data').value='';
-  const mpa=document.getElementById('med-photo-area');
-  if(mpa) mpa.innerHTML=photoAreaHTML('med-photo-area','med-photo-data',null);
-  // reset text inputs
-  ['food-notes','ex-notes','relax-notes','study-notes','med2-notes','cond-notes','med-name','med-notes','bowel-notes','act-notes','note-content','sleep-notes','custom-tag-input','relax-type-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  // reset tags
-  ['food-name-tags','study-subject-tags','med2-type-tags','act-name-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
-  ['ex-type-tags','relax-type-tags','cond-name-tags'].forEach(id=>{restorePresetTagWrap(id,[]);loadPTIntoWrap(id);});
-  resetMedTypes();
-  restorePresetTagWrap('med-supp-tags',[]);loadPTIntoWrap('med-supp-tags');
-  clearTagWrap('med-presc-tags');loadPTIntoWrap('med-presc-tags');
-  setFullness('적당히');
-  resetExDur();resetRelaxDur();
-  updateScore(3);selectBristol(4);setSleepQuality('보통');
-  document.getElementById('sleep-wake-count').value='0';document.getElementById('wake-count-display').textContent='0';
-  // sleep defaults
-  const y8=new Date(now);y8.setDate(y8.getDate()-1);y8.setHours(22,30,0,0);
-  const t7=new Date(now);t7.setHours(7,0,0,0);
-  const toL=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  const ss=document.getElementById('sleep-start');if(ss)ss.value=toL(y8);
-  const se=document.getElementById('sleep-end');if(se)se.value=toL(t7);
-  updateSleepDuration();
-  // walk duration
-  const wd=document.getElementById('walk-duration');if(wd)wd.value='20';
-  document.getElementById('ex-duration').value='30';
-}
-
-// ── HELPERS ───────────────────────────────────────────────────────
-function photoAreaHTML(areaId,dataId,src){
-  const c=areaId+'-cam',l=areaId+'-lib';
-  const inputs=`<input type="file" id="${c}" accept="image/*" capture="environment" onchange="handlePhoto(event,'${areaId}','${dataId}')"><input type="file" id="${l}" accept="image/*" onchange="handlePhoto(event,'${areaId}','${dataId}')">`;
-  const camLabel=src?'재촬영':'📷 사진촬영';
-  const libLabel=src?'다시선택':'🖼️ 사진선택';
-  const btns=`<div class="photo-btn-row"><button type="button" class="photo-pick-btn" onclick="document.getElementById('${c}').click()">${camLabel}</button><button type="button" class="photo-pick-btn" onclick="document.getElementById('${l}').click()">${libLabel}</button></div>`;
-  return (src?`<img src="${src}">`:'') + btns + inputs;
-}
-
-function handlePhoto(event,areaId,dataId){
-  const file=event.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    document.getElementById(dataId).value=e.target.result;
-    document.getElementById(areaId).innerHTML=photoAreaHTML(areaId,dataId,e.target.result);
-  };
-  reader.readAsDataURL(file);
-}
-
-function toggleInsightTA(btn){
-  const ta=document.getElementById('edit-insight-ta');if(!ta)return;
-  const open=ta.style.display!=='none';
-  ta.style.display=open?'none':'block';
-  btn.querySelector('.insight-arr').textContent=open?'▼':'▲';
-}
-function injectInsightSection(insightVal,isEdit,entryId){
-  const activeModal=document.querySelector('.modal-overlay.open .modal-scroll');
-  if(!activeModal||activeModal.querySelector('#edit-extra-section'))return;
-  const extra=document.createElement('div');
-  extra.id='edit-extra-section';
-  extra.style.cssText='padding:0 16px 16px';
-  const hasInsight=!!insightVal;
-  const insightHTML=`<div style="margin-bottom:12px">
-    <button type="button" onclick="toggleInsightTA(this)" style="display:flex;align-items:center;gap:6px;width:100%;padding:10px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;font-family:inherit;text-align:left">
-      <span>💡 인사이트</span><span class="insight-arr" style="margin-left:auto">${hasInsight?'▲':'▼'}</span>
-    </button>
-    <textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="display:${hasInsight?'block':'none'};width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-top:none;border-radius:0 0 10px 10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none;margin-top:-2px" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${insightVal}</textarea>
+function colorVar(type){ return `var(${TYPES[type]?.color||'--c-note'})`; }
+function renderCard(e,isLast){
+  const t=TYPES[e.type]||{label:e.type,emoji:'📝'};
+  const color=colorVar(e.type);
+  const title=getEntryTitle(e);
+  const sub=getEntrySub(e);
+  const tags=getEntryTags(e);
+  const timeStr=e.time?formatTime(e.time):'';
+  const parts=timeStr?timeStr.split(' '):['',''];
+  return `<div class="entry-card" onclick="openDetail(${e.id})">
+    <div class="card-time"><span class="card-time-main">${parts[1]||''}</span><span class="card-time-ampm">${parts[0]||''}</span></div>
+    <div class="card-dot-line"><div class="card-dot" style="background:${color}"></div>${!isLast?'<div class="card-line"></div>':''}</div>
+    <div class="card-content">
+      <div class="card-category" style="color:${color}">${t.label}</div>
+      <div class="card-title">${escHtml(title)}</div>
+      ${sub?`<div class="card-sub">${escHtml(sub)}</div>`:''}
+      ${tags.length?`<div class="card-tags">${tags.map(tg=>`<span class="card-tag">${escHtml(tg)}</span>`).join('')}</div>`:''}
+    </div>
+    ${e.starred?'<span class="card-star">⭐</span>':''}
   </div>`;
-  const editHTML=isEdit?`<div style="display:flex;gap:8px"><button id="star-btn-edit" onclick="detailToggleStar2('${entryId}')" style="padding:11px 20px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:22px;cursor:pointer;line-height:1">☆</button><button onclick="showDeleteConfirm2('${entryId}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`:'';
-  extra.innerHTML=insightHTML+editHTML;
-  activeModal.appendChild(extra);
 }
-function updateScore(v){
-  v=Math.max(1,Math.min(5,parseInt(v)));
-  document.getElementById('cond-score-input').value=v;
-  document.querySelectorAll('.score-tag').forEach(b=>{
-    const bv=parseInt(b.dataset.v);
-    b.classList.toggle('selected',bv===v);
-    b.style.background=bv===v?condScoreColor(v):'';
-  });
-}
-
-function toggleTag(btn){btn.classList.toggle('selected');}
-
-function addCustomTag(){addTagTo('cond-name-tags','custom-tag-input');}
-
-// --- 커스텀 태그 영구 저장 ---
-const PT_KEYS={'food-name-tags':'pt_food','cond-name-tags':'pt_cond','ex-type-tags':'pt_ex',
-  'relax-type-tags':'pt_relax','med2-type-tags':'pt_med2','study-subject-tags':'pt_study',
-  'act-name-tags':'pt_act','med-supp-tags':'pt_med_supp','med-presc-tags':'pt_med_presc'};
-function getPT(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
-function addPT(k,v){const a=getPT(k);if(!a.includes(v)){a.push(v);localStorage.setItem(k,JSON.stringify(a));}}
-function removePT(k,v){localStorage.setItem(k,JSON.stringify(getPT(k).filter(t=>t!==v)));}
-function delCustomTag(wrap){
-  const btn=wrap.querySelector('.tag');if(!btn)return;
-  const k=btn.dataset.storageKey;if(k)removePT(k,btn.dataset.val);
-  wrap.remove();
-}
-
-function makeTag(val,storageKey){
-  const wrap=document.createElement('span');wrap.className='tag-wrap';
-  const btn=document.createElement('button');
-  btn.type='button';btn.className='tag selected';btn.dataset.val=val;
-  if(storageKey)btn.dataset.storageKey=storageKey;
-  btn.textContent=val;
-  btn.setAttribute('onclick','toggleTag(this)');
-  wrap.appendChild(btn);
-  if(storageKey){
-    const del=document.createElement('button');
-    del.type='button';del.className='tag-del';del.textContent='×';
-    del.setAttribute('onclick','delCustomTag(this.parentElement)');
-    wrap.appendChild(del);
+function getEntryTitle(e){
+  switch(e.type){
+    case 'food':       return `${e.mealType||''} ${e.foodName||''}`.trim()||'식사';
+    case 'exercise':   return e.exerciseName||'운동';
+    case 'sleep':      return e.startTime&&e.endTime?`${formatTime(e.startTime)} → ${formatTime(e.endTime)}`:'수면';
+    case 'condition':  return (e.condNames||[]).slice(0,3).join(', ')||'컨디션';
+    case 'medication': return [...(e.supplements||[]),...(e.prescriptions||[])].slice(0,3).join(', ')||'약/영양제';
+    case 'bowel':      return e.bowelType||'배변';
+    case 'activity':   return e.activityName||'활동';
+    case 'relax':      return e.relaxName||'휴식';
+    case 'study':      return e.studyName||'공부';
+    case 'meditation': return `명상${e.duration?` ${e.duration}분`:''}`;
+    case 'note':       return e.noteTitle||e.noteContent||'메모';
+    default:           return '기록';
   }
-  return wrap;
 }
-function addTagTo(wrapId,inputId){
-  const inp=document.getElementById(inputId);
-  if(!inp)return;
-  const val=inp.value.trim();
-  if(!val)return;
+function getEntrySub(e){
+  switch(e.type){
+    case 'food':     return e.memo||'';
+    case 'exercise': return [e.duration?`${e.duration}분`:null,e.intensity,e.memo].filter(Boolean).join(' · ');
+    case 'sleep':    return getSleepDur(e.startTime,e.endTime);
+    case 'condition':return e.condScore?`컨디션 ${e.condScore}점`:'';
+    case 'bowel':    return [e.bowelColor,e.memo].filter(Boolean).join(' · ');
+    case 'relax':    return e.duration?`${e.duration}분`:'';
+    case 'study':    return e.duration?`${e.duration}분`:'';
+    default:         return e.memo||'';
+  }
+}
+function getEntryTags(e){
+  if(e.type==='medication') return [...(e.supplements||[]),...(e.prescriptions||[])].slice(0,4);
+  if(e.type==='condition')  return (e.condNames||[]).slice(0,4);
+  return [];
+}
+function getSleepDur(s,e){
+  if(!s||!e) return '';
+  const [sh,sm]=s.split(':').map(Number);
+  const [eh,em]=e.split(':').map(Number);
+  let mins=(eh*60+em)-(sh*60+sm); if(mins<0) mins+=1440;
+  const h=Math.floor(mins/60),m=mins%60;
+  return `${h}시간${m?` ${m}분`:''}`;
+}
+
+/* Detail */
+async function openDetail(id){
+  const e=await dbGet('entries',id);
+  if(!e) return;
+  editingId=id;
+  const t=TYPES[e.type]||{label:e.type,emoji:'📝'};
+  const color=colorVar(e.type);
+  let rows='';
+  const addRow=(label,val)=>{ if(val) rows+=`<div class="detail-row"><div class="detail-row-label">${label}</div><div class="detail-row-value">${val}</div></div>`; };
+  const ratingEmoji=['','😕','😐','😊','😄','🤩'];
+  switch(e.type){
+    case 'food':
+      addRow('식사',e.mealType||''); addRow('메뉴',e.foodName||'');
+      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+    case 'exercise':
+      addRow('운동',e.exerciseName||''); addRow('시간',e.duration?`${e.duration}분`:'');
+      addRow('강도',e.intensity||''); if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+    case 'sleep':
+      addRow('취침',formatTime(e.startTime)); addRow('기상',formatTime(e.endTime));
+      addRow('총 수면',getSleepDur(e.startTime,e.endTime));
+      if(e.quality) addRow('품질',ratingEmoji[e.quality]); addRow('메모',e.memo||''); break;
+    case 'condition':
+      if((e.condNames||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">태그</div><div class="detail-row-value"><div class="detail-tags">${(e.condNames||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
+      addRow('점수',e.condScore?`${e.condScore}점`:''); addRow('메모',e.memo||''); break;
+    case 'medication':
+      if((e.supplements||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">영양제</div><div class="detail-row-value"><div class="detail-tags">${(e.supplements||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
+      if((e.prescriptions||[]).length) rows+=`<div class="detail-row"><div class="detail-row-label">처방약</div><div class="detail-row-value"><div class="detail-tags">${(e.prescriptions||[]).map(tg=>`<span class="detail-tag">${escHtml(tg)}</span>`).join('')}</div></div></div>`;
+      addRow('메모',e.memo||''); break;
+    case 'bowel':
+      addRow('상태',e.bowelType||''); addRow('색상',e.bowelColor||''); addRow('메모',e.memo||''); break;
+    case 'activity':
+      addRow('활동',e.activityName||''); if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+    case 'relax':
+      addRow('종류',e.relaxName||''); addRow('시간',e.duration?`${e.duration}분`:'');
+      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+    case 'study':
+      addRow('주제',e.studyName||''); addRow('시간',e.duration?`${e.duration}분`:'');
+      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+    case 'meditation':
+      addRow('시간',e.duration?`${e.duration}분`:'');
+      if(e.rating) addRow('평가',ratingEmoji[e.rating]); addRow('메모',e.memo||''); break;
+    case 'note':
+      addRow('내용',e.noteContent||''); break;
+  }
+  const insight=e.insight||e.activityInsight||e.studyInsight||e.meditationInsight||'';
+  const timeLabel=e.type==='sleep'?`${formatTime(e.startTime)} - ${formatTime(e.endTime)}`:formatTime(e.time);
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-header-band">
+      <div class="detail-icon-circle" style="background:${color}22"><span>${t.emoji}</span></div>
+      <div class="detail-meta">
+        <div class="detail-category" style="color:${color}">${t.label}</div>
+        <div class="detail-time">${timeLabel}</div>
+      </div>
+      <div class="detail-actions">
+        <button class="detail-action-btn" onclick="toggleStar(${id})" id="star-btn-${id}">${e.starred?'⭐':'☆'}</button>
+        <button class="detail-action-btn" onclick="openEdit(${id})">✏️</button>
+        <button class="detail-action-btn" onclick="confirmDelete(${id})">🗑</button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-title">${escHtml(getEntryTitle(e))}</div>
+      ${rows}
+      ${insight?`<div class="detail-insight">${escHtml(insight)}</div>`:''}
+    </div>`;
+  openModal('modal-detail');
+}
+async function toggleStar(id){
+  const e=await dbGet('entries',id); if(!e) return;
+  e.starred=!e.starred; await dbPut('entries',e);
+  const btn=document.getElementById(`star-btn-${id}`);
+  if(btn) btn.textContent=e.starred?'⭐':'☆';
+  renderDay();
+}
+async function confirmDelete(id){
+  if(!confirm('이 기록을 삭제할까요?')) return;
+  await dbDelete('entries',id); closeAllModals(); renderDay(); showToast('삭제했어요');
+}
+
+/* Edit */
+async function openEdit(id){
+  closeModal('modal-detail');
+  const e=await dbGet('entries',id); if(!e) return;
+  editingId=id; resetForms(); fillForm(e);
+  setTimeout(()=>openModal(`modal-${e.type}`),200);
+}
+function fillForm(e){
+  const sv=(id,v)=>{ const el=document.getElementById(id); if(el&&v!=null) el.value=v; };
+  const sseg=(segId,val)=>{
+    const seg=document.getElementById(segId); if(!seg) return;
+    seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim()===val));
+  };
+  switch(e.type){
+    case 'food':
+      sv('food-time',e.time); sseg('food-type-seg',e.mealType); sv('food-name',e.foodName);
+      sv('food-rating',e.rating); document.getElementById('food-rating-val').textContent=e.rating||3;
+      sv('food-memo',e.memo); break;
+    case 'exercise':
+      sv('exercise-time',e.time); sv('exercise-name',e.exerciseName); sv('exercise-duration',e.duration);
+      sseg('exercise-intensity-seg',e.intensity); sv('exercise-rating',e.rating);
+      document.getElementById('exercise-rating-val').textContent=e.rating||3; sv('exercise-memo',e.memo); break;
+    case 'sleep':
+      sv('sleep-start',e.startTime); sv('sleep-end',e.endTime); sv('sleep-quality',e.quality);
+      document.getElementById('sleep-quality-val').textContent=e.quality||3; sv('sleep-memo',e.memo); break;
+    case 'condition':
+      sv('condition-time',e.time);
+      (e.condNames||[]).forEach(n=>{
+        document.querySelectorAll('#cond-name-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); });
+      });
+      sv('condition-score',e.condScore||5); document.getElementById('condition-score-val').textContent=e.condScore||5;
+      sv('condition-memo',e.memo); break;
+    case 'medication':
+      sv('med-time',e.time);
+      (e.supplements||[]).forEach(n=>{
+        document.querySelectorAll('#med-supp-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); });
+      });
+      (e.prescriptions||[]).forEach(n=>{
+        document.querySelectorAll('#med-presc-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); });
+      });
+      sv('med-memo',e.memo); break;
+    case 'bowel':
+      sv('bowel-time',e.time); sseg('bowel-type-seg',e.bowelType); sseg('bowel-color-seg',e.bowelColor);
+      sv('bowel-memo',e.memo); break;
+    case 'activity':
+      sv('activity-time',e.time); sv('activity-name',e.activityName); sv('activity-rating',e.rating);
+      document.getElementById('activity-rating-val').textContent=e.rating||3;
+      sv('activity-insight',e.insight||e.activityInsight); sv('activity-memo',e.memo); break;
+    case 'relax':
+      sv('relax-time',e.time); sv('relax-name',e.relaxName); sv('relax-duration',e.duration);
+      sv('relax-rating',e.rating); document.getElementById('relax-rating-val').textContent=e.rating||3;
+      sv('relax-memo',e.memo); break;
+    case 'study':
+      sv('study-time',e.time); sv('study-name',e.studyName); sv('study-duration',e.duration);
+      sv('study-rating',e.rating); document.getElementById('study-rating-val').textContent=e.rating||3;
+      sv('study-insight',e.insight||e.studyInsight); sv('study-memo',e.memo); break;
+    case 'meditation':
+      sv('meditation-time',e.time); sv('meditation-duration',e.duration); sv('meditation-rating',e.rating);
+      document.getElementById('meditation-rating-val').textContent=e.rating||3;
+      sv('meditation-insight',e.insight||e.meditationInsight); sv('meditation-memo',e.memo); break;
+    case 'note':
+      sv('note-time',e.time); sv('note-title',e.noteTitle); sv('note-content',e.noteContent); break;
+  }
+}
+
+/* Save */
+async function saveEntry(type){
+  const getSeg=id=>document.querySelector(`#${id} .seg-btn.active`)?.textContent.trim()||'';
+  const val=id=>document.getElementById(id)?.value.trim()||'';
+  const num=id=>Number(document.getElementById(id)?.value)||null;
+  const getSelectedTags=wrapId=>[...document.querySelectorAll(`#${wrapId} .tag-wrap.selected .tag`)].map(b=>b.textContent.trim());
+
+  let entry={type,date:dateKey(currentDate),createdAt:new Date().toISOString()};
+  if(editingId){ const old=await dbGet('entries',editingId); entry={...old,type,date:dateKey(currentDate)}; }
+
+  switch(type){
+    case 'food':
+      entry.time=val('food-time'); entry.mealType=getSeg('food-type-seg');
+      entry.foodName=val('food-name'); entry.rating=num('food-rating'); entry.memo=val('food-memo');
+      if(!entry.foodName&&!entry.mealType){showToast('식사 내용을 입력해요');return;} break;
+    case 'exercise':
+      entry.time=val('exercise-time'); entry.exerciseName=val('exercise-name');
+      entry.duration=num('exercise-duration'); entry.intensity=getSeg('exercise-intensity-seg');
+      entry.rating=num('exercise-rating'); entry.memo=val('exercise-memo');
+      if(!entry.exerciseName){showToast('운동명을 입력해요');return;} break;
+    case 'sleep':
+      entry.startTime=val('sleep-start'); entry.endTime=val('sleep-end');
+      entry.quality=num('sleep-quality'); entry.memo=val('sleep-memo'); entry.time=entry.endTime; break;
+    case 'condition':
+      entry.time=val('condition-time'); entry.condNames=getSelectedTags('cond-name-tags');
+      entry.condScore=num('condition-score'); entry.memo=val('condition-memo'); break;
+    case 'medication':
+      entry.time=val('med-time'); entry.supplements=getSelectedTags('med-supp-tags');
+      entry.prescriptions=getSelectedTags('med-presc-tags'); entry.memo=val('med-memo');
+      if(!entry.supplements.length&&!entry.prescriptions.length){showToast('약/영양제를 선택해요');return;} break;
+    case 'bowel':
+      entry.time=val('bowel-time'); entry.bowelType=getSeg('bowel-type-seg');
+      entry.bowelColor=getSeg('bowel-color-seg'); entry.memo=val('bowel-memo'); break;
+    case 'activity':
+      entry.time=val('activity-time'); entry.activityName=val('activity-name');
+      entry.rating=num('activity-rating'); entry.insight=val('activity-insight'); entry.memo=val('activity-memo');
+      if(!entry.activityName){showToast('활동명을 입력해요');return;} break;
+    case 'relax':
+      entry.time=val('relax-time'); entry.relaxName=val('relax-name');
+      entry.duration=num('relax-duration'); entry.rating=num('relax-rating'); entry.memo=val('relax-memo'); break;
+    case 'study':
+      entry.time=val('study-time'); entry.studyName=val('study-name');
+      entry.duration=num('study-duration'); entry.rating=num('study-rating');
+      entry.insight=val('study-insight'); entry.memo=val('study-memo');
+      if(!entry.studyName){showToast('주제를 입력해요');return;} break;
+    case 'meditation':
+      entry.time=val('meditation-time'); entry.duration=num('meditation-duration');
+      entry.rating=num('meditation-rating'); entry.insight=val('meditation-insight'); entry.memo=val('meditation-memo'); break;
+    case 'note':
+      entry.time=val('note-time'); entry.noteTitle=val('note-title'); entry.noteContent=val('note-content');
+      if(!entry.noteContent&&!entry.noteTitle){showToast('내용을 입력해요');return;} break;
+  }
+
+  const wasEditing=!!editingId;
+  await dbPut('entries',entry);
+  closeAllModals(); resetForms(); editingId=null; renderDay();
+  showToast(wasEditing?'수정했어요':'저장했어요');
+}
+
+/* Form helpers */
+function resetForms(){
+  document.querySelectorAll('.modal-body .form-input').forEach(el=>el.value='');
+  ['food-rating','exercise-rating','activity-rating','relax-rating','study-rating','meditation-rating'].forEach(id=>{
+    const el=document.getElementById(id); if(el){el.value=3;document.getElementById(id+'-val').textContent='3';}
+  });
+  const slq=document.getElementById('sleep-quality'); if(slq){slq.value=3;document.getElementById('sleep-quality-val').textContent='3';}
+  const cs=document.getElementById('condition-score'); if(cs){cs.value=5;document.getElementById('condition-score-val').textContent='5';}
+  document.querySelectorAll('.segment').forEach(seg=>{
+    seg.querySelectorAll('.seg-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  });
+  restorePresetTagWrap('cond-name-tags');
+  loadPTIntoWrap('cond-name-tags','cond_name');
+  restorePresetTagWrap('med-supp-tags');
+  loadPTIntoWrap('med-supp-tags','med_supp');
+  clearTagWrap('med-presc-tags');
+  loadPTIntoWrap('med-presc-tags','med_presc');
+}
+function setNow(id){ const el=document.getElementById(id); if(el) el.value=getNowHHMM(); }
+function setSeg(segId,btn){
+  const seg=document.getElementById(segId);
+  seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleTag(btn){ btn.parentElement.classList.toggle('selected'); }
+function delPresetTag(wrap){ wrap.remove(); }
+
+/* Persistent tags */
+function getPT(key){ try{return JSON.parse(localStorage.getItem(PT_KEYS[key])||'[]');}catch{return[];} }
+function addPT(key,val){ const a=getPT(key); if(!a.includes(val)){a.push(val);localStorage.setItem(PT_KEYS[key],JSON.stringify(a));} }
+function removePT(key,val){ const a=getPT(key).filter(v=>v!==val); localStorage.setItem(PT_KEYS[key],JSON.stringify(a)); }
+function makeTagWrap(label,wrapId,ptKey){
+  const tw=document.createElement('span'); tw.className='tag-wrap';
+  tw.innerHTML=`<button type="button" class="tag" onclick="toggleTag(this)">${escHtml(label)}</button><button type="button" class="tag-del" onclick="delUserTag(this.parentElement,'${wrapId}','${ptKey}','${label.replace(/'/g,"\\'")}')">×</button>`;
+  return tw;
+}
+function delUserTag(wrap,wrapId,ptKey,val){ removePT(ptKey,val); wrap.remove(); }
+function addUserTag(wrapId,inputId,ptKey){
+  const inp=document.getElementById(inputId); const val=inp.value.trim(); if(!val) return;
   const wrap=document.getElementById(wrapId);
-  if(!wrap)return;
-  const storageKey=PT_KEYS[wrapId];
-  if(storageKey)addPT(storageKey,val);
-  const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===val);
-  if(existing){existing.classList.add('selected');}
-  else{wrap.appendChild(makeTag(val,storageKey));}
-  inp.value='';
+  if([...wrap.querySelectorAll('.tag')].some(b=>b.textContent.trim()===val)){inp.value='';return;}
+  addPT(ptKey,val); wrap.appendChild(makeTagWrap(val,wrapId,ptKey)); inp.value='';
 }
-function getSelectedTags(wrapId){return[...document.querySelectorAll(`#${wrapId} .tag.selected`)].map(t=>t.dataset.val||(t.childNodes[0]&&t.childNodes[0].textContent)||t.textContent.trim()).filter(Boolean);}
-function clearTagWrap(wrapId){const w=document.getElementById(wrapId);if(w)w.innerHTML='';}
-function loadPTIntoWrap(wrapId){
-  const wrap=document.getElementById(wrapId);if(!wrap)return;
-  const key=PT_KEYS[wrapId];if(!key)return;
-  getPT(key).forEach(val=>{
-    const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===val);
-    if(!existing){
-      const tw=makeTag(val,key);
-      tw.querySelector('.tag').classList.remove('selected');
-      wrap.appendChild(tw);
+function loadPTIntoWrap(wrapId,ptKey){
+  const wrap=document.getElementById(wrapId); if(!wrap) return;
+  getPT(ptKey).forEach(val=>{
+    if(![...wrap.querySelectorAll('.tag')].some(b=>b.textContent.trim()===val))
+      wrap.appendChild(makeTagWrap(val,wrapId,ptKey));
+  });
+}
+function clearTagWrap(wrapId){ const wrap=document.getElementById(wrapId); if(wrap) wrap.innerHTML=''; }
+function restorePresetTagWrap(wrapId){
+  const wrap=document.getElementById(wrapId); if(!wrap) return;
+  wrap.querySelectorAll('.tag-wrap').forEach(tw=>tw.classList.remove('selected'));
+}
+
+/* Modals */
+function openModal(id){ document.getElementById(id)?.classList.add('open'); }
+function closeModal(id){ document.getElementById(id)?.classList.remove('open'); if(id!=='modal-detail') editingId=null; }
+function closeAllModals(){ document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open')); editingId=null; }
+function onModalBgClick(e,id){ if(e.target===document.querySelector(`#${id} .modal-bg`)) closeModal(id); }
+
+/* Type sheet */
+function buildTypeGrid(){
+  document.getElementById('type-grid').innerHTML=Object.entries(TYPES).map(([k,v])=>`
+    <button class="type-btn" onclick="openEntryModal('${k}')">
+      <div class="type-icon" style="background:var(${v.color})22;">${v.emoji}</div>
+      <div class="type-label">${v.label}</div>
+    </button>`).join('');
+}
+function toggleTypeSheet(){
+  const sheet=document.getElementById('type-sheet');
+  const fab=document.getElementById('fab-btn');
+  const isOpen=sheet.classList.contains('open');
+  sheet.classList.toggle('open',!isOpen); fab.classList.toggle('open',!isOpen);
+}
+function onTypeSheetBgClick(e){ if(e.target===document.getElementById('type-sheet-bg')) closeTypeSheet(); }
+function closeTypeSheet(){ document.getElementById('type-sheet').classList.remove('open'); document.getElementById('fab-btn').classList.remove('open'); }
+function openEntryModal(type){
+  closeTypeSheet(); editingId=null; resetForms();
+  const tf={food:'food-time',exercise:'exercise-time',condition:'condition-time',medication:'med-time',bowel:'bowel-time',activity:'activity-time',relax:'relax-time',study:'study-time',meditation:'meditation-time',note:'note-time'}[type];
+  if(tf){ const el=document.getElementById(tf); if(el&&!el.value) el.value=getNowHHMM(); }
+  setTimeout(()=>openModal(`modal-${type}`),100);
+}
+
+/* Nav */
+function changeDay(d){ currentDate.setDate(currentDate.getDate()+d); renderDay(); }
+function openDatePicker(){
+  document.getElementById('date-picker-overlay').classList.add('open');
+  document.getElementById('dp-input').value=dateKey(currentDate);
+}
+function closeDatePickerBg(e){ if(e.target===document.getElementById('date-picker-overlay')) document.getElementById('date-picker-overlay').classList.remove('open'); }
+function goToDate(){ const v=document.getElementById('dp-input').value; if(v){currentDate=new Date(v+'T00:00:00');renderDay();} document.getElementById('date-picker-overlay').classList.remove('open'); }
+
+/* Stats */
+async function openStats(){
+  const body=document.getElementById('stats-body');
+  const today=new Date(); today.setHours(0,0,0,0);
+  const weekAgo=new Date(today); weekAgo.setDate(today.getDate()-6);
+  const all=await dbAll('entries');
+  const thisWeek=all.filter(e=>{ const d=new Date(e.date+'T00:00:00'); return d>=weekAgo&&d<=today; });
+  const counts={}; Object.keys(TYPES).forEach(k=>counts[k]=0);
+  thisWeek.forEach(e=>{ if(counts[e.type]!==undefined) counts[e.type]++; });
+  const total=Object.values(counts).reduce((s,v)=>s+v,0);
+  const max=Math.max(...Object.values(counts),1);
+  const sleepE=thisWeek.filter(e=>e.type==='sleep'&&e.startTime&&e.endTime);
+  let avgSleep=0;
+  if(sleepE.length){ const sum=sleepE.reduce((s,e)=>{ const [sh,sm]=e.startTime.split(':').map(Number);const [eh,em]=e.endTime.split(':').map(Number);let m=(eh*60+em)-(sh*60+sm);if(m<0)m+=1440;return s+m; },0); avgSleep=Math.round(sum/sleepE.length); }
+  const condE=thisWeek.filter(e=>e.type==='condition'&&e.condScore);
+  const avgCond=condE.length?(condE.reduce((s,e)=>s+e.condScore,0)/condE.length).toFixed(1):null;
+  body.innerHTML=`
+    <div class="stats-section">
+      <div class="stats-section-title">이번 주 (7일)</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-card-label">총 기록</div><div class="stat-card-value">${total}<span class="stat-card-unit">개</span></div></div>
+        <div class="stat-card"><div class="stat-card-label">운동</div><div class="stat-card-value">${counts.exercise}<span class="stat-card-unit">회</span></div></div>
+        ${avgSleep?`<div class="stat-card"><div class="stat-card-label">평균 수면</div><div class="stat-card-value">${Math.floor(avgSleep/60)}<span class="stat-card-unit">시간 ${avgSleep%60}분</span></div></div>`:''}
+        ${avgCond?`<div class="stat-card"><div class="stat-card-label">평균 컨디션</div><div class="stat-card-value">${avgCond}<span class="stat-card-unit">/10</span></div></div>`:''}
+      </div>
+    </div>
+    <div class="stats-section">
+      <div class="stats-section-title">카테고리별</div>
+      ${Object.entries(TYPES).map(([k,v])=>`
+        <div class="stats-bar-row">
+          <div class="stats-bar-label">${v.emoji} ${v.label}</div>
+          <div class="stats-bar-track"><div class="stats-bar-fill" style="width:${Math.round(counts[k]/max*100)}%;background:var(${v.color})"></div></div>
+          <div class="stats-bar-count">${counts[k]}</div>
+        </div>`).join('')}
+    </div>`;
+  openModal('stats-sheet');
+}
+
+/* Sync */
+function openSync(){ const inp=document.getElementById('sync-code-input'); if(syncCode) inp.value=syncCode; renderSyncStatus(); openModal('sync-sheet'); }
+function renderSyncStatus(){
+  const wrap=document.getElementById('sync-status-wrap');
+  const lastSync=localStorage.getItem('lastSync');
+  if(syncCode) wrap.innerHTML=`<div class="sync-status-row" style="margin-bottom:var(--sp-4)"><div class="sync-dot ok"></div><div class="sync-info"><div class="sync-info-label">코드: ${syncCode}</div><div class="sync-info-sub">${lastSync?`마지막 동기화: ${new Date(lastSync).toLocaleString('ko')}`:'동기화 대기중'}</div></div></div>`;
+  else wrap.innerHTML=`<div style="font-size:var(--size-sm);color:var(--text3);margin-bottom:var(--sp-4)">코드를 입력하거나 새로 생성해요.</div>`;
+}
+async function doSync(){
+  const code=document.getElementById('sync-code-input').value.trim();
+  if(!code){showToast('동기화 코드를 입력해요');return;}
+  syncCode=code; localStorage.setItem('syncCode',code); showToast('동기화 중...');
+  try{
+    const all=await dbAll('entries');
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${code}`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
+    if(!res.ok) throw new Error(res.statusText);
+    const remote=await res.json();
+    const remoteMap={}; remote.forEach(r=>{ if(r.local_id) remoteMap[r.local_id]=r; });
+    for(const e of all){
+      const payload={...e,sync_code:code,local_id:e.id}; delete payload.id;
+      if(remoteMap[e.id]){
+        await fetch(`${SUPABASE_URL}/rest/v1/entries?local_id=eq.${e.id}&sync_code=eq.${code}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
+      } else {
+        await fetch(`${SUPABASE_URL}/rest/v1/entries`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
+      }
     }
-  });
+    localStorage.setItem('lastSync',new Date().toISOString()); renderSyncStatus(); showToast('동기화 완료!');
+  } catch(err){ showToast('동기화 실패: '+err.message); }
 }
-function restoreTagWrap(wrapId,tags){
-  const wrap=document.getElementById(wrapId);if(!wrap)return;
-  wrap.innerHTML='';
-  (tags||[]).forEach(tag=>wrap.appendChild(makeTag(tag,PT_KEYS[wrapId])));
-}
-function getDeletedPresets(wrapId){try{return JSON.parse(localStorage.getItem('del_preset_'+wrapId)||'[]');}catch(e){return[];}}
-function delPresetTag(wrapEl,wrapId){
-  const name=wrapEl.querySelector('.tag')?.textContent.trim();if(!name)return;
-  const deleted=getDeletedPresets(wrapId);
-  if(!deleted.includes(name)){deleted.push(name);localStorage.setItem('del_preset_'+wrapId,JSON.stringify(deleted));}
-  wrapEl.remove();
-}
-function restorePresetTagWrap(wrapId,vals){
-  const wrap=document.getElementById(wrapId);if(!wrap)return;
-  const deleted=getDeletedPresets(wrapId);
-  // 사용자 추가 태그만 제거 (data-val 있는 것)
-  wrap.querySelectorAll('.tag-wrap').forEach(t=>{if(t.querySelector('.tag[data-val]'))t.remove();});
-  // 삭제된 preset 태그 숨기기
-  wrap.querySelectorAll('.tag-wrap').forEach(w=>{
-    const name=w.querySelector('.tag')?.textContent.trim();
-    if(deleted.includes(name))w.style.display='none';else w.style.display='';
-    w.querySelector('.tag')?.classList.remove('selected');
-  });
-  (vals||[]).forEach(v=>{
-    const preset=[...wrap.querySelectorAll('.tag-wrap:not([style*="none"]) .tag')].find(t=>t.textContent.trim()===v);
-    if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
-  });
-}
-var _tx=0,_ty=0,_tgt=null,_scrolling=false;
-document.addEventListener('touchstart',function(e){_tx=e.touches[0].clientX;_ty=e.touches[0].clientY;_tgt=e.target;_scrolling=false;},{passive:true});
-document.addEventListener('touchmove',function(e){if(!_scrolling&&Math.abs(e.touches[0].clientY-_ty)>5)_scrolling=true;},{passive:true});
-document.addEventListener('DOMContentLoaded',function(){
-  // move all modals to body to avoid stacking context issues
-  document.querySelectorAll('.modal-overlay').forEach(function(m){document.body.appendChild(m);});
-  // event delegation for list items — tap only (not scroll)
-  document.addEventListener('touchend',function(e){
-    if(_scrolling)return;
-    var t=e.changedTouches[0];
-    var dx=t.clientX-_tx,dy=t.clientY-_ty;
-    if(Math.abs(dx)>15||Math.abs(dy)>15)return;
-    var el=document.elementFromPoint(t.clientX,t.clientY)||_tgt;
-    if(!el)return;
-    var item=el.closest('.tl-content[data-id],.hist-item[data-id]');
-    if(!item&&_tgt)item=_tgt.closest('.tl-content[data-id],.hist-item[data-id]');
-    if(!item)return;
-    e.preventDefault();
-    openEditForm(item.dataset.id);
-  },{passive:false});
-  document.addEventListener('click',function(e){
-    var item=e.target.closest('.tl-content[data-id],.hist-item[data-id]');
-    if(item&&item.dataset.id)openEditForm(item.dataset.id);
-  });
-
-  document.querySelectorAll('.tags-wrap').forEach(function(wrap){
-    wrap.addEventListener('touchstart',function(e){
-      const del=e.target.closest('.tag-del');
-      if(del){e.preventDefault();e.stopPropagation();delCustomTag(del.parentElement);return;}
-      const btn=e.target.closest('button.tag');
-      if(!btn)return;
-      e.preventDefault();
-      toggleTag(btn);
-    },{passive:false});
-  });
-  document.querySelectorAll('.tags-wrap .tag:not([onclick])').forEach(function(btn){
-    btn.setAttribute('onclick','toggleTag(this)');
-  });
-});
-const TAG_INPUT_MAP={'custom-tag-input':'cond-name-tags','food-name-input':'food-name-tags','ex-type-input':'ex-type-tags','relax-type-input':'relax-type-tags','med2-type-input':'med2-type-tags','study-subject-input':'study-subject-tags','act-name-input':'act-name-tags'};
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Enter')return;
-  const id=document.activeElement?.id;
-  if(id==='med-supp-input'){e.preventDefault();addTagTo('med-supp-tags','med-supp-input');return;}
-  if(id==='med-presc-input'){e.preventDefault();addTagTo('med-presc-tags','med-presc-input');return;}
-  const wrapId=TAG_INPUT_MAP[id];
-  if(wrapId){e.preventDefault();addTagTo(wrapId,id);}
-});
-document.addEventListener('keyup',e=>{
-  if(e.key!=='Enter')return;
-  const id=document.activeElement?.id;
-  if(id==='med-supp-input'){e.preventDefault();addTagTo('med-supp-tags','med-supp-input');return;}
-  if(id==='med-presc-input'){e.preventDefault();addTagTo('med-presc-tags','med-presc-input');return;}
-  const wrapId=TAG_INPUT_MAP[id];
-  if(wrapId){e.preventDefault();addTagTo(wrapId,id);}
-});
-
-function setPreset(inputId,btn,val){
-  document.getElementById(inputId).value=val;
-  btn.closest('.tags-wrap').querySelectorAll('.tag').forEach(t=>t.classList.remove('selected'));
-  btn.classList.add('selected');
+function newSyncCode(){
+  const code=Math.random().toString(36).slice(2,8).toUpperCase();
+  document.getElementById('sync-code-input').value=code;
+  syncCode=code; localStorage.setItem('syncCode',code); renderSyncStatus(); showToast(`새 코드: ${code}`);
 }
 
+/* Utils */
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let toastTimer=null;
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
-function selectBristol(v){
-  bristolSelected=v;document.getElementById('bowel-type').value=v;
-  document.querySelectorAll('.bristol-row').forEach(r=>r.classList.toggle('selected',parseInt(r.dataset.v)===v));
+/* Init */
+const BUILD = /*BUILD*/'20261210121833';
+async function init(){
+  db=await openDB();
+  buildTypeGrid();
+  loadPTIntoWrap('cond-name-tags','cond_name');
+  loadPTIntoWrap('med-presc-tags','med_presc');
+  renderDay();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-
-function updateSleepDuration(){
-  const s=document.getElementById('sleep-start')?.value,en=document.getElementById('sleep-end')?.value;
-  const disp=document.getElementById('sleep-duration-display');if(!disp)return;
-  if(s&&en){const diff=(new Date(en)-new Date(s))/60000;if(diff>0){const h=Math.floor(diff/60),m=diff%60;disp.textContent=m?`${h}시간 ${m}분`:`${h}시간`;disp.style.color='var(--indigo)';}else{disp.textContent='시간 확인 필요';disp.style.color='var(--red)';}}else disp.textContent='— 시간';
-}
-
-function adjustWakeCount(d){
-  const el=document.getElementById('sleep-wake-count');const v=Math.max(0,parseInt(el.value||0)+d);
-  el.value=v;document.getElementById('wake-count-display').textContent=v;
-}
-
-function setSleepQuality(q){
-  document.getElementById('sleep-quality').value=q;
-  const map={'매우 나쁨':'worst','나쁨':'bad','보통':'normal','좋음':'good','매우 좋음':'great'};
-  Object.entries(map).forEach(([k,v])=>{const el=document.getElementById('sq-'+v);if(el)el.classList.toggle('selected',k===q);});
-}
-
-function setFullness(v){
-  foodFullness=v;
-  ['less','normal','over'].forEach(k=>{const el=document.getElementById('sat-'+k);if(el)el.classList.remove('selected');});
-  const map={'적게':'less','적당히':'normal','과식':'over'};
-  const el=document.getElementById('sat-'+map[v]);if(el)el.classList.add('selected');
-}
-
-document.querySelectorAll('.range-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.range-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');insightDays=parseInt(b.dataset.days);renderInsights();});});
-
-// ── SAVE ──────────────────────────────────────────────────────────
-function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
-
-async function persistEntry(e){
-  if(editingId){await commitEdit(e);}
-  else{
-    const insightTa=document.getElementById('edit-insight-ta');
-    const iv=insightTa?insightTa.value.trim():'';
-    if(iv)e.insight=iv;
-    e.id=makeId();
-    await DB.add(e);
-    sbSave(e).catch(()=>{});
-    entries.push(e);
-    closeAllModals();renderToday();renderHistory();
-  }
-}
-
-async function saveFood(){
-  const name=getSelectedTags('food-name-tags').join(', '),photo=document.getElementById('food-photo-data').value;
-  if(!name&&!photo){alert('음식 이름이나 사진을 추가해주세요');return;}
-  await persistEntry({type:'food',date:document.getElementById('food-date').value,foodName:name||null,foodMealType:document.getElementById('food-meal').value,foodFullness,photoData:photo||null,notes:document.getElementById('food-notes').value||null});
-}
-
-async function saveExercise(){
-  const name=getSelectedTags('ex-type-tags').join(', ');
-  if(!name){alert('운동 종류를 선택해주세요');return;}
-  await persistEntry({type:'exercise',date:document.getElementById('ex-date').value,exName:name,exDuration:parseInt(document.getElementById('ex-duration').value)||30,notes:document.getElementById('ex-notes').value||null});
-}
-
-function toggleExDur(v){exDuration=v;document.getElementById('ex-duration').value=v;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('ex-dur-'+k);if(el)el.classList.toggle('selected',k===v);});}
-function resetExDur(){exDuration=30;document.getElementById('ex-duration').value=30;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('ex-dur-'+k);if(el)el.classList.remove('selected');});}
-
-function toggleRelaxDur(v){relaxDuration=v;document.getElementById('relax-duration').value=v;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.toggle('selected',k===v);});}
-function resetRelaxDur(){relaxDuration=20;document.getElementById('relax-duration').value=20;[10,20,30,40,50,60].forEach(k=>{const el=document.getElementById('relax-dur-'+k);if(el)el.classList.remove('selected');});}
-function restoreMedType(v){
-  for(const wrapId of['med-supp-tags','med-presc-tags']){
-    const wrap=document.getElementById(wrapId);if(!wrap)continue;
-    const existing=[...wrap.querySelectorAll('.tag')].find(b=>b.dataset.val===v);
-    if(existing){existing.classList.add('selected');return;}
-  }
-  const wrap=document.getElementById('med-supp-tags');if(!wrap)return;
-  wrap.appendChild(makeTag(v,'pt_med_supp'));
-}
-function resetMedTypes(){
-  restorePresetTagWrap('med-supp-tags',[]);loadPTIntoWrap('med-supp-tags');
-  clearTagWrap('med-presc-tags');loadPTIntoWrap('med-presc-tags');
-}
-
-async function saveStudy(){
-  const subject=getSelectedTags('study-subject-tags').join(', ');if(!subject){alert('과목/내용을 입력해주세요');return;}
-  await persistEntry({type:'study',date:document.getElementById('study-date').value,studySubject:subject,studyDuration:parseInt(document.getElementById('study-duration').value)||30,notes:document.getElementById('study-notes').value||null});
-}
-
-async function saveRelax(){
-  const name=getSelectedTags('relax-type-tags').join(', ');
-  if(!name){alert('종류를 선택해주세요');return;}
-  await persistEntry({type:'relax',date:document.getElementById('relax-date').value,relaxName:name,relaxDuration:parseInt(document.getElementById('relax-duration').value)||20,notes:document.getElementById('relax-notes').value||null});
-}
-
-async function saveMeditation(){
-  await persistEntry({type:'meditation',date:document.getElementById('med2-date').value,med2Duration:parseInt(document.getElementById('med2-duration').value)||10,med2Type:getSelectedTags('med2-type-tags').join(', ')||null,notes:document.getElementById('med2-notes').value||null});
-}
-
-async function saveCondition(){
-  await persistEntry({type:'condition',date:document.getElementById('cond-date').value,condScore:parseInt(document.getElementById('cond-score-input').value),condTags:getSelectedTags('cond-name-tags'),notes:document.getElementById('cond-notes').value||null});
-}
-
-async function saveSleep(){
-  const start=document.getElementById('sleep-start').value,end=document.getElementById('sleep-end').value;
-  if(!start||!end){alert('취침/기상 시간을 입력해주세요');return;}
-  const diff=(new Date(end)-new Date(start))/60000;if(diff<=0){alert('기상 시간이 취침 시간보다 늦어야 합니다');return;}
-  const h=Math.floor(diff/60),m=diff%60;
-  await persistEntry({type:'sleep',date:end,sleepStart:start,sleepEnd:end,sleepDuration:m?`${h}시간 ${m}분`:`${h}시간`,sleepWakeCount:parseInt(document.getElementById('sleep-wake-count').value||0),sleepQuality:document.getElementById('sleep-quality').value,notes:document.getElementById('sleep-notes').value||null});
-}
-
-async function saveMedication(){
-  const customSupp=getSelectedTags('med-supp-tags');
-  const customPresc=getSelectedTags('med-presc-tags');
-  const allNames=[...customSupp,...customPresc];
-  if(!allNames.length){alert('종류를 선택해주세요');return;}
-  const photo=document.getElementById('med-photo-data').value;
-  await persistEntry({type:'medication',date:document.getElementById('med-date').value,medName:allNames.join(', '),photoData:photo||null,notes:document.getElementById('med-notes').value||null});
-}
-
-async function saveBowel(){
-  await persistEntry({type:'bowel',date:document.getElementById('bowel-date').value,bowelType:bristolSelected,notes:document.getElementById('bowel-notes').value||null});
-}
-
-async function saveActivity(){
-  const name=getSelectedTags('act-name-tags').join(', ');if(!name){alert('활동 내용을 입력해주세요');return;}
-  const photo=document.getElementById('act-photo-data').value;
-  await persistEntry({type:'activity',date:document.getElementById('act-date').value,actName:name,photoData:photo||null,notes:document.getElementById('act-notes').value||null});
-}
-
-async function saveNote(){
-  const content=document.getElementById('note-content').value.trim();if(!content){alert('내용을 입력해주세요');return;}
-  await persistEntry({type:'note',date:document.getElementById('note-date').value,notes:content});
-}
+init();
 </script>
 </body>
 </html>
