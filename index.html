@@ -89,8 +89,8 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .form-row{display:flex;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border)}
 .form-row:last-child{border-bottom:none}
 .form-label{font-size:15px;min-width:76px;color:var(--text2);flex-shrink:0}
-.form-input{flex:1;font-size:15px;border:none;outline:none;background:none;text-align:right;color:var(--text);font-family:inherit}
-.form-textarea{width:100%;font-size:15px;border:none;outline:none;background:none;color:var(--text);font-family:inherit;resize:none;padding:12px 16px;min-height:72px}
+.form-input{flex:1;font-size:16px;border:none;outline:none;background:none;text-align:right;color:var(--text);font-family:inherit}
+.form-textarea{width:100%;font-size:16px;border:none;outline:none;background:none;color:var(--text);font-family:inherit;resize:none;padding:12px 16px;min-height:72px}
 select.form-input{color:var(--text)}
 .form-input::placeholder,.form-textarea::placeholder{color:var(--text3)}
 
@@ -727,7 +727,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261210003011'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261210095541'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -1097,7 +1097,7 @@ function showDetail(id){
   const photo=e.photoData?`<img src="${e.photoData}" class="detail-photo">`:'';
   const table=rows.map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span>${v}</span></div>`).join('');
   const insightVal=e.insight||'';
-  const insightSection=`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="insight-textarea" placeholder="이 기록에서 느낀 점, 발견한 패턴 등을 적어보세요..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:80px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${insightVal}</textarea><button onclick="saveInsight('${id}')" style="margin-top:6px;padding:9px 18px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">저장</button></div>`;
+  const insightSection=`<div style="margin-top:14px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="insight-textarea" placeholder="이 기록에서 느낀 점, 발견한 패턴 등을 적어보세요..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:80px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${insightVal}</textarea><button onclick="saveInsight('${id}')" style="margin-top:6px;padding:9px 18px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">저장</button></div>`;
   document.getElementById('detail-content').innerHTML=photo+table+insightSection+`<div style="display:flex;gap:10px;margin-top:12px">${starBtn}</div><div id="delete-confirm-wrap"><button class="btn-delete" onclick="showDeleteConfirm('${id}')">🗑️ 이 기록 삭제</button></div>`;
   const _md=document.getElementById('modal-detail');if(!_md)return;
   _md.dataset.openedAt=Date.now();
@@ -1216,7 +1216,7 @@ function openEditForm(id){
     const extra=document.createElement('div');
     extra.id='edit-extra-section';
     extra.style.cssText='padding:0 16px 16px';
-    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
+    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
     activeModal.appendChild(extra);
   },50);
 }
