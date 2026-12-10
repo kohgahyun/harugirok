@@ -1,5 +1,5 @@
 // 하루기록: 먼저 새로 받고, 인터넷이 끊기면 저장해 둔 것으로 열기
-const C='harugirok-v4';
+const C='harugirok-v5';
 const CORE=['./','./index.html','./manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
