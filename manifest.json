@@ -4,8 +4,8 @@
   "description": "음식, 활동, 컨디션 하루 기록 앱",
   "start_url": "/harugirok/",
   "display": "standalone",
-  "background_color": "#6840DC",
-  "theme_color": "#6840DC",
+  "background_color": "#F7F4EF",
+  "theme_color": "#9B6B4A",
   "orientation": "portrait",
   "icons": [
     {
