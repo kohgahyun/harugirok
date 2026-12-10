@@ -55,26 +55,32 @@ async function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('h
 async function doRestore(){
 const btn=document.querySelector('button'),st=document.getElementById('status');
 btn.disabled=true;btn.textContent='복원 중...';
+let firstErr=null;
 try{
-const db=await openDB();let n=0,skip=0;
+const db=await openDB();
+st.textContent='DB 열림. 복원 시작...';
+let n=0,skip=0,fail=0;
 for(const r of D){
   const e=conv(r);
   if(!e){skip++;continue;}
-  await new Promise(ok=>{
+  const result=await new Promise(ok=>{
     try{
       const tx=db.transaction('entries','readwrite');
       const req=tx.objectStore('entries').add(e);
-      tx.oncomplete=()=>{n++;ok()};
-      tx.onerror=()=>ok();
-      req.onerror=()=>ok();
-    }catch(ex){ok();}
+      tx.oncomplete=()=>ok('ok');
+      tx.onerror=ev=>{if(!firstErr)firstErr='tx:'+ev.target.error;ok('fail');};
+      req.onerror=ev=>{if(!firstErr)firstErr='req:'+ev.target.error;ok('fail');};
+    }catch(ex){if(!firstErr)firstErr='sync:'+ex.message;ok('fail');}
   });
-  if((n+skip)%20===0)st.textContent=n+' 복원 중...';
+  if(result==='ok') n++; else fail++;
+  if((n+fail+skip)%10===0)st.textContent=n+' 성공, '+fail+' 실패...';
 }
-st.textContent='✅ '+n+'개 복원 완료!';
-btn.textContent='앱으로 이동 →';btn.disabled=false;
-btn.onclick=()=>location.href='https://kohgahyun.github.io/harugirok/';
-}catch(err){st.textContent='오류: '+err.message;btn.textContent='다시 시도';btn.disabled=false;btn.onclick=doRestore;}
+const msg=firstErr?'\n첫 오류: '+firstErr:'';
+st.textContent='✅ '+n+'개 복원 완료! (실패:'+fail+', 건너뜀:'+skip+')'+msg;
+if(n>0){btn.textContent='앱으로 이동 →';btn.onclick=()=>location.href='https://kohgahyun.github.io/harugirok/';}
+else{btn.textContent='다시 시도';btn.onclick=doRestore;}
+btn.disabled=false;
+}catch(err){st.textContent='치명적 오류: '+err.message;btn.textContent='다시 시도';btn.disabled=false;btn.onclick=doRestore;}
 }
 </script>
 </body>
