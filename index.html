@@ -1059,7 +1059,12 @@ let syncCode = localStorage.getItem('syncCode') || null;
 /* DB */
 function openDB(){
   return new Promise((res,rej)=>{
-    const req = indexedDB.open('healthtracker2',1);
+    const existing = await new Promise(res => {
+      const r = indexedDB.open('healthtracker2');
+      r.onsuccess = e => { const v = e.target.result.version; e.target.result.close(); res(v); };
+      r.onerror = () => res(1);
+    });
+    const req = indexedDB.open('healthtracker2', existing);
     req.onupgradeneeded = e => {
       const d = e.target.result;
       if(!d.objectStoreNames.contains('entries')){
@@ -1572,7 +1577,7 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261210121833';
+const BUILD = /*BUILD*/'20261210123338';
 async function init(){
   db=await openDB();
   buildTypeGrid();
