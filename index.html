@@ -1629,7 +1629,7 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261210150615';
+const BUILD = /*BUILD*/'20261210150856';
 async function init(){
   db=await openDB();
   buildTypeGrid();
