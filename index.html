@@ -620,7 +620,15 @@ canvas{width:100%!important}
     <input type="hidden" id="med-photo-data">
     <div class="form-section">
       <label class="form-label" style="padding:12px 16px 6px;display:block">영양제</label>
-      <div class="tags-wrap" id="med-supp-tags" style="padding:4px 16px 4px;min-height:0"></div>
+      <div class="tags-wrap" id="med-supp-tags" style="padding:4px 16px 4px;min-height:0">
+        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">비타민C</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
+        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">비타민D</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
+        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">오메가3</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
+        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">마그네슘</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
+        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">아연</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
+        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">유산균</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
+        <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">철분</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'med-supp-tags')">×</button></span>
+      </div>
       <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="med-supp-input" placeholder="비타민C, 오메가3..."><label class="tag-add-btn" onclick="addTagTo('med-supp-tags','med-supp-input')">＋ 추가</label></div>
     </div>
     <div class="form-section">
@@ -727,7 +735,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261210112126'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261210112642'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -1408,7 +1416,8 @@ function setDateDefaults(){
   ['food-name-tags','study-subject-tags','med2-type-tags','act-name-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
   ['ex-type-tags','relax-type-tags','cond-name-tags'].forEach(id=>{restorePresetTagWrap(id,[]);loadPTIntoWrap(id);});
   resetMedTypes();
-  ['med-supp-tags','med-presc-tags'].forEach(id=>{clearTagWrap(id);loadPTIntoWrap(id);});
+  restorePresetTagWrap('med-supp-tags',[]);loadPTIntoWrap('med-supp-tags');
+  clearTagWrap('med-presc-tags');loadPTIntoWrap('med-presc-tags');
   setFullness('적당히');
   resetExDur();resetRelaxDur();
   updateScore(3);selectBristol(4);setSleepQuality('보통');
@@ -1705,7 +1714,10 @@ function restoreMedType(v){
   const wrap=document.getElementById('med-supp-tags');if(!wrap)return;
   wrap.appendChild(makeTag(v,'pt_med_supp'));
 }
-function resetMedTypes(){}
+function resetMedTypes(){
+  restorePresetTagWrap('med-supp-tags',[]);loadPTIntoWrap('med-supp-tags');
+  clearTagWrap('med-presc-tags');loadPTIntoWrap('med-presc-tags');
+}
 
 async function saveStudy(){
   const subject=getSelectedTags('study-subject-tags').join(', ');if(!subject){alert('과목/내용을 입력해주세요');return;}
