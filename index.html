@@ -55,7 +55,7 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text)
 .timeline-section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
 .tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
 .tl-time-col{font-size:13px;color:var(--text2);width:40px;flex-shrink:0;padding-top:11px;text-align:right}
-.tl-content{background:var(--card);border-radius:12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:stretch;overflow:hidden;position:relative}
+.tl-content{background:var(--card);border-radius:12px;cursor:pointer;flex:1;min-width:0;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;align-items:stretch;overflow:hidden;position:relative}
 .star-toggle{position:absolute;top:5px;right:7px;background:none;border:none;font-size:15px;cursor:pointer;z-index:2;padding:2px;line-height:1;color:var(--text3)}
 .tl-content.highlighted{outline:2px solid var(--yellow)}
 .tl-left-col{width:48px;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;flex-shrink:0}
@@ -548,12 +548,12 @@ canvas{width:100%!important}
       <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px">
         <label class="form-label">증상 / 제목 (중복선택)</label>
         <div class="tags-wrap" id="cond-name-tags" style="padding:0;min-height:0">
-          <div class="tag-del-wrap"><button type="button" class="tag">두통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
-          <div class="tag-del-wrap"><button type="button" class="tag">피곤함</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
-          <div class="tag-del-wrap"><button type="button" class="tag">복통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
-          <div class="tag-del-wrap"><button type="button" class="tag">메스꺼움</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
-          <div class="tag-del-wrap"><button type="button" class="tag">무기력</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
-          <div class="tag-del-wrap"><button type="button" class="tag">불안</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></div>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">두통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">피곤함</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">복통</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">메스꺼움</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">무기력</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
+          <span class="tag-wrap"><button type="button" class="tag" onclick="toggleTag(this)">불안</button><button type="button" class="tag-del" onclick="delPresetTag(this.parentElement,'cond-name-tags')">×</button></span>
         </div>
         <div class="tag-add-row" style="padding:0 0 4px"><input class="tag-add-input" id="custom-tag-input" placeholder="속쓰림, 근육통..."><label class="tag-add-btn" onclick="addTagTo('cond-name-tags','custom-tag-input')">＋ 추가</label></div>
       </div>
@@ -727,7 +727,7 @@ canvas{width:100%!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── SUPABASE ─────────────────────────────────────────────────────
-const BUILD=/*BUILD*/'20261210100218'; // build.py가 배포 전에 시각으로 바꿔요
+const BUILD=/*BUILD*/'20261210100847'; // build.py가 배포 전에 시각으로 바꿔요
 const SB_URL='https://kbzjmxnndyqxqigcbsvg.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiempteG5uZHlxeHFpZ2Nic3ZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzEzNzgsImV4cCI6MjExMTU0NzM3OH0.2aGc7CtojU0HloWgU5f82VtbX-O652rDX4InousqtvI';
 // 동기화 코드: 이 코드를 x-sync-key 헤더로 보내야 내 기록만 읽고 쓸 수 있어요 (Supabase RLS)
@@ -1216,7 +1216,7 @@ function openEditForm(id){
     const extra=document.createElement('div');
     extra.id='edit-extra-section';
     extra.style.cssText='padding:0 16px 16px';
-    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
+    extra.innerHTML=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px">💡 인사이트</div><textarea id="edit-insight-ta" placeholder="이 기록에서 느낀 점..." style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;min-height:72px;outline:none" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${e.insight||''}</textarea></div><div style="display:flex;gap:8px"><button id="star-btn-edit" onclick="detailToggleStar2('${id}')" style="flex:1;padding:11px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text2)">${e.highlighted?'⭐ 하이라이트 해제':'☆ 하이라이트'}</button><button onclick="showDeleteConfirm2('${id}')" style="flex:1;padding:11px;background:rgba(255,59,48,.08);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--red)">🗑️ 삭제</button></div><div id="delete-confirm2-wrap"></div>`;
     activeModal.appendChild(extra);
   },50);
 }
@@ -1535,15 +1535,16 @@ function delPresetTag(wrapEl,wrapId){
 function restorePresetTagWrap(wrapId,vals){
   const wrap=document.getElementById(wrapId);if(!wrap)return;
   const deleted=getDeletedPresets(wrapId);
-  wrap.querySelectorAll('.tag-wrap').forEach(t=>t.remove());
+  // 사용자 추가 태그만 제거 (data-val 있는 것)
+  wrap.querySelectorAll('.tag-wrap').forEach(t=>{if(t.querySelector('.tag[data-val]'))t.remove();});
   // 삭제된 preset 태그 숨기기
-  wrap.querySelectorAll('.tag-del-wrap').forEach(w=>{
+  wrap.querySelectorAll('.tag-wrap').forEach(w=>{
     const name=w.querySelector('.tag')?.textContent.trim();
     if(deleted.includes(name))w.style.display='none';else w.style.display='';
     w.querySelector('.tag')?.classList.remove('selected');
   });
   (vals||[]).forEach(v=>{
-    const preset=[...wrap.querySelectorAll('.tag-del-wrap:not([style*="none"]) .tag')].find(t=>t.textContent.trim()===v);
+    const preset=[...wrap.querySelectorAll('.tag-wrap:not([style*="none"]) .tag')].find(t=>t.textContent.trim()===v);
     if(preset)preset.classList.add('selected');else wrap.appendChild(makeTag(v,PT_KEYS[wrapId]));
   });
 }
