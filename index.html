@@ -1377,7 +1377,9 @@ async function saveEntry(type){
   }
 
   const wasEditing=!!editingId;
-  const saved=await dbPut('entries',entry);
+  let saved;
+  try{ saved=await dbPut('entries',entry); }
+  catch(err){ showToast('저장 실패: '+err.message); return; }
   closeAllModals(); resetForms(); editingId=null; renderDay();
   showToast(wasEditing?'수정했어요':'저장했어요');
   if(syncCode) autoSync(entry.id||saved||null);
@@ -1393,19 +1395,26 @@ function remoteToLocal(r){
   return {...(r.data||{}),type:r.type,date:dateStr,time:timeStr,memo:r.memo||dataNotes||null};
 }
 async function autoSync(localId){
+  if(!syncCode||!localId) return;
   try{
     const e=await dbGet('entries',localId);
     if(!e) return;
     const payload=makePayload(e,syncCode);
-    const check=await fetch(`${SUPABASE_URL}/rest/v1/entries?local_id=eq.${localId}&sync_code=eq.${syncCode}`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
-    const existing=await check.json();
-    if(existing&&existing.length>0){
-      await fetch(`${SUPABASE_URL}/rest/v1/entries?local_id=eq.${localId}&sync_code=eq.${syncCode}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
+    if(e._sid){
+      // 이미 Supabase에 올라간 항목 → PATCH
+      await fetch(`${SUPABASE_URL}/rest/v1/entries?id=eq.${e._sid}&sync_code=eq.${syncCode}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
     } else {
-      await fetch(`${SUPABASE_URL}/rest/v1/entries`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
+      // 처음 업로드 → POST하고 Supabase UUID 받아서 _sid로 저장
+      const res=await fetch(`${SUPABASE_URL}/rest/v1/entries`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload)});
+      if(res.ok){
+        const created=await res.json();
+        if(created&&created[0]&&created[0].id){
+          await dbPut('entries',{...e,_sid:created[0].id});
+        }
+      }
     }
     localStorage.setItem('lastSync',new Date().toISOString());
-  } catch(e){ /* 자동동기화 실패는 조용히 */ }
+  } catch(e){}
 }
 
 /* Form helpers */
@@ -1553,34 +1562,45 @@ async function doSync(){
   if(!code){showToast('동기화 코드를 입력해요');return;}
   syncCode=code; localStorage.setItem('syncCode',code); showToast('동기화 중...');
   try{
-    const all=await dbAll('entries');
-    // local_id 있는 레코드만 가져오기 (중복 방지)
-    const res1=await fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${code}&local_id=not.is.null&order=local_id.asc`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
+    let all=await dbAll('entries');
+    // Supabase에서 전체 가져오기
+    const res1=await fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${code}&order=created_at.asc&limit=2000`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
     if(!res1.ok) throw new Error(res1.statusText);
     const remote=await res1.json();
-    const remoteMap={}; remote.forEach(r=>{ if(r.local_id) remoteMap[r.local_id]=r; });
+    // _sid 맵 (Supabase UUID → 로컬 항목)
+    const sidMap={}; all.forEach(e=>{ if(e._sid) sidMap[e._sid]=e; });
+    // 마이그레이션: _sid 없는 로컬 항목에 Supabase UUID 연결
+    const remoteByLocalId={}; remote.forEach(r=>{ if(r.local_id) remoteByLocalId[r.local_id]=r; });
+    for(const e of all){
+      if(!e._sid && remoteByLocalId[e.id]){
+        const r=remoteByLocalId[e.id];
+        const updated={...e,_sid:r.id};
+        await dbPut('entries',updated);
+        sidMap[r.id]=updated;
+      }
+    }
+    all=await dbAll('entries');
     // 업로드: 로컬 → Supabase
     for(const e of all){
       const payload=makePayload(e,code);
-      if(remoteMap[e.id]){
-        await fetch(`${SUPABASE_URL}/rest/v1/entries?local_id=eq.${e.id}&sync_code=eq.${code}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
+      if(e._sid){
+        await fetch(`${SUPABASE_URL}/rest/v1/entries?id=eq.${e._sid}&sync_code=eq.${code}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
       } else {
-        await fetch(`${SUPABASE_URL}/rest/v1/entries`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
+        const r=await fetch(`${SUPABASE_URL}/rest/v1/entries`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload)});
+        if(r.ok){const created=await r.json(); if(created&&created[0]) await dbPut('entries',{...e,_sid:created[0].id});}
       }
     }
-    // 다운로드: Supabase → 로컬 (local_id 기준, 없는 항목만)
-    const localMap={}; all.forEach(e=>{ localMap[e.id]=true; });
+    // 다운로드: Supabase → 로컬 (_sid 기준)
+    const sidMapAfter={}; (await dbAll('entries')).forEach(e=>{ if(e._sid) sidMapAfter[e._sid]=true; });
     let pulled=0;
     for(const r of remote){
-      if(!r.local_id) continue;
-      if(!localMap[r.local_id]){
-        const entry={...remoteToLocal(r),id:r.local_id};
-        await dbPut('entries',entry); pulled++;
-        localMap[r.local_id]=true;
+      if(!sidMapAfter[r.id]){
+        const entry={...remoteToLocal(r),_sid:r.id};
+        await dbAdd('entries',entry); pulled++;
+        sidMapAfter[r.id]=true;
       }
     }
     localStorage.setItem('lastSync',new Date().toISOString()); renderSyncStatus();
-    await dedupLocalEntries();
     if(pulled>0){ await renderDay(); showToast(`동기화 완료! (${pulled}개 받아옴)`); }
     else { showToast('동기화 완료!'); }
   } catch(err){ showToast('동기화 실패: '+err.message); }
@@ -1709,23 +1729,24 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211102815';
+const BUILD = /*BUILD*/'20261211103935';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
     const all=await dbAll('entries');
-    const localMap={}; all.forEach(e=>{ localMap[e.id]=true; });
-    const res=await fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${syncCode}&local_id=not.is.null&order=local_id.asc`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
+    const sidMap={}; all.forEach(e=>{ if(e._sid) sidMap[e._sid]=true; });
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${syncCode}&order=created_at.asc&limit=2000`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
     if(!res.ok) return;
     const remote=await res.json();
     let pulled=0;
     for(const r of remote){
-      if(r.local_id && !localMap[r.local_id]){
-        const entry={...remoteToLocal(r),id:r.local_id};
-        await dbPut('entries',entry); pulled++;
+      if(!sidMap[r.id]){
+        const entry={...remoteToLocal(r),_sid:r.id};
+        await dbAdd('entries',entry); pulled++;
+        sidMap[r.id]=true;
       }
     }
-    if(pulled>0){ await renderDay(); }
+    if(pulled>0){ await dedupLocalEntries(); await renderDay(); }
   } catch(e){}
 }
 async function init(){
