@@ -1726,40 +1726,47 @@ function newSyncCode(){
 /* Utils */
 function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 let toastTimer=null;
-function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
+function showToast(msg,dur=3000){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211110201';
+const BUILD = /*BUILD*/'20261211112839';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
-    // Supabase 전체 가져오기
     const res=await fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${syncCode}&order=created_at.asc&limit=2000`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
     if(!res.ok) return;
     const remote=await res.json();
-    // 로컬 항목에 _sid 없는 것 → local_id 기준으로 Supabase UUID 연결 (마이그레이션)
     let all=await dbAll('entries');
-    const needMig=all.filter(e=>!e._sid);
-    if(needMig.length>0){
-      const remoteByLocalId={}; remote.forEach(r=>{ if(r.local_id) remoteByLocalId[r.local_id]=r; });
-      for(const e of needMig){
-        const r=remoteByLocalId[e.id];
-        if(r) await dbPut('entries',{...e,_sid:r.id});
-      }
-      all=await dbAll('entries');
-    }
-    // _sid 맵 재구성
-    const sidMap={}; all.forEach(e=>{ if(e._sid) sidMap[e._sid]=true; });
-    // 없는 항목만 다운로드
+    // 오염 항목 삭제 (type이 문자열이 아닌 것)
+    for(const e of all){ if(typeof e.type!=='string') await dbDelete('entries',e.id); }
+    all=await dbAll('entries');
+    // _sid 맵 + date|type|time 맵
+    const sidMap={}; const dtMap={};
+    all.forEach(e=>{
+      if(e._sid) sidMap[e._sid]=true;
+      const key=`${e.date&&e.date.slice(0,10)}|${e.type}|${e.time||''}`;
+      if(!dtMap[key]) dtMap[key]=e;
+    });
     let pulled=0;
     for(const r of remote){
-      if(!sidMap[r.id]){
+      if(typeof r.type!=='string') continue; // Supabase 오염 항목 무시
+      const dateStr=r.date&&r.date.length>10?r.date.slice(0,10):r.date;
+      const timeStr=r.time||(r.date&&r.date.length>10?r.date.slice(11,16):null);
+      const dtKey=`${dateStr}|${r.type}|${timeStr||''}`;
+      if(sidMap[r.id]){
+        // 이미 있음 → 스킵
+      } else if(dtMap[dtKey]){
+        // 같은 date+type+time이 있음 → _sid만 업데이트
+        const local=dtMap[dtKey];
+        if(!local._sid){ await dbPut('entries',{...local,_sid:r.id}); sidMap[r.id]=true; }
+      } else {
+        // 새 항목
         const entry={...remoteToLocal(r),_sid:r.id};
-        await dbAdd('entries',entry); pulled++;
-        sidMap[r.id]=true;
+        await dbAdd('entries',entry); pulled++; sidMap[r.id]=true;
+        dtMap[dtKey]=entry;
       }
     }
-    if(pulled>0){ await dedupLocalEntries(); await renderDay(); }
+    if(pulled>0){ await renderDay(); }
   } catch(e){}
 }
 async function init(){
@@ -1773,6 +1780,12 @@ async function init(){
   loadPTIntoWrap('cond-name-tags','cond_name');
   loadPTIntoWrap('med-presc-tags','med_presc');
   setStars(3);
+  // 앱 시작 시 1회: 오염 항목 제거 + 중복 제거
+  try{
+    const initAll=await dbAll('entries');
+    for(const e of initAll){ if(typeof e.type!=='string') await dbDelete('entries',e.id); }
+    await dedupLocalEntries();
+  }catch(e){}
   renderDay();
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   setInterval(backgroundPull, 60000);
