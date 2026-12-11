@@ -364,14 +364,17 @@ input[type="range"]::-webkit-slider-thumb {
 
 /* Toast */
 #toast {
-  position: fixed; bottom: calc(90px + var(--sab)); left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: var(--text); color: #fff; font-size: var(--size-sm); font-weight: 500;
-  padding: var(--sp-3) var(--sp-5); border-radius: 100px;
+  position: fixed; top: calc(16px + var(--sat,0px)); left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: var(--text); color: #fff; font-size: 15px; font-weight: 600;
+  padding: 12px 24px; border-radius: 12px;
   opacity: 0; transition: opacity 0.2s, transform 0.2s;
-  pointer-events: none; z-index: 999; white-space: nowrap;
+  pointer-events: none; z-index: 9999; white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.error { background: #e53e3e; }
+#toast.success { background: #38a169; }
 
 /* Date picker */
 #date-picker-overlay {
@@ -1334,12 +1337,12 @@ async function saveEntry(type){
       entry.time=val('food-time'); entry.mealType=getSeg('food-type-seg');
       entry.foodItems=getSelectedTags('food-item-tags'); entry.foodName=entry.foodItems.join(', ');
       entry.memo=val('food-memo');
-      if(!entry.foodItems.length&&!entry.mealType){showToast('식사 내용을 선택해요');return;} break;
+      if(!entry.foodItems.length&&!entry.mealType){showToast('식사 내용을 선택해요','error');return;} break;
     case 'exercise':
       entry.time=val('exercise-time'); entry.exerciseName=val('exercise-name');
       entry.duration=num('exercise-duration'); entry.intensity=getSeg('exercise-intensity-seg');
       entry.memo=val('exercise-memo');
-      if(!entry.exerciseName){showToast('운동명을 입력해요');return;} break;
+      if(!entry.exerciseName){showToast('운동명을 입력해요','error');return;} break;
     case 'sleep':
       entry.startTime=val('sleep-start'); entry.endTime=val('sleep-end');
       entry.memo=val('sleep-memo'); entry.time=entry.endTime; break;
@@ -1349,19 +1352,19 @@ async function saveEntry(type){
     case 'medication':
       entry.time=val('med-time'); entry.supplements=getSelectedTags('med-supp-tags');
       entry.prescriptions=getSelectedTags('med-presc-tags'); entry.memo=val('med-memo');
-      if(!entry.supplements.length&&!entry.prescriptions.length){showToast('약/영양제를 선택해요');return;} break;
+      if(!entry.supplements.length&&!entry.prescriptions.length){showToast('약/영양제를 선택해요','error');return;} break;
     case 'bowel':
       entry.time=val('bowel-time'); entry.bowelType=getSeg('bowel-type-seg');
       entry.memo=val('bowel-memo'); break;
     case 'activity':
       entry.time=val('activity-time'); entry.activityItems=getSelectedTags('activity-name-tags');
       entry.activityName=entry.activityItems.join(', '); entry.memo=val('activity-memo');
-      if(!entry.activityItems.length){showToast('활동을 선택해요');return;} break;
+      if(!entry.activityItems.length){showToast('활동을 선택해요','error');return;} break;
     case 'study':
       entry.time=val('study-time'); entry.studyItems=getSelectedTags('study-name-tags');
       entry.studyName=entry.studyItems.join(', ');
       entry.duration=num('study-duration'); entry.memo=val('study-memo');
-      if(!entry.studyItems.length){showToast('주제를 선택해요');return;} break;
+      if(!entry.studyItems.length){showToast('주제를 선택해요','error');return;} break;
     case 'relax':
       entry.time=val('relax-time'); entry.relaxItems=getSelectedTags('relax-name-tags');
       entry.relaxName=entry.relaxItems.join(', ');
@@ -1373,15 +1376,15 @@ async function saveEntry(type){
       entry.memo=val('meditation-memo'); break;
     case 'note':
       entry.time=val('note-time'); entry.noteTitle=val('note-title'); entry.noteContent=val('note-content');
-      if(!entry.noteContent&&!entry.noteTitle){showToast('내용을 입력해요');return;} break;
+      if(!entry.noteContent&&!entry.noteTitle){showToast('내용을 입력해요','error');return;} break;
   }
 
   const wasEditing=!!editingId;
   let saved;
   try{ saved=await dbPut('entries',entry); }
-  catch(err){ showToast('저장 실패: '+err.message); return; }
+  catch(err){ showToast('저장 실패: '+err.message,'error'); return; }
   closeAllModals(); resetForms(); editingId=null; renderDay();
-  showToast(wasEditing?'수정했어요':'저장했어요');
+  showToast(wasEditing?'✓ 수정했어요':'✓ 저장했어요','success');
   if(syncCode) autoSync(entry.id||saved||null);
 }
 function makePayload(e,code){
@@ -1610,7 +1613,10 @@ async function dedupLocalEntries(){
   const seen={}; const toDelete=[];
   all.sort((a,b)=>a.id-b.id);
   for(const e of all){
-    const key=`${e.date}|${e.type}|${e.time||''}`;
+    // medication은 같은 날 같은 약이면 중복으로 처리 (time 무시)
+    const key=e.type==='medication'
+      ?`${e.date}|medication|${[...(e.supplements||[])].sort().join(',')}`
+      :`${e.date}|${e.type}|${e.time||''}`;
     if(seen[key]){ toDelete.push(e.id); } else { seen[key]=true; }
   }
   for(const id of toDelete) await dbDelete('entries',id);
@@ -1726,10 +1732,10 @@ function newSyncCode(){
 /* Utils */
 function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 let toastTimer=null;
-function showToast(msg,dur=3000){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),dur); }
+function showToast(msg,type='',dur=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.className=''; t.classList.add('show'); if(type) t.classList.add(type); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211112839';
+const BUILD = /*BUILD*/'20261211114035';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
@@ -1742,9 +1748,12 @@ async function backgroundPull(){
     all=await dbAll('entries');
     // _sid 맵 + date|type|time 맵
     const sidMap={}; const dtMap={};
+    const makeDtKey=(type,date,time,supps)=>type==='medication'
+      ?`${date}|medication|${[...(supps||[])].sort().join(',')}`
+      :`${date}|${type}|${time||''}`;
     all.forEach(e=>{
       if(e._sid) sidMap[e._sid]=true;
-      const key=`${e.date&&e.date.slice(0,10)}|${e.type}|${e.time||''}`;
+      const key=makeDtKey(e.type,e.date&&e.date.slice(0,10),e.time,e.supplements);
       if(!dtMap[key]) dtMap[key]=e;
     });
     let pulled=0;
@@ -1752,7 +1761,7 @@ async function backgroundPull(){
       if(typeof r.type!=='string') continue; // Supabase 오염 항목 무시
       const dateStr=r.date&&r.date.length>10?r.date.slice(0,10):r.date;
       const timeStr=r.time||(r.date&&r.date.length>10?r.date.slice(11,16):null);
-      const dtKey=`${dateStr}|${r.type}|${timeStr||''}`;
+      const dtKey=makeDtKey(r.type,dateStr,timeStr,r.data&&r.data.supplements);
       if(sidMap[r.id]){
         // 이미 있음 → 스킵
       } else if(dtMap[dtKey]){
