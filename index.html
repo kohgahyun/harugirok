@@ -326,6 +326,8 @@ input[type="range"]::-webkit-slider-thumb {
 .detail-meta { flex: 1; }
 .detail-category { font-size: var(--size-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .detail-time { font-size: var(--size-sm); color: var(--text3); margin-top: 2px; }
+.card-del-btn { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: transparent; color: var(--text3); font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.5; transition: opacity 0.15s, background 0.15s; }
+.card-del-btn:active, .card-del-btn:hover { opacity: 1; background: var(--danger-bg,#fee2e2); color: var(--danger,#e53e3e); }
 .detail-actions { display: flex; gap: var(--sp-2); }
 .detail-action-btn { width: 36px; height: 36px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text2); transition: background 0.15s; }
 .detail-action-btn:active { background: var(--surface2); }
@@ -1125,17 +1127,18 @@ function renderCard(e,isLast){
   const hasMemo=!!(e.memo&&e.memo.trim());
   const isCondition=e.type==='condition';
   const stars=isCondition&&e.condScore?'★'.repeat(e.condScore)+'☆'.repeat(5-e.condScore):'';
-  return `<div class="entry-card" onclick="openDetail(${e.id})">
-    <div class="card-icon-box" style="background:${t.iconBg||'#EEE'}">
+  return `<div class="entry-card">
+    <div class="card-icon-box" style="background:${t.iconBg||'#EEE'}" onclick="openDetail(${e.id})">
       <span class="card-emoji">${t.emoji||'📝'}</span>
     </div>
-    <div class="card-content">
+    <div class="card-content" onclick="openDetail(${e.id})">
       ${isCondition&&stars?`<div class="card-star-display">${stars}</div>`:`<div class="card-title">${escHtml(title)}</div>`}
     </div>
-    <div class="card-right">
+    <div class="card-right" onclick="openDetail(${e.id})">
       <span class="card-time">${timeStr}</span>
       ${hasMemo?'<i class="ti ti-notes card-memo-icon" aria-hidden="true"></i>':''}
     </div>
+    <button class="card-del-btn" onclick="confirmDelete(${e.id})" title="삭제">×</button>
   </div>`;
 }
 function getEntryTitle(e){
@@ -1262,7 +1265,13 @@ async function toggleStar(id){
 }
 async function confirmDelete(id){
   if(!confirm('이 기록을 삭제할까요?')) return;
-  await dbDelete('entries',id); closeAllModals(); renderDay(); showToast('삭제했어요');
+  const e=await dbGet('entries',id);
+  await dbDelete('entries',id);
+  // Supabase에서도 삭제 (다음 pull에서 다시 다운로드되는 것 방지)
+  if(e&&e._sid&&syncCode){
+    fetch(`${SUPABASE_URL}/rest/v1/entries?id=eq.${e._sid}&sync_code=eq.${syncCode}`,{method:'DELETE',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}}).catch(()=>{});
+  }
+  closeAllModals(); renderDay(); showToast('삭제했어요','success');
 }
 
 /* Edit */
@@ -1742,7 +1751,7 @@ let toastTimer=null;
 function showToast(msg,type='',dur=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.className=''; t.classList.add('show'); if(type) t.classList.add(type); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211123906';
+const BUILD = /*BUILD*/'20261211151758';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
@@ -1799,7 +1808,10 @@ async function init(){
   // 앱 시작 시 1회: 오염 항목 제거 + 중복 제거
   try{
     const initAll=await dbAll('entries');
-    for(const e of initAll){ if(typeof e.type!=='string') await dbDelete('entries',e.id); }
+    for(const e of initAll){
+      // type이 오염된 항목 제거 (object이거나 JSON 문자열인 경우)
+      if(typeof e.type!=='string'||e.type.startsWith('{')) await dbDelete('entries',e.id);
+    }
     await dedupLocalEntries();
   }catch(e){}
   renderDay();
