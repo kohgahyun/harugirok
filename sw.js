@@ -1,5 +1,5 @@
 // 하루기록: index.html은 항상 네트워크에서, 나머지만 캐시
-const C='harugirok-v8';
+const C='harugirok-v9';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
