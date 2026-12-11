@@ -1381,11 +1381,18 @@ async function saveEntry(type){
 
   const wasEditing=!!editingId;
   let saved;
-  try{ saved=await dbPut('entries',entry); }
-  catch(err){ showToast('저장 실패: '+err.message,'error'); return; }
+  try{
+    if(wasEditing){
+      saved=await dbPut('entries',entry); // 편집: id가 있어야 함
+    } else {
+      delete entry.id; // id 없어야 autoIncrement 동작 (Safari 호환)
+      saved=await dbAdd('entries',entry);
+      entry.id=saved;
+    }
+  } catch(err){ showToast('저장 실패: '+err.message,'error'); return; }
   closeAllModals(); resetForms(); editingId=null; renderDay();
   showToast(wasEditing?'✓ 수정했어요':'✓ 저장했어요','success');
-  if(syncCode) autoSync(entry.id||saved||null);
+  if(syncCode) autoSync(saved);
 }
 function makePayload(e,code){
   const {id,type,date,time,memo,...rest}=e;
@@ -1735,7 +1742,7 @@ let toastTimer=null;
 function showToast(msg,type='',dur=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.className=''; t.classList.add('show'); if(type) t.classList.add(type); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211114035';
+const BUILD = /*BUILD*/'20261211123906';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
