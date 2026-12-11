@@ -1382,11 +1382,21 @@ async function saveEntry(type){
   showToast(wasEditing?'수정했어요':'저장했어요');
   if(syncCode) autoSync(entry.id||saved||null);
 }
+function makePayload(e,code){
+  const {id,type,date,time,memo,...rest}=e;
+  return {type,date:date||null,time:time||null,memo:memo||null,data:rest,sync_code:code,local_id:id};
+}
+function remoteToLocal(r){
+  const dateStr=r.date&&r.date.length>10?r.date.slice(0,10):r.date;
+  const timeStr=r.time||(r.date&&r.date.length>10?r.date.slice(11,16):null);
+  const dataNotes=r.data&&r.data.notes;
+  return {...(r.data||{}),type:r.type,date:dateStr,time:timeStr,memo:r.memo||dataNotes||null};
+}
 async function autoSync(localId){
   try{
     const e=await dbGet('entries',localId);
     if(!e) return;
-    const payload={...e,sync_code:syncCode,local_id:e.id}; delete payload.id;
+    const payload=makePayload(e,syncCode);
     const check=await fetch(`${SUPABASE_URL}/rest/v1/entries?local_id=eq.${localId}&sync_code=eq.${syncCode}`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
     const existing=await check.json();
     if(existing&&existing.length>0){
@@ -1557,9 +1567,9 @@ async function doSync(){
     }
     const remote=[...r1,...r2];
     const remoteMap={}; remote.forEach(r=>{ if(r.local_id) remoteMap[r.local_id]=r; });
-    // 업로드: 로컬 → Supabase
+    // 업로드: 로컬 → Supabase (data 컬럼에 직렬화)
     for(const e of all){
-      const payload={...e,sync_code:code,local_id:e.id}; delete payload.id;
+      const payload=makePayload(e,code);
       if(remoteMap[e.id]){
         await fetch(`${SUPABASE_URL}/rest/v1/entries?local_id=eq.${e.id}&sync_code=eq.${code}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});
       } else {
@@ -1568,22 +1578,19 @@ async function doSync(){
     }
     // 다운로드: Supabase → 로컬 (없는 항목만)
     const localMap={}; all.forEach(e=>{ localMap[e.id]=true; });
-    // date+type 기준으로도 중복 체크 (local_id 없는 레코드 대비)
-    const localKeyMap={}; all.forEach(e=>{ localKeyMap[`${e.date}|${e.type}`]=true; });
+    const localKeyMap={}; all.forEach(e=>{ localKeyMap[`${e.date&&e.date.slice(0,10)}|${e.type}`]=true; });
     let pulled=0;
     for(const r of remote){
-      const key=`${r.date}|${r.type}`;
+      const dateStr=r.date&&r.date.length>10?r.date.slice(0,10):r.date;
+      const key=`${dateStr}|${r.type}`;
       if(r.local_id && !localMap[r.local_id]){
-        const entry={...r,id:r.local_id};
-        delete entry.sync_code; delete entry.local_id; delete entry.created_at; delete entry.owner;
+        const entry={...remoteToLocal(r),id:r.local_id};
         await dbPut('entries',entry); pulled++;
       } else if(!r.local_id && !localKeyMap[key]){
-        // local_id 없는 레코드는 새 id로 삽입
-        const entry={...r}; delete entry.id; delete entry.sync_code; delete entry.local_id; delete entry.created_at; delete entry.owner;
+        const entry=remoteToLocal(r);
         const newId=await dbAdd('entries',entry); pulled++;
         localKeyMap[key]=true;
-        // Supabase에 local_id 업데이트
-        if(newId) fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${code}&date=eq.${encodeURIComponent(r.date)}&type=eq.${r.type}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({local_id:newId,sync_code:code})}).catch(()=>{});
+        if(newId) fetch(`${SUPABASE_URL}/rest/v1/entries?sync_code=eq.${code}&date=eq.${encodeURIComponent(r.date)}&type=eq.${r.type}`,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({local_id:newId})}).catch(()=>{});
       }
     }
     localStorage.setItem('lastSync',new Date().toISOString()); renderSyncStatus();
@@ -1704,7 +1711,7 @@ let toastTimer=null;
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211001536';
+const BUILD = /*BUILD*/'20261211092349';
 async function init(){
   db=await openDB();
   buildTypeGrid();
