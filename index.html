@@ -1424,6 +1424,23 @@ function remoteToLocal(r){
   const dataNotes=r.data&&r.data.notes;
   return {...(r.data||{}),type:r.type,date:dateStr,time:timeStr,memo:r.memo||dataNotes||null};
 }
+// 앱 시작 시 _sid 없는 항목 자동 업로드 (버튼 없이)
+async function autoUploadUnsynced(){
+  if(!syncCode) return;
+  try{
+    const all=await dbAll('entries');
+    const unsynced=all.filter(e=>!e._sid&&typeof e.type==='string'&&!e.type.startsWith('{'));
+    for(const e of unsynced){
+      const payload=makePayload(e,syncCode);
+      const res=await fetch(`${SUPABASE_URL}/rest/v1/entries`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload)});
+      if(res.ok){
+        const created=await res.json();
+        if(created&&created[0]&&created[0].id) await dbPut('entries',{...e,_sid:created[0].id});
+      }
+    }
+    localStorage.setItem('lastSync',new Date().toISOString());
+  } catch(e){}
+}
 async function autoSync(localId){
   if(!syncCode||!localId) return;
   try{
@@ -1776,7 +1793,7 @@ let toastTimer=null;
 function showToast(msg,type='',dur=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.className=''; t.classList.add('show'); if(type) t.classList.add(type); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211173534';
+const BUILD = /*BUILD*/'20261211174136';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
@@ -1841,8 +1858,13 @@ async function init(){
   }catch(e){}
   renderDay();
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-  // 앱 시작 시 즉시 pull (60초 기다리지 않고)
-  if(syncCode) setTimeout(backgroundPull, 2000);
+  // 앱 시작 시 즉시 업로드 + pull (버튼 없이 자동)
+  if(syncCode){
+    setTimeout(async()=>{
+      await autoUploadUnsynced(); // 미업로드 항목 먼저 올리고
+      await backgroundPull();     // 그 다음 최신 데이터 가져옴
+    }, 2000);
+  }
   setInterval(backgroundPull, 60000);
 }
 init();
