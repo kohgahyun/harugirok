@@ -1,7 +1,11 @@
 // 하루기록: index.html은 항상 네트워크에서, 나머지만 캐시
-const C='harugirok-v9';
+const C='harugirok-v10';
 self.addEventListener('install',e=>{self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(
+  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k))))
+  .then(()=>self.clients.claim())
+  .then(()=>self.clients.matchAll().then(cs=>cs.forEach(c=>c.postMessage({type:'SW_UPDATED'}))))
+));
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.hostname.endsWith('supabase.co')||u.searchParams.has('u'))return;
