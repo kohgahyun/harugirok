@@ -243,8 +243,9 @@ textarea { resize: none; }
 }
 .modal-close:active { background: var(--surface2); }
 .modal-body {
-  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
   padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-5);
+  width: 100%; box-sizing: border-box;
 }
 .modal-footer {
   display: flex; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5);
@@ -252,18 +253,19 @@ textarea { resize: none; }
 }
 
 /* Form */
-.form-group { display: flex; flex-direction: column; gap: var(--sp-2); }
+.form-group { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; width: 100%; }
 .form-label { font-size: var(--size-sm); font-weight: 600; color: var(--text2); }
 .form-input {
   background: var(--surface2); border-radius: var(--r-sm);
   padding: var(--sp-3) var(--sp-4); font-size: 16px; color: var(--text);
-  border: 1.5px solid transparent; transition: border-color 0.15s; width: 100%;
+  border: 1.5px solid transparent; transition: border-color 0.15s;
+  width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0;
 }
 .form-input:focus { border-color: var(--primary); background: var(--surface); }
 .form-input::placeholder { color: var(--text3); }
 textarea.form-input { min-height: 80px; }
-.form-row { display: flex; gap: var(--sp-3); }
-.form-row .form-group { flex: 1; }
+.form-row { display: flex; gap: var(--sp-3); width: 100%; }
+.form-row .form-group { flex: 1; min-width: 0; }
 .time-row { display: flex; align-items: center; gap: var(--sp-2); }
 .time-row .form-input { flex: 1; }
 .time-now-btn {
@@ -1837,7 +1839,7 @@ let toastTimer=null;
 function showToast(msg,type='',dur=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.className=''; t.classList.add('show'); if(type) t.classList.add(type); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261212125822';
+const BUILD = /*BUILD*/'20261212134350';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
@@ -1902,19 +1904,29 @@ async function init(){
   }catch(e){}
   renderDay();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-    navigator.serviceWorker.addEventListener('message',e=>{
-      if(e.data&&e.data.type==='SW_UPDATED') location.reload();
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='activated') location.reload();
+        });
+      });
+    }).catch(()=>{});
+    // 새 SW가 claim()으로 컨트롤 가져가면 즉시 새로고침
+    let firstController=navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(firstController) location.reload();
+      firstController=navigator.serviceWorker.controller;
     });
   }
   // 앱 시작 시 즉시 업로드 + pull (버튼 없이 자동)
   if(syncCode){
     setTimeout(async()=>{
-      await autoUploadUnsynced(); // 미업로드 항목 먼저 올리고
-      await backgroundPull();     // 그 다음 최신 데이터 가져옴
-    }, 2000);
+      await autoUploadUnsynced();
+      await backgroundPull();
+    }, 1500);
   }
-  setInterval(backgroundPull, 60000);
+  setInterval(()=>{ if(syncCode) backgroundPull(); }, 15000);
 }
 init();
 </script>
