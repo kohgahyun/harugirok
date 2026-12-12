@@ -159,6 +159,13 @@ textarea { resize: none; }
 .card-time { font-size: 11px; color: #ccc; }
 .card-memo-icon { font-size: 14px; color: #ccc; }
 .card-star-display { color: #F0A800; font-size: 15px; line-height: 1; }
+.card-stars-inline { color: #F0A800; font-size: 13px; }
+.wake-stepper { display:flex; align-items:center; gap:10px; }
+.wake-btn { width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border); background:var(--surface2); font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; color:var(--text1); }
+.wake-btn:active { opacity:0.6; }
+#wake-count-display { font-size:20px; font-weight:600; min-width:28px; text-align:center; }
+.wake-unit { font-size:14px; color:var(--text2); }
+.modal-date-row { margin-bottom:4px; }
 .star-row { display: flex; gap: 6px; }
 .star-btn { font-size: 32px; background: none; border: none; cursor: pointer; opacity: 0.3; transition: opacity 0.1s; padding: 2px; }
 .star-btn.on { opacity: 1; }
@@ -560,8 +567,18 @@ input[type="range"]::-webkit-slider-thumb {
         </div>
       </div>
       <div class="form-group">
+        <label class="form-label">중간에 깬 횟수</label>
+        <div class="wake-stepper">
+          <button type="button" class="wake-btn" onclick="adjustWakeCount(-1)">−</button>
+          <span id="wake-count-display">0</span>
+          <button type="button" class="wake-btn" onclick="adjustWakeCount(1)">+</button>
+          <span class="wake-unit">번</span>
+          <input type="hidden" id="sleep-wake-count" value="0">
+        </div>
+      </div>
+      <div class="form-group">
         <label class="form-label">메모</label>
-        <textarea class="form-input" id="sleep-memo" placeholder="꿈, 중간에 깼는지..."></textarea>
+        <textarea class="form-input" id="sleep-memo" placeholder="꿈, 느낌..."></textarea>
       </div>
     </div>
     <div class="modal-footer">
@@ -1132,7 +1149,9 @@ function renderCard(e,isLast){
       <span class="card-emoji">${t.emoji||'📝'}</span>
     </div>
     <div class="card-content" onclick="openDetail(${e.id})">
-      ${isCondition&&stars?`<div class="card-star-display">${stars}</div>`:`<div class="card-title">${escHtml(title)}</div>`}
+      ${isCondition
+        ?`<div class="card-title">${stars?`<span class="card-stars-inline">${stars}</span> `:''}<span>${escHtml((e.condNames||[]).slice(0,2).join(', ')||'컨디션')}</span></div>`
+        :`<div class="card-title">${escHtml(title)}</div>`}
     </div>
     <div class="card-right" onclick="openDetail(${e.id})">
       <span class="card-time">${timeStr}</span>
@@ -1143,9 +1162,9 @@ function renderCard(e,isLast){
 }
 function getEntryTitle(e){
   switch(e.type){
-    case 'food':       return `${e.mealType||''} ${(e.foodItems||[]).join(', ')||e.foodName||''}`.trim()||'식사';
+    case 'food':       { const items=(e.foodItems||[]).join(', ')||e.foodName||''; return e.mealType&&items?`${e.mealType}-${items}`:e.mealType||items||'식사'; }
     case 'exercise':   return e.exerciseName||'운동';
-    case 'sleep':      return e.startTime&&e.endTime?`${formatTime(e.startTime)} → ${formatTime(e.endTime)}`:'수면';
+    case 'sleep':      return getSleepDur(e.startTime,e.endTime)||'수면';
     case 'condition':  return (e.condNames||[]).slice(0,3).join(', ')||'컨디션';
     case 'medication': return [...(e.supplements||[]),...(e.prescriptions||[])].slice(0,3).join(', ')||'약/영양제';
     case 'bowel':      return e.bowelType||'배변';
@@ -1161,7 +1180,7 @@ function getEntrySub(e){
   switch(e.type){
     case 'food':     return e.memo||'';
     case 'exercise': return [e.duration?`${e.duration}분`:null,e.intensity,e.memo].filter(Boolean).join(' · ');
-    case 'sleep':    return getSleepDur(e.startTime,e.endTime);
+    case 'sleep':    return e.wakeCount>0?`${e.wakeCount}번 깸`:'';
     case 'condition':return e.condScore?'★'.repeat(e.condScore)+'☆'.repeat(5-e.condScore):'';
     case 'bowel':    return e.memo||'';
     case 'relax':    return e.duration?`${e.duration}분`:'';
@@ -1279,6 +1298,8 @@ async function openEdit(id){
   closeModal('modal-detail');
   const e=await dbGet('entries',id); if(!e) return;
   editingId=id; resetForms(); fillForm(e);
+  injectModalDate(e.type);
+  if(e.date) document.getElementById('modal-entry-date').value=e.date;
   setTimeout(()=>openModal(`modal-${e.type}`),200);
 }
 function fillForm(e){
@@ -1296,7 +1317,8 @@ function fillForm(e){
       sv('exercise-time',e.time); sv('exercise-name',e.exerciseName); sv('exercise-duration',e.duration);
       sseg('exercise-intensity-seg',e.intensity); sv('exercise-memo',e.memo); break;
     case 'sleep':
-      sv('sleep-start',e.startTime); sv('sleep-end',e.endTime); sv('sleep-memo',e.memo); break;
+      sv('sleep-start',e.startTime); sv('sleep-end',e.endTime); sv('sleep-memo',e.memo);
+      { const wc=e.wakeCount||0; const inp=document.getElementById('sleep-wake-count'); const disp=document.getElementById('wake-count-display'); if(inp) inp.value=wc; if(disp) disp.textContent=wc; } break;
     case 'condition':
       sv('condition-time',e.time);
       (e.condNames||[]).forEach(n=>{ document.querySelectorAll('#cond-name-tags .tag').forEach(b=>{ if(b.textContent.trim()===n) b.parentElement.classList.add('selected'); }); });
@@ -1338,8 +1360,9 @@ async function saveEntry(type){
   const num=id=>Number(document.getElementById(id)?.value)||null;
   const getSelectedTags=wrapId=>[...document.querySelectorAll(`#${wrapId} .tag-wrap.selected .tag`)].map(b=>b.textContent.trim());
 
-  let entry={type,date:dateKey(currentDate),createdAt:new Date().toISOString()};
-  if(editingId){ const old=await dbGet('entries',editingId); entry={...old,type,date:dateKey(currentDate)}; }
+  const entryDate=(document.getElementById('modal-entry-date')?.value)||dateKey(currentDate);
+  let entry={type,date:entryDate,createdAt:new Date().toISOString()};
+  if(editingId){ const old=await dbGet('entries',editingId); entry={...old,type,date:entryDate}; }
 
   switch(type){
     case 'food':
@@ -1354,6 +1377,7 @@ async function saveEntry(type){
       if(!entry.exerciseName){showToast('운동명을 입력해요','error');return;} break;
     case 'sleep':
       entry.startTime=val('sleep-start'); entry.endTime=val('sleep-end');
+      entry.wakeCount=parseInt(document.getElementById('sleep-wake-count')?.value)||0;
       entry.memo=val('sleep-memo'); entry.time=entry.endTime; break;
     case 'condition':
       entry.time=val('condition-time'); entry.condNames=getSelectedTags('cond-name-tags');
@@ -1542,8 +1566,28 @@ function toggleTypeSheet(){
 }
 function onTypeSheetBgClick(e){ if(e.target===document.getElementById('type-sheet-bg')) closeTypeSheet(); }
 function closeTypeSheet(){ document.getElementById('type-sheet').classList.remove('open'); document.getElementById('fab-btn').classList.remove('open'); }
+function adjustWakeCount(d){
+  const inp=document.getElementById('sleep-wake-count');
+  const disp=document.getElementById('wake-count-display');
+  let v=Math.max(0,Math.min(20,(parseInt(inp.value)||0)+d));
+  inp.value=v; disp.textContent=v;
+}
+function injectModalDate(type){
+  const modalBody=document.querySelector(`#modal-${type} .modal-body`);
+  if(!modalBody) return;
+  let row=document.getElementById('modal-date-row');
+  if(!row){
+    row=document.createElement('div');
+    row.id='modal-date-row';
+    row.className='form-group modal-date-row';
+    row.innerHTML=`<label class="form-label">날짜</label><input type="date" class="form-input" id="modal-entry-date">`;
+  }
+  modalBody.insertBefore(row, modalBody.firstChild);
+  document.getElementById('modal-entry-date').value=dateKey(currentDate);
+}
 function openEntryModal(type){
   closeTypeSheet(); editingId=null; resetForms();
+  injectModalDate(type);
   const tf={food:'food-time',exercise:'exercise-time',condition:'condition-time',medication:'med-time',bowel:'bowel-time',activity:'activity-time',relax:'relax-time',study:'study-time',meditation:'meditation-time',note:'note-time'}[type];
   if(tf){ const el=document.getElementById(tf); if(el&&!el.value) el.value=getNowHHMM(); }
   // 마지막 사용 태그 복원
@@ -1793,7 +1837,7 @@ let toastTimer=null;
 function showToast(msg,type='',dur=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.className=''; t.classList.add('show'); if(type) t.classList.add(type); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261211181129';
+const BUILD = /*BUILD*/'20261212125822';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
@@ -1857,7 +1901,12 @@ async function init(){
     await dedupLocalEntries();
   }catch(e){}
   renderDay();
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('message',e=>{
+      if(e.data&&e.data.type==='SW_UPDATED') location.reload();
+    });
+  }
   // 앱 시작 시 즉시 업로드 + pull (버튼 없이 자동)
   if(syncCode){
     setTimeout(async()=>{
