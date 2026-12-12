@@ -1815,7 +1815,7 @@ let toastTimer=null;
 function showToast(msg,type='',dur=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.className=''; t.classList.add('show'); if(type) t.classList.add(type); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},dur); }
 
 /* Init */
-const BUILD = /*BUILD*/'20261212171628';
+const BUILD = /*BUILD*/'20261212192215';
 async function backgroundPull(){
   if(!syncCode) return;
   try{
@@ -1832,6 +1832,7 @@ async function backgroundPull(){
       ?`${date}|medication|${[...(supps||[])].sort().join(',')}`
       :`${date}|${type}|${time||''}`;
     all.forEach(e=>{
+      if(typeof e.id!=='number') return; // 번쩍 앱 등 다른 앱 데이터 무시
       if(e._sid) sidMap[e._sid]=true;
       const key=makeDtKey(e.type,e.date&&e.date.slice(0,10),e.time,e.supplements);
       if(!dtMap[key]) dtMap[key]=e;
